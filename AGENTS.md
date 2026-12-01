@@ -104,11 +104,16 @@ Core checkout is needed to run the helper.
 
 ## Call of Cthulhu constraints
 
-Keep the pre-release and experimental designations. Do not copy Chaosium text
-into this repository. Do not copy the Miskatonic Investigative Society Foundry
-system, its compendium documents, or its artwork. Placeholder copy must be
-original. Game mechanics, when implemented, are reimplemented from stated rules
-with a recorded source, not transcribed from that codebase.
+Keep the pre-release and experimental designations. SheetDelver is free,
+open-source (MIT), and never paid or commercial. This module is a free,
+non-commercial, open-source fan project, unaffiliated with and not endorsed by
+Chaosium or Paizo. Do not copy Chaosium text into this repository. Do not copy
+the Miskatonic Investigative Society Foundry system, its compendium documents,
+or its artwork. Placeholder copy must be original. Game mechanics, when
+implemented, are reimplemented from stated rules with a recorded source, not
+transcribed from that codebase. Paizo community use (2024-08-22) is
+non-commercial: community-use attribution applies, and stored mechanics text
+stays inside that policy's limits.
 
 The native system audited for the scaffold is Call of Cthulhu 7th Edition for
 Foundry, version 9.2, commit `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` on

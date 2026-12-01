@@ -14,14 +14,19 @@ Do not treat this file as a second copy of the decision record.
   `CHANGELOG.md`, and `HANDOFF.md`.
 - Authorized implementation branch: `cursor/coc7-scaffold-934f`, cut from the
   `main` commit that adds these six files.
-- Pattern repositories inspected read-only: `sd-shadowdark`, `sd-morkborg`,
-  `sd-dnd5e`, and `sheetdelver` at Core `v0.22.4`
-  (`4589b831c66de36a69dbea5a0c128375edde5603`).
+- Layout patterns only, inspected read-only: `sd-shadowdark`, `sd-morkborg`,
+  and `sd-dnd5e`. They are not a ranking. Core reference: `sheetdelver` at
+  `v0.22.4` (`4589b831c66de36a69dbea5a0c128375edde5603`).
 - Native reference inspected read-only: Miskatonic Investigative Society
   `CoC7-FoundryVTT` `develop` at
   `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799`, system version 9.2, Foundry
   compatibility minimum 13 and verified 14. Nothing from that tree was copied.
-- No Chaosium text was copied. No fan-material-policy acceptance is recorded.
+- No Chaosium or Paizo text was copied, and no Foundry system code was copied.
+  SheetDelver is free, open-source (MIT), and never paid or commercial: a
+  free, non-commercial, open-source fan project, unaffiliated with and not
+  endorsed by Chaosium or Paizo. Chaosium fan-use sign-off is still pending
+  with the owner. Paizo community use (2024-08-22) is non-commercial, with
+  community-use attribution and limits on stored mechanics text.
 - No pull request, release, tag, or settings change is authorized.
 - Build-first ranking is closed in ADR-0001: build Call of Cthulhu 7e first.
   After the owner accepts Chaosium fan-use, the first playable slice is a
@@ -43,8 +48,8 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 
 ## Unknowns
 
-- Whether Chaosium's fan-material policy allows a SheetDelver module that is
-  distributed outside Foundry Virtual Tabletop.
+- Chaosium fan-use sign-off for this free, non-commercial module is still
+  pending with the owner.
 - Whether a usable first version should cover investigators only.
 - Whether the owner will merge `cursor/coc7-scaffold-934f`.
 

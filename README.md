@@ -22,13 +22,13 @@ See the [changelog](CHANGELOG.md), [module architecture](docs/architecture.md),
 
 ## Third-party notice
 
-Call of Cthulhu is a trademark, and the game text is copyrighted by Chaosium Inc.
-This is an independent SheetDelver project. It is not affiliated with, endorsed
-by, or approved by Chaosium Inc. It does not include Chaosium text, and it does
-not include code from the Miskatonic Investigative Society Foundry system.
+SheetDelver is free, open-source (MIT), and never paid or commercial. This
+module is a free, non-commercial, open-source fan project, unaffiliated with
+and not endorsed by Chaosium or Paizo.
 
-Any later use of the game has to follow Chaosium's fan-material policy. That
-policy has not been accepted for this repository. See the [handoff](HANDOFF.md).
+It does not include Chaosium text, Paizo text, or code from the Miskatonic
+Investigative Society Foundry system. Chaosium fan-use sign-off is still
+pending with the owner. See the [handoff](HANDOFF.md).
 
 ## Release tooling
 

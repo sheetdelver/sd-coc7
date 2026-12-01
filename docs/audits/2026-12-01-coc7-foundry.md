@@ -5,7 +5,8 @@ Status: Evidence for [ADR-0001](../adr/0001-coc7-scaffold.md). Not an implementa
 
 Read-only inspection of the Miskatonic Investigative Society Foundry system.
 No code, templates, compendium documents, or Chaosium text were copied.
-Pathfinder was not audited.
+This inspection did not read Pathfinder. The ranking against Pathfinder is in
+the judgment below and in [ADR-0001](../adr/0001-coc7-scaffold.md).
 
 ## Baseline
 
@@ -21,9 +22,8 @@ Pathfinder was not audited.
 | Size | about 52,000 lines under `coc7/`; 65 application modules |
 | Method | Manifest, data-model schemas, and roll applications. No Foundry world was started. |
 
-SheetDelver Core `v0.22.4` (`4589b831c66de36a69dbea5a0c128375edde5603`) and the
-Shadowdark, Mörk Borg, and D&D 5e modules were the mapping references. The D&D
-5e module is the complex d20 comparison. It is still experimental.
+SheetDelver Core `v0.22.4` (`4589b831c66de36a69dbea5a0c128375edde5603`) is the
+host contract. Existing SheetDelver modules were layout patterns only.
 
 ## Actor model
 
@@ -91,28 +91,30 @@ regular percentile roll against a stored target.
 
 ## License
 
-This module is MIT. The Foundry system is GPL-3.0, so its code stays out of
-this tree. Its readme says Chaosium trademarks are used under Chaosium's
-fan-material policy, that the system is not endorsed by Chaosium, and that a
-permission notice limits derivative use of that work to the Foundry VTT
-platform and withholds commercial use. That notice was not copied here.
-
-SheetDelver is not Foundry. No third-party game license equivalent to the
-Shadowdark or Mörk Borg grants was found. The owner has not accepted fan use
-for this repository.
+SheetDelver is free, open-source (MIT), and never paid or commercial. This
+module is a free, non-commercial, open-source fan project, unaffiliated with
+and not endorsed by Chaosium or Paizo. The Foundry system is GPL-3.0, so its
+code stays out of this tree. No Chaosium text was copied. Chaosium fan-use
+sign-off is still pending with the owner. Paizo community use (2024-08-22) is
+non-commercial: community-use attribution applies, and stored mechanics text
+stays inside that policy's limits.
 
 ## Effort, risk, and build-first judgment
 
-A usable first version is a stored-value investigator sheet, then one regular
-percentile check, then bonus dice and push. Creation, combat, sanity bouts,
-and chases stay out. That slice is smaller than the experimental D&D 5e
-module, which already carries abilities, skills, spells, inventory, and rest.
-The native Call of Cthulhu package is large because of automation, not because
-the first sheet needs that automation.
+A usable first version is a read-only investigator of stored values, then one
+regular percentile check. Creation, combat, sanity bouts, and chases stay out.
+The native package is large because of automation, not because the first sheet
+needs that automation.
+
+Build Call of Cthulhu 7e first. Pathfinder 2e stays a non-playable scaffold:
+stored characters omit perception, saves, AC, and strikes; preparation is a
+rule-element engine; the SDK roller is formula-only. Sources: CoC7 Foundry
+`7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2. Existing modules are layout
+patterns only. This is not a legal opinion.
 
 The highest risk is licensing. Wrong dice and treating missing derived values
-as zero are the next risks. This build-first note is preliminary and awaits
-the paired Pathfinder 2e audit. Pathfinder was not audited.
+as zero are the next risks. Chaosium fan-use sign-off is still pending with
+the owner.
 
 ## Limits
 

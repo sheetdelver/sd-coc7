@@ -99,24 +99,19 @@ initiative.
 
 ### License
 
-This repository stays MIT, matching the other SheetDelver modules. The Foundry
-system is GPL-3.0, so its code cannot be copied into this MIT tree. Its readme
-states that Chaosium trademarks are used under Chaosium's fan-material policy,
-that the project is not endorsed by Chaosium, and that a permission notice
-limits derivative use of that work to the Foundry VTT platform and withholds
-commercial use. SheetDelver is a separate product. Whether a SheetDelver module
-may present this game at all is an owner decision. It is not decided here.
-Shadowdark and Mörk Borg have published third-party licenses that name this
-kind of use. This game does not, in the material reviewed.
+SheetDelver is free, open-source (MIT), and never paid or commercial. This
+module is a free, non-commercial, open-source fan project, unaffiliated with
+and not endorsed by Chaosium or Paizo. The Foundry system is GPL-3.0, so its
+code cannot be copied into this MIT tree. No Chaosium text is copied. Chaosium
+fan-use sign-off is still pending with the owner. Paizo community use
+(2024-08-22) is non-commercial: community-use attribution applies, and stored
+mechanics text stays inside that policy's limits.
 
 ### Effort, risk, and build-first judgment
 
-A usable first version is smaller than a typical complex d20 system. It does
-not need classes, spell slots, concentration, or feat chains. The comparable
-d20 surface in SheetDelver is the experimental D&D 5e module, which already
-carries abilities, skills, spells, inventory, and rest. Call of Cthulhu's
-playable slice is a stored-value investigator sheet plus one regular percentile
-check.
+Existing SheetDelver modules are layout patterns only. The ranking is Call of
+Cthulhu 7e against Pathfinder 2e. Call of Cthulhu's playable slice is a
+read-only investigator of stored values plus one regular percentile check.
 
 The native system is still large because it automates creation, combat, chases,
 and sanity. That automation is out of the first version. The larger risk is
@@ -127,12 +122,11 @@ Build Call of Cthulhu 7e first. After that acceptance, the first playable slice
 is a read-only investigator of stored values plus one regular percentile check.
 Pathfinder 2e stays a non-playable scaffold. Its stored characters omit
 perception, saves, AC, and strikes. Preparation is a rule-element engine. The
-SDK roller is formula-only. Paizo community use (2024-08-22) is non-commercial.
-This is not a legal opinion.
+SDK roller is formula-only. Paizo community use (2024-08-22) is non-commercial,
+with community-use attribution and limits on stored mechanics text. This is
+not a legal opinion.
 
 Sources: CoC7 Foundry `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2.
-The dated audit in this repository still says the ranking was waiting. This
-decision supersedes that sentence.
 
 ## Milestones for a usable first version
 
@@ -160,8 +154,11 @@ SheetDelver module, the first playable slice is a read-only investigator of
 stored values plus one regular percentile check. Pathfinder 2e stays a
 non-playable scaffold: stored characters omit perception, saves, AC, and
 strikes; preparation is a rule-element engine; the SDK roller is formula-only;
-Paizo community use (2024-08-22) is non-commercial. Sources: CoC7 Foundry
+Paizo community use (2024-08-22) is non-commercial, with community-use
+attribution and limits on stored mechanics text. Sources: CoC7 Foundry
 `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2. This is not a legal opinion.
+SheetDelver is a free, non-commercial, open-source fan project, unaffiliated
+with and not endorsed by Chaosium or Paizo.
 
 The scaffold, placeholder, and this record are on `cursor/coc7-scaffold-934f`.
 `main` was not rewritten. The earlier stub commit

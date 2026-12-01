@@ -4,21 +4,21 @@ Pre-release. This module is a work in progress and is not ready for play.
 
 ## Status
 
-No investigator sheet, rolls, or keeper tools are implemented on `main`.
-This branch holds the project agreement, license, changelog, and handoff.
-The scaffold and the decision record are developed off `main`.
+The actor sheet is a placeholder. It shows the name, document type, and whether
+the caller is the owner. Characteristics, skills, sanity, and rolls are not
+implemented.
 
 ## Features
 
-- Not available in this pre-release.
+- Placeholder actor sheet only.
+- No creation, checks, combat, or keeper tools.
 
 ## Requirements
 
-A future build will require **SheetDelver Core 0.22.3 or later**.
-No module release has been published.
+Requires **SheetDelver Core 0.22.3 or later**. No module release has been published.
 
-See the [changelog](CHANGELOG.md), [working agreement](AGENTS.md), and
-[handoff](HANDOFF.md).
+See the [changelog](CHANGELOG.md), [module architecture](docs/architecture.md),
+[decision record](docs/adr/0001-coc7-scaffold.md), and [working agreement](AGENTS.md).
 
 ## Third-party notice
 
@@ -28,4 +28,9 @@ by, or approved by Chaosium Inc. It does not include Chaosium text, and it does
 not include code from the Miskatonic Investigative Society Foundry system.
 
 Any later use of the game has to follow Chaosium's fan-material policy. That
-policy has not been accepted for this repository. See the handoff.
+policy has not been accepted for this repository. See the [handoff](HANDOFF.md).
+
+## Release tooling
+
+No release is authorized. This repository’s `npm run release:tag` command is the
+future release entry point. See [module release instructions](docs/RELEASING.md).

@@ -1,13 +1,14 @@
 # Call of Cthulhu 7th edition module working agreement
 
 Read this file, then `HANDOFF.md`, then `temp/AGENT-HANDOFF.md` when that local
-file is present. Read `docs/architecture.md` when it exists in the checkout.
-Do not inherit another module's active audit. This module is pre-release and
-experimental.
+file is present. Read [module architecture](docs/architecture.md) for technical
+context. Do not inherit another module's active audit. This module is
+pre-release and experimental.
 
-The scaffold decision is ADR-0001, `docs/adr/0001-coc7-scaffold.md`, when that
-file is in the checkout. `main` holds this agreement and the repository notes.
-Implementation stays on the authorized feature branch named in the handoff.
+The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active
+audit is [the Foundry system audit](docs/audits/2026-12-01-coc7-foundry.md).
+`main` holds the repository agreement. Implementation stays on the authorized
+feature branch named in the handoff.
 
 ## Scope and repository ownership
 
@@ -52,7 +53,7 @@ Do not treat those strings as interchangeable.
 
 Use the module-local `npm run release:tag -- [version] --dry-run` and
 `npm run test:release` once the scaffold is in the checkout; see
-`docs/RELEASING.md`. `info.json` remains the only version
+[release instructions](docs/RELEASING.md). `info.json` remains the only version
 authority. The npm manifest has no version or dependencies. Tag pushes validate;
 a separately confirmed workflow dispatch publishes only after exact-tag
 validation. Keep the helper, tests and workflow changes together. Do not run a

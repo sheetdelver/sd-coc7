@@ -1,0 +1,164 @@
+# ADR-0001: Call of Cthulhu scaffold and first-version boundaries
+
+**Status:** Accepted for the scaffold. First-version milestones are proposed and not started. Build-first ranking awaits the paired Pathfinder 2e audit.
+**Date:** 2026-12-01
+
+---
+
+## Problem
+
+`sd-coc7` needed a SheetDelver module skeleton and a recorded look at the
+Call of Cthulhu 7th edition Foundry system before any playable work. The
+repository already had a stub commit on `main`. The owner then limited `main`
+to the agreement files and asked for the scaffold, the audit, and this decision
+on a branch.
+
+## Decision
+
+Keep `main` to `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`,
+and `HANDOFF.md`. Put the module tree on `cursor/coc7-scaffold-934f`.
+
+Match the existing system modules: `info.json` manifest, `module/` entries,
+`src/logic`, `src/ui`, `src/server`, scoped CSS, Tailwind entry, release helper,
+and CI pinned to a published Core release. This scaffold uses Core `v0.22.4`
+in CI and requires Core `>=0.22.3`, module API `>=1.7.0 <2.0.0`, UI API
+`>=3.6.0 <4.0.0`, and roll API `>=1.0.0 <2.0.0`. The module id is `coc7`.
+The adapter matches native system id `CoC7`. Version `0.0.1` is experimental.
+
+The sheet is an original placeholder. It does not implement characteristics,
+skills, or rolls. The server route table is empty. No compendium packs, world
+settings, or combat stats are declared. Do not copy Chaosium text or the
+Miskatonic Investigative Society Foundry system into this repository.
+
+## Audit findings
+
+Read-only inspection of
+[CoC7-FoundryVTT](https://github.com/Miskatonic-Investigative-Society/CoC7-FoundryVTT)
+`develop` at `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799`, system version 9.2.
+Foundry compatibility in that manifest is minimum 13 and verified 14. The
+system tree is about 52,000 lines of JavaScript under `coc7/`, with 65
+application modules. No Foundry session was run. Pathfinder was not audited.
+
+### Actor and item models
+
+Actor types are `character`, `npc`, `creature`, `vehicle`, and `container`.
+Characters, NPCs, and creatures share eight characteristics — STR, CON, SIZ,
+DEX, APP, INT, and POW, plus EDU — each with a stored number and an optional
+formula string. Shared tracked attributes are hit points, magic points, luck,
+sanity (current, maximum, and daily loss), movement, damage bonus, build, and
+armor. Several of those can be marked automatic. Conditions cover wounds,
+consciousness, death, prone, and temporary or indefinite insanity. Characters
+also store identity fields, a biography list, backstory, development pools, a
+credit-rating money ladder, tome-reading progress, and sanity-loss events.
+NPCs and creatures add attacks per round, extra movement entries, and two
+sanity-loss strings. Creatures use the NPC schema. Vehicles and containers are
+separate actor types.
+
+Item types are skill, weapon, armor, spell, book, occupation, archetype,
+talent, status, item, setup, experience package, and chase. Skills are items,
+not a fixed map on the actor. A skill stores a name, specialization, base
+string, and separate adjustment buckets for base, personal, occupation,
+archetype, experience package, and experience, plus flags for push, fighting,
+firearm, ranged, and experience. Weapons store skill links, three range bands,
+uses, ammunition, malfunction, and a large property set. Spells store casting
+time and costs. Occupations store characteristic point multipliers. The rest
+are specialized documents rather than plain inventory rows.
+
+### Mapping onto the SheetDelver SDK
+
+The SDK already separates source actors, a prepared view, categorized items,
+and roll requests. Skill-as-item and weapon-as-item fit that split. A first
+sheet can read stored characteristic and attribute numbers and list items by
+type without taking over the native document class.
+
+Derived hit points, damage bonus, build, and movement are computed in the
+Foundry model when their automatic flags are set. SheetDelver preparation
+receives source data, and source does not include every native prepared value.
+The first version must show a stored number or an explicit unavailable state.
+It must not copy the native calculation functions and must not invent a formula.
+
+The native actor document class is about 4,900 lines and prepares skills,
+effects, and combat behavior inside Foundry. That is not an SDK adapter method.
+Porting it would both miss the module boundary and copy GPL code.
+
+### Rolls and actions
+
+Checks are percentile, not a d20 plus a modifier. The dice pool uses a tens
+die and a units die, then up to two bonus or penalty tens dice, and classifies
+the result as fumble, failure, regular, hard, extreme, or critical. Difficulty
+labels in the same pool include regular, hard, extreme, critical, unknown, and
+impossible. Separate flows cover pushed rolls, opposed rolls, combined rolls,
+sanity checks, damage, melee, ranged attacks, and chase obstacles. An
+investigator wizard builds characters. None of that is implemented here.
+
+The roll API can roll dice and present a card. Interpreting a bonus die or a
+pushed roll is module work. The platform's default initiative formula is a
+d20 expression and is not a Call of Cthulhu rule. This module does not expose
+initiative.
+
+### License
+
+This repository stays MIT, matching the other SheetDelver modules. The Foundry
+system is GPL-3.0, so its code cannot be copied into this MIT tree. Its readme
+states that Chaosium trademarks are used under Chaosium's fan-material policy,
+that the project is not endorsed by Chaosium, and that a permission notice
+limits derivative use of that work to the Foundry VTT platform and withholds
+commercial use. SheetDelver is a separate product. Whether a SheetDelver module
+may present this game at all is an owner decision. It is not decided here.
+Shadowdark and Mörk Borg have published third-party licenses that name this
+kind of use. This game does not, in the material reviewed.
+
+### Effort, risk, and build-first judgment
+
+A usable first version is smaller than a typical complex d20 system. It does
+not need classes, spell slots, concentration, or feat chains. The comparable
+d20 surface in SheetDelver is the experimental D&D 5e module, which already
+carries abilities, skills, spells, inventory, and rest. Call of Cthulhu's
+playable slice is a stored-value investigator sheet plus one regular percentile
+check.
+
+The native system is still large because it automates creation, combat, chases,
+and sanity. That automation is out of the first version. The larger risk is
+licensing, not the sheet layout. Do not start the playable sheet until the
+owner accepts the fan-use terms. This ranking is preliminary and awaits the
+paired Pathfinder 2e audit. Pathfinder was not audited.
+
+## Milestones for a usable first version
+
+1. Scaffold and this decision. Done on the feature branch. Not playable.
+2. Read-only character sheet for stored characteristics, hit points, sanity,
+   magic points, luck, and skill items that already have a stored total.
+   Missing or automatic-only values render as unavailable. No NPC, creature,
+   vehicle, container, or chase sheet.
+3. One regular percentile check for a characteristic or skill, using the SDK
+   roller and a module-owned result, with an explicit unsupported state when
+   the target value is missing. No bonus dice, push, opposed roll, or combat.
+4. Bonus and penalty dice, hard and extreme difficulty, and a pushed roll,
+   still without combat or sanity automation.
+
+Out of that version: the investigator wizard, occupation point spends, opposed
+and combined rolls, sanity bouts, pulp talents, tome study, melee and ranged
+cards, chases, experience, and any catalog text that uses Chaosium trademarks
+or book material.
+
+## Closeout
+
+The scaffold, placeholder, and this record are on `cursor/coc7-scaffold-934f`.
+`main` was not rewritten. The earlier stub commit
+`a178a9e50e7fe0d220822329686265820ff650b5` remains. The agreement commit on
+`main` is `0be7818355d04126f19cb123d651f358a5449bce`. No pull request, merge,
+release, or settings change was made. No other repository was written.
+
+Local checks against Core `v0.22.4`
+(`4589b831c66de36a69dbea5a0c128375edde5603`) passed: `npm run test:release`
+(49 tests), `npm run module:check -- coc7`, the prepared-actor test, the
+presentation test, and `npm run module:package` for `coc7` 0.0.1. The module
+has no separate lint script; contract checking covers typecheck, import and
+style boundaries, and the dry bundle. These checks do not establish native or
+operator acceptance.
+
+## Validation
+
+Module contract check, the placeholder actor and presentation tests, the
+standalone release-helper tests, and an isolated package build are the checks
+for this scaffold. A failure blocks the branch commit.

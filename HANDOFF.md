@@ -23,6 +23,11 @@ Do not treat this file as a second copy of the decision record.
   compatibility minimum 13 and verified 14. Nothing from that tree was copied.
 - No Chaosium text was copied. No fan-material-policy acceptance is recorded.
 - No pull request, release, tag, or settings change is authorized.
+- Checks against Core `v0.22.4` passed on this branch before its commit:
+  `npm run test:release` (49 passed), `npm run module:check -- coc7`,
+  `src/tests/prepared-actor.test.ts`, `src/tests/presentation.test.ts`, and
+  `npm run module:package` for version 0.0.1. There is no separate module lint
+  script. Passing checks are not native or operator acceptance.
 
 ## User report
 

@@ -7,3 +7,4 @@ is authorized.
 ## Unreleased
 
 - Open the repository for a Call of Cthulhu 7th edition module.
+- Add the experimental scaffold and placeholder sheet.

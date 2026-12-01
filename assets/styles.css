@@ -1,0 +1,31 @@
+/* Module styles must stay beneath the host-generated scope root. */
+.sdk-module--coc7 .sheet-root {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.sdk-module--coc7 .sheet-portrait {
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.sdk-module--coc7 .sheet-kicker,
+.sdk-module--coc7 .sheet-type,
+.sdk-module--coc7 .sheet-access,
+.sdk-module--coc7 .sheet-note {
+    margin: 0;
+}
+
+.sdk-module--coc7 .sheet-kicker,
+.sdk-module--coc7 .sheet-type,
+.sdk-module--coc7 .sheet-access {
+    color: #6b7280;
+}
+
+.sdk-module--coc7 .sheet-note {
+    max-width: 36rem;
+}

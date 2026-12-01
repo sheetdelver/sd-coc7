@@ -1,0 +1,25 @@
+{
+  "id": "coc7",
+  "version": "0.0.1",
+  "title": "Call of Cthulhu 7th Edition",
+  "experimental": true,
+  "manifest": {
+    "ui": "module/ui",
+    "logic": "module/logic",
+    "server": "module/server"
+  },
+  "compatibility": {
+    "coreVersion": ">=0.22.3",
+    "apiContracts": {
+      "module-api": ">=1.7.0 <2.0.0",
+      "ui-extension-api": ">=3.6.0 <4.0.0",
+      "roll-engine-api": ">=1.0.0 <2.0.0"
+    }
+  },
+  "trust": { "tier": "first-party" },
+  "package": {
+    "include": []
+  },
+  "dependencies": [],
+  "conflicts": []
+}

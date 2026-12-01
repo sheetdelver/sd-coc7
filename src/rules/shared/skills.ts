@@ -1,4 +1,4 @@
-import { asRecord, finiteNumber, integerString, text } from './source';
+import { asRecord, finiteNumber, text } from './source';
 import { linesOf } from './characteristics';
 
 /** Stored adjustment buckets. `base` is the numeric starting bucket, not the formula string. */
@@ -19,32 +19,18 @@ export interface SkillScore {
 }
 
 /**
- * The displayed total is the sum of the stored adjustment buckets.
- * A plain integer in `system.base` is added only when the base bucket is
- * missing or zero, so a starting chance is not dropped and not counted twice.
- * A non-numeric base string is left unresolved.
+ * Skill value is the sum of the stored adjustment buckets only.
+ * The base string is not added. A numeric base is already stored in the base bucket.
  */
-export function skillTotal(system: unknown): { total: number | null; pendingBase: boolean } {
-    const data = asRecord(system);
-    const adjustments = asRecord(data?.adjustments);
+export function skillTotal(system: unknown): { total: number | null } {
+    const adjustments = asRecord(asRecord(system)?.adjustments);
+    if (!adjustments) return { total: null };
     let sum = 0;
-    let sawBucket = false;
     for (const key of ADJUSTMENT_KEYS) {
-        const value = finiteNumber(adjustments?.[key]);
-        if (value !== null) {
-            sum += value;
-            sawBucket = true;
-        }
+        const value = finiteNumber(adjustments[key]);
+        if (value !== null) sum += value;
     }
-    const baseBucket = finiteNumber(adjustments?.base);
-    const baseNumber = integerString(data?.base);
-    const basePending = text(data?.base) !== null && baseNumber === null && (baseBucket === null || baseBucket === 0);
-    if ((baseBucket === null || baseBucket === 0) && baseNumber !== null) {
-        sum += baseNumber;
-        sawBucket = true;
-    }
-    if (!sawBucket) return { total: null, pendingBase: basePending };
-    return { total: sum, pendingBase: basePending };
+    return { total: sum };
 }
 
 export function readSkills(items: unknown): SkillScore[] {
@@ -55,7 +41,7 @@ export function readSkills(items: unknown): SkillScore[] {
         if (!record || record.type !== 'skill') continue;
         const system = asRecord(record.system);
         const properties = asRecord(system?.properties);
-        const { total, pendingBase } = skillTotal(system);
+        const { total } = skillTotal(system);
         const lines = total === null ? null : linesOf(total);
         const name = text(record.name) ?? text(system?.skillName) ?? 'Skill';
         const specialization = text(system?.specialization);
@@ -69,8 +55,8 @@ export function readSkills(items: unknown): SkillScore[] {
             fighting: properties?.fighting === true,
             firearm: properties?.firearm === true,
             ranged: properties?.ranged === true,
-            state: total === null && pendingBase ? 'pending' : total === null ? 'missing' : pendingBase ? 'pending' : 'calculated',
-            note: pendingBase ? 'The base chance is not a plain number, so only stored adjustment numbers were summed.' : null,
+            state: total === null ? 'missing' : 'calculated',
+            note: null,
         });
     }
     return skills;

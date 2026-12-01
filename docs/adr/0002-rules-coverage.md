@@ -57,13 +57,13 @@ a public store or a module-owned cache of player content. It reads the actor
 Core already holds for the logged-in session and writes owner edits back
 through that session's SDK update.
 
+## Decided from the community system
+
+- Skill value is the sum of the adjustment buckets. The base string is not added again.
+- A fumble starts at 96 when that difficulty's success line is below 50, and at 100 otherwise. There is no world-setting override.
+- A halved damage bonus keeps the dice count and halves the die size or the flat number, rounding positive values down and negative values up.
+
 ## Open questions
-
-These three rules choices stay open:
-
-- A numeric base string is added only when the base adjustment bucket is missing or zero.
-- A fumble is 100, or 96–100 when the full score is below 50.
-- A half damage bonus made of dice stays unmarked.
 
 Names that still contain the module id are listed in the handoff for the
 owner. The module id and repository name were not changed.

@@ -32,6 +32,11 @@ Do not treat this file as a second copy of the decision record.
   text.
 - Player data stays in the logged-in session. The module does not add a public
   store or a module-owned cache of user content.
+- Skill value, fumble line, and halved damage bonus now follow the community
+  system. The base string is not added to the adjustment buckets. A fumble
+  starts at 96 when the difficulty's success line is below 50, otherwise at
+  100. A halved damage bonus keeps the dice count and halves the face or the
+  flat number.
 - No pull request, release, tag, or settings change is authorized.
 - Build-first ranking is closed in ADR-0001: build the investigator module
   first. The first playable slice is a read-only investigator of stored values
@@ -55,10 +60,6 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 
 - Whether a usable first version should cover investigators only.
 - Whether the owner will merge `cursor/coc7-rules-coverage`.
-- Skill total: a numeric base string is added only when the base adjustment
-  bucket is missing or zero.
-- Fumble range: 100 always, and 96–100 when the full score is below 50.
-- Half damage bonus: a dice bonus stays unmarked instead of being halved.
 
 ## Permissions
 

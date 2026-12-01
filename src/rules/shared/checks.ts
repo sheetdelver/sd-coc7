@@ -1,15 +1,15 @@
 import type { Difficulty, PercentileGrade } from '../model';
 
-export function fumbleAt(full: number): number {
-    return full < 50 ? 96 : 100;
+/** Fumble starts at 96 when the difficulty's success line is below 50, otherwise at 100. */
+export function fumbleAt(line: number): number {
+    return line < 50 ? 96 : 100;
 }
 
 /**
  * Grade one d100 against a full percentile score.
- * 01 is a critical success. 100 is a fumble, and 96–100 is a fumble when the
- * score is below 50. Hard and extreme use half and one fifth, rounded down.
- * The requested difficulty decides success; the degree is how well the roll
- * matched the full score.
+ * 01 is a critical success. The fumble line follows the difficulty's success
+ * line: below 50 it is 96–100, otherwise it is 100. Hard and extreme use half
+ * and one fifth, rounded down.
  */
 export function gradePercentile(full: number, roll: number, difficulty: Difficulty, pushed = false): PercentileGrade {
     if (!Number.isInteger(full)) {
@@ -21,7 +21,7 @@ export function gradePercentile(full: number, roll: number, difficulty: Difficul
     const half = Math.floor(full / 2);
     const fifth = Math.floor(full / 5);
     const target = difficulty === 'extreme' ? fifth : difficulty === 'hard' ? half : full;
-    const fumble = roll >= fumbleAt(full);
+    const fumble = roll >= fumbleAt(target);
     const critical = roll === 1;
     const degree = fumble ? 'fumble'
         : critical ? 'critical'

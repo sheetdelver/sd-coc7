@@ -14,12 +14,12 @@ or Chaosium text.
 
 1. Read stored characteristics. Half and one fifth are `floor(value / 2)` and
    `floor(value / 5)`. A missing value stays missing.
-2. Sum a skill's stored adjustment buckets. A plain integer `system.base` is
-   added only when the base bucket is missing or zero. Any other base string
-   stays unresolved.
-3. Grade `1`–`100`. `01` is a critical success. `100` is a fumble, and `96`–`100`
-   is a fumble when the full score is below 50. Hard and extreme checks succeed
-   only at half and one fifth, or on a critical. A fumble is never a success.
+2. Sum a skill's stored adjustment buckets. The base string is not added; a
+   numeric base is already in the base bucket.
+3. Grade `1`–`100`. `01` is a critical success. The fumble line is 96 when the
+   difficulty's success line is below 50, and 100 otherwise. Hard and extreme
+   checks succeed only at half and one fifth, or on a critical. A fumble is
+   never a success.
 4. When an automatic resource is absent, calculate investigator hit-point
    maximum from Constitution and Size, magic points from Power, movement from
    Strength, Dexterity, Size, and age, and build plus damage bonus from
@@ -28,9 +28,10 @@ or Chaosium text.
 5. A failed check can be pushed when the skill is pushable, including a regular
    result that missed a harder difficulty. A fumble cannot be pushed. Luck can lower
    a roll that was not pushed and is not a luck roll. Sanity loss honors a
-   stored daily limit above zero. Weapon damage text can include a stored or
-   calculated damage bonus. One hit can mark a major wound, unconsciousness,
-   or dying.
+   stored daily limit above zero. Weapon damage text appends a full damage bonus
+   or a halved one: die faces and positive numbers round down, negative numbers
+   round up, and the dice count stays. One hit can mark a major wound,
+   unconsciousness, or dying.
 
 This module works with the community CoC7 system for Foundry VTT. It is
 unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.

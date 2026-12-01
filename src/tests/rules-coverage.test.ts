@@ -16,8 +16,8 @@ const scores = readCharacteristics({
 });
 
 assert.equal(skillTotal({ base: '5', adjustments: { base: 5, personal: 10, occupation: 20, archetype: 0, experiencePackage: 0, experience: 5 } }).total, 40);
-assert.equal(skillTotal({ base: '20', adjustments: { base: 0, personal: 10 } }).total, 30);
-assert.equal(skillTotal({ base: 'EDU', adjustments: { personal: 10 } }).pendingBase, true);
+assert.equal(skillTotal({ base: '20', adjustments: { base: 0, personal: 10 } }).total, 10);
+assert.equal(skillTotal({ base: 'EDU', adjustments: { personal: 10 } }).total, 10);
 assert.equal(skillTotal({ base: 'EDU', adjustments: { base: 40, personal: 10 } }).total, 50);
 
 const regular = gradePercentile(50, 40, 'regular');
@@ -33,6 +33,11 @@ const fumble = gradePercentile(40, 96, 'regular');
 assert.equal(fumble.ok && fumble.degree === 'fumble' && fumble.success === false, true);
 const high = gradePercentile(99, 96, 'regular');
 assert.equal(high.ok && high.degree === 'regular' && high.success, true);
+const hardFumble = gradePercentile(80, 96, 'hard');
+assert.equal(hardFumble.ok && hardFumble.degree === 'fumble', true);
+const hardHigh = gradePercentile(120, 96, 'hard');
+assert.equal(hardHigh.ok && hardHigh.degree === 'fumble', false);
+assert.equal(hardHigh.ok && hardHigh.success, false);
 const hundred = gradePercentile(100, 100, 'regular');
 assert.equal(hundred.ok && hundred.degree === 'fumble', true);
 assert.equal(canPush(hardFail, true), true);
@@ -58,9 +63,12 @@ assert.deepEqual(loss.ok && { san: loss.san, applied: loss.applied, dailyLoss: l
 const sanityGrade = gradeSanity(40, 20);
 assert.equal(sanityGrade.ok && sanityGrade.success, true);
 
-assert.equal(damageLine('1d8', 'full', '+1d4'), '1d8 +1d4');
-assert.equal(halfBonus('+1d4').note !== null, true);
-assert.equal(damageLine('1d6', 'half', '-2'), '1d6 -1');
+assert.equal(damageLine('1d8', 'full', '+1d4'), '1d8+1d4');
+assert.equal(halfBonus('+1d4').text, '+1D2');
+assert.equal(halfBonus('2d6').text, '+2D3');
+assert.equal(halfBonus('-1').text, '-1');
+assert.equal(damageLine('1d6', 'half', '-2'), '1d6-1');
+assert.equal(damageLine('1d6', 'half', '1d4'), '1d6+1D2');
 assert.equal(weaponMalfunction(96, 96), true);
 const wound = applyDamage(8, 12, 6);
 assert.equal(wound.ok && wound.hp === 2 && wound.majorWound && !wound.unconscious, true);

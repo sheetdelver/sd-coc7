@@ -11,3 +11,4 @@ is authorized.
 - Add the experimental scaffold and placeholder sheet.
 - Add investigator characteristics, skill totals, and percentile checks.
 - Add derived resources, pushed rolls, luck, Sanity, weapons, and wounds.
+- Match community-system skill totals, fumble lines, and halved damage bonuses.

@@ -13,22 +13,42 @@ export interface WeaponScore {
     halfBonusNote: string | null;
 }
 
-export function halfBonus(formula: string | null): { text: string | null; note: string | null } {
-    if (!formula || formula === '0') return { text: null, note: null };
-    if (/^[+-]?\d+$/.test(formula)) {
-        const half = Math.trunc(Number(formula) / 2);
-        if (half === 0) return { text: null, note: null };
-        return { text: half > 0 ? `+${half}` : String(half), note: null };
+/**
+ * Halve a damage bonus. Positive numbers and die faces round down; negative
+ * ones round up. The dice count stays. The result always has a leading sign.
+ */
+export function halfBonus(formula: string | null): { text: string; note: string | null } {
+    const compact = (formula ?? '').trim().replace(/\s+/g, '');
+    let signed = compact === '' ? '0' : compact;
+    if (!signed.startsWith('-')) signed = `+${signed.replace(/^\+/, '')}`;
+    let text = '';
+    let cursor = 0;
+    for (const match of signed.matchAll(/([+-])(\d+)(?:d(\d+))?/gi)) {
+        const index = match.index ?? 0;
+        text += signed.slice(cursor, index);
+        const sign = match[1];
+        const amount = Number(match[2]);
+        const faces = match[3];
+        const halved = sign === '-' ? Math.ceil(amount / 2) : Math.floor(amount / 2);
+        text += faces === undefined ? `${sign}${halved}` : `${sign}${amount}D${sign === '-' ? Math.ceil(Number(faces) / 2) : Math.floor(Number(faces) / 2)}`;
+        cursor = index + match[0].length;
     }
-    return { text: null, note: 'Half damage bonus is not applied to a dice bonus in this version.' };
+    text += signed.slice(cursor);
+    return { text, note: null };
+}
+
+function signedBonus(bonus: string | null): string {
+    const compact = (bonus ?? '').trim().replace(/\s+/g, '');
+    const body = compact === '' ? '0' : compact;
+    return body.startsWith('-') ? body : `+${body.replace(/^\+/, '')}`;
 }
 
 export function damageLine(base: string | null, mode: WeaponScore['damageBonus'], bonus: string | null): string | null {
-    if (!base) return null;
-    if (mode === 'none' || !bonus || bonus === '0') return base;
-    if (mode === 'full') return `${base} ${bonus}`;
-    const half = halfBonus(bonus);
-    return half.text ? `${base} ${half.text}` : base;
+    if (!base && mode === 'none') return null;
+    const damage = (base ?? '').trim() === '' ? '0' : (base ?? '').trim();
+    if (mode === 'none') return damage;
+    if (mode === 'full') return damage + signedBonus(bonus);
+    return damage + halfBonus(bonus).text;
 }
 
 export function readWeapons(items: unknown, skills: readonly SkillScore[], bonus: string | null): WeaponScore[] {

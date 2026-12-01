@@ -1,7 +1,7 @@
 # Handoff
 
-Tracked repository handoff for the pre-release Call of Cthulhu 7th edition
-module. Replace the current-task section when the owner selects the next task.
+Tracked repository handoff for the pre-release investigator module. Replace
+the current-task section when the owner selects the next task.
 Do not treat this file as a second copy of the decision record.
 
 ## Verified facts
@@ -22,16 +22,20 @@ Do not treat this file as a second copy of the decision record.
   `CoC7-FoundryVTT` `develop` at
   `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799`, system version 9.2, Foundry
   compatibility minimum 13 and verified 14. Nothing from that tree was copied.
-- No Chaosium or Paizo text was copied, and no Foundry system code was copied.
+- No copyrighted game text or Foundry system code was copied. This module
+  works with the community CoC7 system for Foundry VTT. It is unofficial:
+  unaffiliated with, not official for, and not endorsed by Chaosium.
   SheetDelver is free, open-source (MIT), and never paid or commercial: a
-  free, non-commercial, open-source fan project, unaffiliated with and not
-  endorsed by Chaosium or Paizo. Chaosium fan-use sign-off is still pending
-  with the owner. Paizo community use (2024-08-22) is non-commercial, with
-  community-use attribution and limits on stored mechanics text.
+  free, non-commercial, open-source fan project. It avoids a fan-use sign-off
+  by not using copyrighted material. Paizo community use (2024-08-22) is
+  non-commercial, with community-use attribution and limits on stored mechanics
+  text.
+- Player data stays in the logged-in session. The module does not add a public
+  store or a module-owned cache of user content.
 - No pull request, release, tag, or settings change is authorized.
-- Build-first ranking is closed in ADR-0001: build Call of Cthulhu 7e first.
-  After the owner accepts Chaosium fan-use, the first playable slice is a
-  read-only investigator of stored values plus one regular percentile check.
+- Build-first ranking is closed in ADR-0001: build the investigator module
+  first. The first playable slice is a read-only investigator of stored values
+  plus one regular percentile check.
   Pathfinder 2e stays a non-playable scaffold. This is not a legal opinion.
 - Checks against Core `v0.22.4` passed on this branch before its commit:
   `npm run test:release` (49 passed), `npm run module:check -- coc7`,
@@ -49,10 +53,12 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 
 ## Unknowns
 
-- Chaosium fan-use sign-off for this free, non-commercial module is still
-  pending with the owner.
 - Whether a usable first version should cover investigators only.
-- Whether the owner will merge `cursor/coc7-scaffold-934f`.
+- Whether the owner will merge `cursor/coc7-rules-coverage`.
+- Skill total: a numeric base string is added only when the base adjustment
+  bucket is missing or zero.
+- Fumble range: 100 always, and 96–100 when the full score is below 50.
+- Half damage bonus: a dice bonus stays unmarked instead of being halved.
 
 ## Permissions
 
@@ -66,7 +72,7 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 ## Local trial
 
 From a SheetDelver Core checkout at 0.22.3 or newer, with a Foundry world that
-has the Call of Cthulhu 7th edition system:
+has the community CoC7 system:
 
 ```sh
 git fetch origin cursor/coc7-rules-coverage
@@ -85,8 +91,17 @@ placeholders.
 ## Next steps
 
 1. The owner can try `cursor/coc7-rules-coverage` with the local trial above.
-2. Chaosium fan-use sign-off is still pending. Do not add game text or a
-   catalog entry before that decision.
+2. Do not add copyrighted game text. The module avoids a fan-use sign-off by
+   not using that material.
 3. Opposed rolls, combined rolls, chases, spells, books, and creation remain
    placeholders in [ADR-0002](docs/adr/0002-rules-coverage.md).
 4. Do not merge or open a pull request unless the owner asks.
+5. The owner still needs to decide whether these leftover `coc7` names should
+   change. They were left in place: repository `sheetdelver/sd-coc7`; module id
+   `coc7`; native system id `CoC7`; branches `cursor/coc7-rules-coverage` and
+   `cursor/coc7-scaffold-934f`; files `docs/coc7-foundry-data-model.md`,
+   `docs/audits/2026-12-01-coc7-foundry.md`, `docs/adr/0001-coc7-scaffold.md`,
+   and `.github/workflows/ci-coc7.yaml`; CSS scope `.sdk-module--coc7`; upstream
+   URL `https://github.com/Miskatonic-Investigative-Society/CoC7-FoundryVTT`.
+   The rules also match the community flag id `i.skill.cthulhu-mythos` when a
+   player's own actor already has it. That flag is not bundled sample data.

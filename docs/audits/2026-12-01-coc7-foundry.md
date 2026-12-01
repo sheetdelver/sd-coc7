@@ -1,4 +1,4 @@
-# Call of Cthulhu 7th edition Foundry audit
+# Community CoC7 Foundry audit
 
 Date: 2026-12-01
 Status: Evidence for [ADR-0001](../adr/0001-coc7-scaffold.md). Not an implementation queue.
@@ -94,8 +94,9 @@ regular percentile roll against a stored target.
 SheetDelver is free, open-source (MIT), and never paid or commercial. This
 module is a free, non-commercial, open-source fan project, unaffiliated with
 and not endorsed by Chaosium or Paizo. The Foundry system is GPL-3.0, so its
-code stays out of this tree. No Chaosium text was copied. Chaosium fan-use
-sign-off is still pending with the owner. Paizo community use (2024-08-22) is
+code stays out of this tree. No copyrighted game text was copied. The module
+works with the community CoC7 system for Foundry VTT and avoids a fan-use
+sign-off by not using copyrighted material. Paizo community use (2024-08-22) is
 non-commercial: community-use attribution applies, and stored mechanics text
 stays inside that policy's limits.
 
@@ -106,15 +107,14 @@ regular percentile check. Creation, combat, sanity bouts, and chases stay out.
 The native package is large because of automation, not because the first sheet
 needs that automation.
 
-Build Call of Cthulhu 7e first. Pathfinder 2e stays a non-playable scaffold:
+Build the investigator module first. Pathfinder 2e stays a non-playable scaffold:
 stored characters omit perception, saves, AC, and strikes; preparation is a
 rule-element engine; the SDK roller is formula-only. Sources: CoC7 Foundry
 `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2. Existing modules are layout
 patterns only. This is not a legal opinion.
 
 The highest risk is licensing. Wrong dice and treating missing derived values
-as zero are the next risks. Chaosium fan-use sign-off is still pending with
-the owner.
+as zero are the next risks.
 
 ## Limits
 

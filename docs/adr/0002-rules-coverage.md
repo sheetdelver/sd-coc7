@@ -12,9 +12,11 @@ dossier sheet. Paths come from
 [the data-model note](../coc7-foundry-data-model.md). The arithmetic is original.
 No Chaosium text and no Foundry system code are copied.
 
-SheetDelver is a free, non-commercial, open-source (MIT) fan project,
-unaffiliated with and not endorsed by Chaosium or Paizo. Chaosium fan-use
-sign-off is still pending. Existing modules supplied the `src/rules` layout
+This module works with the community CoC7 system for Foundry VTT. It is
+unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
+SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
+non-commercial, open-source fan project. It avoids a fan-use sign-off by not
+using copyrighted material. Existing modules supplied the `src/rules` layout
 only. The build-first decision in ADR-0001 is unchanged.
 
 ## Milestones
@@ -50,5 +52,18 @@ through the SDK.
 ## Closeout
 
 The coverage above is on this branch for a local SheetDelver plus Foundry
-trial. It does not accept the fan-use policy, publish a release, or claim
-parity with the Foundry sheet. Passing unit tests are not a live-world trial.
+trial. Passing unit tests are not a live-world trial. The module does not add
+a public store or a module-owned cache of player content. It reads the actor
+Core already holds for the logged-in session and writes owner edits back
+through that session's SDK update.
+
+## Open questions
+
+These three rules choices stay open:
+
+- A numeric base string is added only when the base adjustment bucket is missing or zero.
+- A fumble is 100, or 96–100 when the full score is below 50.
+- A half damage bonus made of dice stays unmarked.
+
+Names that still contain the module id are listed in the handoff for the
+owner. The module id and repository name were not changed.

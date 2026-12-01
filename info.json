@@ -1,7 +1,7 @@
 {
   "id": "coc7",
   "version": "0.0.1",
-  "title": "Call of Cthulhu 7th Edition",
+  "title": "Investigator",
   "experimental": true,
   "manifest": {
     "ui": "module/ui",

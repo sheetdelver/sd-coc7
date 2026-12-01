@@ -6,7 +6,8 @@ is authorized.
 
 ## Unreleased
 
-- Open the repository for a Call of Cthulhu 7th edition module.
+- Open the repository for an investigator module.
+- Record that the module avoids a fan-use sign-off by not using copyrighted material.
 - Add the experimental scaffold and placeholder sheet.
 - Add investigator characteristics, skill totals, and percentile checks.
 - Add derived resources, pushed rolls, luck, Sanity, weapons, and wounds.

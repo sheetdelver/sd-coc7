@@ -76,8 +76,8 @@ const before = {
         infos: { age: '22' },
     },
     items: [
-        { _id: 'spot', type: 'skill', name: 'Spot', system: { base: '25', adjustments: { base: 25, personal: 20, occupation: 10 } } },
-        { _id: 'club', type: 'weapon', name: 'Club', system: { skill: { main: { id: 'spot', name: 'Spot' } }, range: { normal: { damage: '1d6' } }, properties: { addb: true }, malfunction: null, ammo: 0 } },
+        { _id: 'alley', type: 'skill', name: 'Alley Watch', system: { base: '25', adjustments: { base: 25, personal: 20, occupation: 10 } } },
+        { _id: 'cudgel', type: 'weapon', name: 'Oak Cudgel', system: { skill: { main: { id: 'alley', name: 'Alley Watch' } }, range: { normal: { damage: '1d6' } }, properties: { addb: true }, malfunction: null, ammo: 0 } },
     ],
 };
 const snapshot = JSON.stringify(before);

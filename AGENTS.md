@@ -1,4 +1,4 @@
-# Call of Cthulhu 7th edition module working agreement
+# Investigator module working agreement
 
 Read this file, then `HANDOFF.md`, then `temp/AGENT-HANDOFF.md` when that local
 file is present. Read [module architecture](docs/architecture.md) for technical
@@ -102,7 +102,7 @@ Core checkout is needed to run the helper.
   Record scope decisions once in the decision record and current authority in
   the handoff. Update documentation and tests with the implementation.
 
-## Call of Cthulhu constraints
+## System constraints
 
 Keep the pre-release and experimental designations. SheetDelver is free,
 open-source (MIT), and never paid or commercial. This module is a free,
@@ -115,16 +115,20 @@ transcribed from that codebase. Paizo community use (2024-08-22) is
 non-commercial: community-use attribution applies, and stored mechanics text
 stays inside that policy's limits.
 
-The native system audited for the scaffold is Call of Cthulhu 7th Edition for
-Foundry, version 9.2, commit `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` on
+This module works with the community CoC7 system for Foundry VTT. It is
+unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
+SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
+non-commercial, open-source fan project. It avoids a fan-use sign-off by not
+using copyrighted material. The native system audited for the scaffold is
+community system 9.2, commit `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` on
 `develop` (https://github.com/Miskatonic-Investigative-Society/CoC7-FoundryVTT).
 That audit is evidence. It is not permission to port the system.
 
-No fan-material-policy acceptance is recorded. Do not publish a release, add
-Chaosium trademarks to a catalog description, or ship skill lists, occupations,
-or spell text until the owner records that decision.
+Do not publish a release that adds copyrighted game text, a trademarked catalog
+description, or book skill lists.
 
-The inherited platform initiative default is not a Call of Cthulhu rule. Do not
+The inherited platform initiative default is not a rule of this percentile
+system. Do not
 expose initiative until this module replaces it with an explicit, sourced rule
 or an unavailable state.
 

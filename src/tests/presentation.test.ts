@@ -3,6 +3,7 @@ import manifest from '../../module/ui';
 import Sheet from '../ui/Sheet';
 
 assert.equal(manifest.info.id, 'coc7');
+assert.equal(manifest.info.title, 'Investigator');
 assert.equal(manifest.info.experimental, true);
 assert.equal(manifest.info.version, '0.0.1');
 assert.equal(manifest.info.compatibility?.coreVersion, '>=0.22.3');

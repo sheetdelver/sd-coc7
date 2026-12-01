@@ -1,4 +1,4 @@
-# SheetDelver — Call of Cthulhu 7th Edition
+# SheetDelver — Investigator
 
 Pre-release. This module is a work in progress and is not ready for play.
 
@@ -23,13 +23,12 @@ See the [changelog](CHANGELOG.md), [module architecture](docs/architecture.md),
 
 ## Third-party notice
 
-SheetDelver is free, open-source (MIT), and never paid or commercial. This
-module is a free, non-commercial, open-source fan project, unaffiliated with
-and not endorsed by Chaosium or Paizo.
-
-It does not include Chaosium text, Paizo text, or code from the Miskatonic
-Investigative Society Foundry system. Chaosium fan-use sign-off is still
-pending with the owner. See the [handoff](HANDOFF.md).
+This module works with the community CoC7 system for Foundry VTT. It is
+unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
+SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
+non-commercial, open-source fan project. It avoids a fan-use sign-off by not
+using copyrighted material. It does not include Paizo text or code from the
+community Foundry system. See the [handoff](HANDOFF.md).
 
 ## Release tooling
 

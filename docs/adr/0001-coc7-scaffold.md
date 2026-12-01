@@ -1,6 +1,6 @@
-# ADR-0001: Call of Cthulhu scaffold and first-version boundaries
+# ADR-0001: Investigator scaffold and first-version boundaries
 
-**Status:** Accepted for the scaffold. Build Call of Cthulhu 7e first. First-version milestones are proposed and not started. A playable sheet still waits on the owner's Chaosium fan-use acceptance.
+**Status:** Accepted for the scaffold. Build the investigator module first. First-version milestones are proposed and not started.
 **Date:** 2026-12-01
 
 ---
@@ -8,7 +8,7 @@
 ## Problem
 
 `sd-coc7` needed a SheetDelver module skeleton and a recorded look at the
-Call of Cthulhu 7th edition Foundry system before any playable work. The
+community CoC7 system for Foundry VTT before any playable work. The
 repository already had a stub commit on `main`. The owner then limited `main`
 to the agreement files and asked for the scaffold, the audit, and this decision
 on a branch.
@@ -94,7 +94,7 @@ investigator wizard builds characters. None of that is implemented here.
 
 The roll API can roll dice and present a card. Interpreting a bonus die or a
 pushed roll is module work. The platform's default initiative formula is a
-d20 expression and is not a Call of Cthulhu rule. This module does not expose
+d20 expression and is not a rule of this percentile system. This module does not expose
 initiative.
 
 ### License
@@ -102,23 +102,23 @@ initiative.
 SheetDelver is free, open-source (MIT), and never paid or commercial. This
 module is a free, non-commercial, open-source fan project, unaffiliated with
 and not endorsed by Chaosium or Paizo. The Foundry system is GPL-3.0, so its
-code cannot be copied into this MIT tree. No Chaosium text is copied. Chaosium
-fan-use sign-off is still pending with the owner. Paizo community use
+code cannot be copied into this MIT tree. No copyrighted game text is copied.
+This module works with the community CoC7 system for Foundry VTT. It is
+unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
+It avoids a fan-use sign-off by not using copyrighted material. Paizo community use
 (2024-08-22) is non-commercial: community-use attribution applies, and stored
 mechanics text stays inside that policy's limits.
 
 ### Effort, risk, and build-first judgment
 
-Existing SheetDelver modules are layout patterns only. The ranking is Call of
-Cthulhu 7e against Pathfinder 2e. Call of Cthulhu's playable slice is a
-read-only investigator of stored values plus one regular percentile check.
+Existing SheetDelver modules are layout patterns only. The ranking is this
+investigator module against Pathfinder 2e. The playable slice is a read-only
+investigator of stored values plus one regular percentile check.
 
 The native system is still large because it automates creation, combat, chases,
-and sanity. That automation is out of the first version. The larger risk is
-licensing, not the sheet layout. Do not start the playable sheet until the
-owner accepts Chaosium fan-use for a SheetDelver module.
+and sanity. That automation is out of the first version.
 
-Build Call of Cthulhu 7e first. After that acceptance, the first playable slice
+Build the investigator module first. The first playable slice
 is a read-only investigator of stored values plus one regular percentile check.
 Pathfinder 2e stays a non-playable scaffold. Its stored characters omit
 perception, saves, AC, and strikes. Preparation is a rule-element engine. The
@@ -153,9 +153,8 @@ or book material.
 
 ## Closeout
 
-Build-first closeout, 2026-12-01: build Call of Cthulhu 7e first. The ranking
-is no longer preliminary. After the owner accepts Chaosium fan-use for a
-SheetDelver module, the first playable slice is a read-only investigator of
+Build-first closeout, 2026-12-01: build the investigator module first. The ranking
+is no longer preliminary. The first playable slice is a read-only investigator of
 stored values plus one regular percentile check. Pathfinder 2e stays a
 non-playable scaffold: stored characters omit perception, saves, AC, and
 strikes; preparation is a rule-element engine; the SDK roller is formula-only;
@@ -163,9 +162,10 @@ Paizo community use (2024-08-22) is non-commercial, with community-use
 attribution and limits on stored mechanics text. Sources: CoC7 Foundry
 `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2. This is not a legal opinion.
 SheetDelver is a free, non-commercial, open-source fan project, unaffiliated
-with and not endorsed by Chaosium or Paizo. Chaosium fan-use sign-off is still
-pending. No game text or Foundry system code was copied. The ranking is Call
-of Cthulhu 7e first; Pathfinder 2e stays a non-playable scaffold.
+with and not endorsed by Chaosium or Paizo. The module avoids a fan-use
+sign-off by not using copyrighted material. No game text or Foundry system code
+was copied. The ranking is the investigator module first; Pathfinder 2e stays a
+non-playable scaffold.
 
 The data-model note is
 [docs/coc7-foundry-data-model.md](../coc7-foundry-data-model.md). The scaffold,

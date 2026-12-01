@@ -219,7 +219,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, model, onRoll, onUp
                     </div>
                 </div>
             )}
-            <footer className="dossier-foot">Free, non-commercial, open-source fan project. Not endorsed by Chaosium or Paizo. Fan-use sign-off is still pending.</footer>
+            <footer className="dossier-foot">Free, non-commercial, open-source fan project. Works with the community CoC7 system for Foundry VTT. Not official and not endorsed by Chaosium.</footer>
         </article>
     );
 }

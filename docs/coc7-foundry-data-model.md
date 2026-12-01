@@ -1,14 +1,16 @@
-# Call of Cthulhu 7e Foundry data model
+# Community CoC7 data model
 
 Date: 2026-12-01
 
 Read-only summary of the Miskatonic Investigative Society Foundry system at
 `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` (system 9.2, Foundry minimum 13,
 verified 14). SheetDelver mapping uses Core `v0.22.4` (`4589b831`) and
-`src/shared/sdk`. No Foundry code, pack text, or Chaosium game text is copied
-here. SheetDelver is a free, non-commercial, open-source (MIT) fan project,
-unaffiliated with and not endorsed by Chaosium or Paizo. Chaosium fan-use
-sign-off is still pending with the owner.
+`src/shared/sdk`. No Foundry code, pack text, or copyrighted game text is copied
+here. This note describes the community CoC7 system for Foundry VTT. The module
+is unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
+SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
+non-commercial, open-source fan project. It avoids a fan-use sign-off by not
+using copyrighted material.
 
 There is no `template.json`. Actor and item shapes are Foundry `TypeDataModel`
 classes under `coc7/models`. `static/system.json` `documentTypes` names the
@@ -32,7 +34,7 @@ The SDK then keeps three layers:
 `BaseSystemAdapter.prepareActorData` copies source through and leaves `derived`
 empty. `categorizeItems` defaults to one `all` list. `getRollData` returns
 null. `getInitiativeFormula` returns a d20 expression, which is not a Call of
-Cthulhu rule and stays unused.
+rule of this percentile system and stays unused.
 
 ## Actor types
 

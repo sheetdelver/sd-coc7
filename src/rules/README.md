@@ -32,6 +32,8 @@ or Chaosium text.
    calculated damage bonus. One hit can mark a major wound, unconsciousness,
    or dying.
 
-SheetDelver is a free, non-commercial, open-source fan project, unaffiliated
-with and not endorsed by Chaosium or Paizo. Chaosium fan-use sign-off is still
-pending.
+This module works with the community CoC7 system for Foundry VTT. It is
+unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
+SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
+non-commercial, open-source fan project. It avoids a fan-use sign-off by not
+using copyrighted material.

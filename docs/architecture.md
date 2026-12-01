@@ -1,24 +1,30 @@
-# Call of Cthulhu 7th edition module architecture
+# Investigator module architecture
 
 `info.json` is the compatibility authority. The module requires Core 0.22.3,
 module API 1.7, UI API 3.6, and roll API 1.0. Its experimental designation is
 intentional. Version `0.0.1` is a pre-release scaffold, not a playable release.
 
-The SheetDelver module id is `coc7`. The native Foundry system id the adapter
-matches is `CoC7`. Preparation keeps source documents unchanged and does not
-derive characteristics, skills, sanity, or rolls. The sheet shows the actor
-name, type, portrait, and owner or observer access, plus an original notice
-that those rules are not implemented.
+The SheetDelver module id is `coc7`. The adapter matches native system id
+`CoC7`. This module works with the community CoC7 system for Foundry VTT. It is
+unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
+SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
+non-commercial, open-source fan project. It avoids a fan-use sign-off by not
+using copyrighted material.
+
+Preparation reads the actor Core already holds for the logged-in session and
+keeps `derived.rules` in that session's memory. The module does not add a
+public store or a module-owned cache of player content. Owner edits go back
+through the SDK update for that same session.
 
 Core owns authorization, world and session lifecycle, roll execution, and shared
-chat, notification, and dice presentation. This module will own system rules and
-its UI when those are implemented. Use public SDK contracts.
+chat, notification, and dice presentation. This module owns its rules and the
+dossier sheet. Use public SDK contracts.
 
 ## Boundaries
 
 The server entry exports an empty `apiRoutes` table. There is no item, check,
-or chat route. The platform's inherited initiative formula is not a Call of
-Cthulhu rule and this module does not expose it.
+or chat route. The platform's inherited initiative formula is not a rule of
+this percentile system and this module does not expose it.
 
 No compendium packs, world settings, or combat-tracking fields are declared.
 Native packs and settings stay out of the manifest until a reviewed milestone

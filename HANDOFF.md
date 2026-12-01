@@ -23,6 +23,10 @@ Do not treat this file as a second copy of the decision record.
   compatibility minimum 13 and verified 14. Nothing from that tree was copied.
 - No Chaosium text was copied. No fan-material-policy acceptance is recorded.
 - No pull request, release, tag, or settings change is authorized.
+- Build-first ranking is closed in ADR-0001: build Call of Cthulhu 7e first.
+  After the owner accepts Chaosium fan-use, the first playable slice is a
+  read-only investigator of stored values plus one regular percentile check.
+  Pathfinder 2e stays a non-playable scaffold. This is not a legal opinion.
 - Checks against Core `v0.22.4` passed on this branch before its commit:
   `npm run test:release` (49 passed), `npm run module:check -- coc7`,
   `src/tests/prepared-actor.test.ts`, `src/tests/presentation.test.ts`, and
@@ -42,8 +46,6 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 - Whether Chaosium's fan-material policy allows a SheetDelver module that is
   distributed outside Foundry Virtual Tabletop.
 - Whether a usable first version should cover investigators only.
-- How this system should rank against Pathfinder 2nd edition. Pathfinder was
-  not audited here.
 - Whether the owner will merge `cursor/coc7-scaffold-934f`.
 
 ## Permissions
@@ -61,8 +63,8 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
    selects a merge.
 2. Wait for the owner's fan-use decision before adding game text, trademarks,
    or a catalog entry.
-3. Wait for the paired Pathfinder 2e audit before treating the build-first
-   note in ADR-0001 as a final ranking.
+3. The build-first ranking is closed. Do not start the playable sheet until
+   the owner accepts Chaosium fan-use. Pathfinder 2e stays a scaffold.
 4. A usable first version, if selected, is the milestone list in ADR-0001:
    read-only investigator values that are already stored, then one regular
    percentile check. Creation, chases, combat, and sanity automation stay out.

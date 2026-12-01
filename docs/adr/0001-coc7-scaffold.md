@@ -1,6 +1,6 @@
 # ADR-0001: Call of Cthulhu scaffold and first-version boundaries
 
-**Status:** Accepted for the scaffold. First-version milestones are proposed and not started. Build-first ranking awaits the paired Pathfinder 2e audit.
+**Status:** Accepted for the scaffold. Build Call of Cthulhu 7e first. First-version milestones are proposed and not started. A playable sheet still waits on the owner's Chaosium fan-use acceptance.
 **Date:** 2026-12-01
 
 ---
@@ -37,7 +37,8 @@ Read-only inspection of
 `develop` at `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799`, system version 9.2.
 Foundry compatibility in that manifest is minimum 13 and verified 14. The
 system tree is about 52,000 lines of JavaScript under `coc7/`, with 65
-application modules. No Foundry session was run. Pathfinder was not audited.
+application modules. No Foundry session was run. The Pathfinder comparison
+is the build-first closeout below, not part of this inspection.
 
 ### Actor and item models
 
@@ -120,8 +121,18 @@ check.
 The native system is still large because it automates creation, combat, chases,
 and sanity. That automation is out of the first version. The larger risk is
 licensing, not the sheet layout. Do not start the playable sheet until the
-owner accepts the fan-use terms. This ranking is preliminary and awaits the
-paired Pathfinder 2e audit. Pathfinder was not audited.
+owner accepts Chaosium fan-use for a SheetDelver module.
+
+Build Call of Cthulhu 7e first. After that acceptance, the first playable slice
+is a read-only investigator of stored values plus one regular percentile check.
+Pathfinder 2e stays a non-playable scaffold. Its stored characters omit
+perception, saves, AC, and strikes. Preparation is a rule-element engine. The
+SDK roller is formula-only. Paizo community use (2024-08-22) is non-commercial.
+This is not a legal opinion.
+
+Sources: CoC7 Foundry `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2.
+The dated audit in this repository still says the ranking was waiting. This
+decision supersedes that sentence.
 
 ## Milestones for a usable first version
 
@@ -142,6 +153,15 @@ cards, chases, experience, and any catalog text that uses Chaosium trademarks
 or book material.
 
 ## Closeout
+
+Build-first closeout, 2026-12-01: build Call of Cthulhu 7e first. The ranking
+is no longer preliminary. After the owner accepts Chaosium fan-use for a
+SheetDelver module, the first playable slice is a read-only investigator of
+stored values plus one regular percentile check. Pathfinder 2e stays a
+non-playable scaffold: stored characters omit perception, saves, AC, and
+strikes; preparation is a rule-element engine; the SDK roller is formula-only;
+Paizo community use (2024-08-22) is non-commercial. Sources: CoC7 Foundry
+`7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2. This is not a legal opinion.
 
 The scaffold, placeholder, and this record are on `cursor/coc7-scaffold-934f`.
 `main` was not rewritten. The earlier stub commit

@@ -72,17 +72,42 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 
 ## Local trial
 
-From a SheetDelver Core checkout at 0.22.3 or newer, with a Foundry world that
-has the community CoC7 system:
+Core names a module from its folder. The folder must be `coc7` under
+`data/modules`, matching `info.json` `id`. A folder named `sd-coc7` produces:
+
+`manifest-error: Manifest ID must match its module directory. Manifest ID "coc7" does not match directory "sd-coc7"`
+
+That same mismatch is what the migration card calls "Source manifest identity
+changed". "World: not identified" and "World unknown" on that card are the
+empty world label while the check is blocked. They are not a separate cache.
+Renaming or symlinking the folder to `coc7` and restarting Core clears them.
+No identity cache has to be deleted.
+
+If the checkout is already inside `data/modules` as `sd-coc7`, rename that
+folder. Do not clone a second copy on top of it:
 
 ```sh
-git fetch origin cursor/coc7-rules-coverage
-git checkout cursor/coc7-rules-coverage
-mkdir -p /path/to/sheetdelver/data/local/modules
-ln -s "$(pwd)" /path/to/sheetdelver/data/local/modules/coc7
+cd /home/juvinious/projects/sheet-delver/data/modules
+mv sd-coc7 coc7
 ```
 
-Start Core the usual way and open a character whose native system id is `CoC7`.
+Or keep the checkout elsewhere and scan a symlink named `coc7`. Remove the
+`sd-coc7` name from `data/modules` so Core does not scan both:
+
+```sh
+ln -s /home/juvinious/projects/sd-coc7 /home/juvinious/projects/sheet-delver/data/modules/coc7
+# Only if sd-coc7 is a leftover symlink. A real checkout uses the rename above.
+rm -f /home/juvinious/projects/sheet-delver/data/modules/sd-coc7
+```
+
+Or clone straight into the right name:
+
+```sh
+git clone --branch cursor/coc7-rules-coverage https://github.com/sheetdelver/sd-coc7 /home/juvinious/projects/sheet-delver/data/modules/coc7
+```
+
+Restart Core. The world needs the community CoC7 system. Open a character
+whose native system id is `CoC7`.
 The dossier lists characteristics, skills, resources, weapons, and conditions.
 Type a d100 in Grade a percentile. Check asks the host to roll `1d100`. An
 owner can spend luck, apply Sanity loss, apply one hit of damage, and toggle

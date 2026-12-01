@@ -1,4 +1,4 @@
-# SheetDelver — Investigator
+# SheetDelver — Call of Cthulhu 7th Edition
 
 Pre-release. This module is a work in progress and is not ready for play.
 
@@ -17,6 +17,10 @@ spells, and creation are still placeholders.
 ## Requirements
 
 Requires **SheetDelver Core 0.22.3 or later**. No module release has been published.
+
+Install the checkout as `data/modules/coc7`. The folder name must match the
+manifest id `coc7`. Core rejects a folder named `sd-coc7` with:
+`manifest-error: Manifest ID must match its module directory. Manifest ID "coc7" does not match directory "sd-coc7"`.
 
 See the [changelog](CHANGELOG.md), [module architecture](docs/architecture.md),
 [decision record](docs/adr/0001-coc7-scaffold.md), and [working agreement](AGENTS.md).

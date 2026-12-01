@@ -57,6 +57,11 @@ a public store or a module-owned cache of player content. It reads the actor
 Core already holds for the logged-in session and writes owner edits back
 through that session's SDK update.
 
+## Local install identity
+
+Install this module as `data/modules/coc7`. The folder name is the module id.
+Core reports `manifest-error: Manifest ID must match its module directory. Manifest ID "coc7" does not match directory "sd-coc7"` when the folder is `sd-coc7`. That mismatch is also the migration card's "Source manifest identity changed". "World: not identified" and "World unknown" on that card are the empty world label for the blocked check, not a cached identity. The module id stays `coc7`.
+
 ## Decided from the community system
 
 - Skill value is the sum of the adjustment buckets. The base string is not added again.

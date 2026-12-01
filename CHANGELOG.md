@@ -12,3 +12,4 @@ is authorized.
 - Add investigator characteristics, skill totals, and percentile checks.
 - Add derived resources, pushed rolls, luck, Sanity, weapons, and wounds.
 - Match community-system skill totals, fumble lines, and halved damage bonuses.
+- Restore the display title to Call of Cthulhu 7th Edition. The install folder must be named coc7.

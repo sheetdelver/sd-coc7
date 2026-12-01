@@ -136,8 +136,7 @@ From a Core checkout at the pinned release, with this repository at
 ```sh
 npm run test:release
 npm run module:check -- coc7
-npx tsx data/local/modules/coc7/src/tests/prepared-actor.test.ts
-npx tsx data/local/modules/coc7/src/tests/presentation.test.ts
+for test in data/local/modules/coc7/src/tests/*.test.ts; do npx tsx "$test"; done
 ```
 
 `test:release` runs in this repository and does not need Core. The other

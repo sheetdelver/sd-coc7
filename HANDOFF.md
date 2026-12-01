@@ -12,8 +12,9 @@ Do not treat this file as a second copy of the decision record.
   scaffold started. It was not rewritten.
 - `main` is limited to `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`,
   `CHANGELOG.md`, and `HANDOFF.md`.
-- Authorized implementation branch: `cursor/coc7-scaffold-934f`, cut from the
-  `main` commit that adds these six files.
+- Rules coverage branch: `cursor/coc7-rules-coverage`, cut from scaffold
+  `e9befdd9dbfe1a2d3598c477797a69ab2599b617`. `main` is still only the six
+  agreement files.
 - Layout patterns only, inspected read-only: `sd-shadowdark`, `sd-morkborg`,
   and `sd-dnd5e`. They are not a ranking. Core reference: `sheetdelver` at
   `v0.22.4` (`4589b831c66de36a69dbea5a0c128375edde5603`).
@@ -62,14 +63,30 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
   `juvinious <581120+juvinious@users.noreply.github.com>` with trailer
   `Co-authored-by: Grok Bot <grok-bot@localhost>`.
 
+## Local trial
+
+From a SheetDelver Core checkout at 0.22.3 or newer, with a Foundry world that
+has the Call of Cthulhu 7th edition system:
+
+```sh
+git fetch origin cursor/coc7-rules-coverage
+git checkout cursor/coc7-rules-coverage
+mkdir -p /path/to/sheetdelver/data/local/modules
+ln -s "$(pwd)" /path/to/sheetdelver/data/local/modules/coc7
+```
+
+Start Core the usual way and open a character whose native system id is `CoC7`.
+The dossier lists characteristics, skills, resources, weapons, and conditions.
+Type a d100 in Grade a percentile. Check asks the host to roll `1d100`. An
+owner can spend luck, apply Sanity loss, apply one hit of damage, and toggle
+conditions. Opposed rolls, chases, spells, books, and creation stay marked as
+placeholders.
+
 ## Next steps
 
-1. Keep playable sheet work on `cursor/coc7-scaffold-934f` until the owner
-   selects a merge.
-2. Wait for the owner's fan-use decision before adding game text, trademarks,
-   or a catalog entry.
-3. The build-first ranking is closed. Do not start the playable sheet until
-   the owner accepts Chaosium fan-use. Pathfinder 2e stays a scaffold.
-4. A usable first version, if selected, is the milestone list in ADR-0001:
-   read-only investigator values that are already stored, then one regular
-   percentile check. Creation, chases, combat, and sanity automation stay out.
+1. The owner can try `cursor/coc7-rules-coverage` with the local trial above.
+2. Chaosium fan-use sign-off is still pending. Do not add game text or a
+   catalog entry before that decision.
+3. Opposed rolls, combined rolls, chases, spells, books, and creation remain
+   placeholders in [ADR-0002](docs/adr/0002-rules-coverage.md).
+4. Do not merge or open a pull request unless the owner asks.

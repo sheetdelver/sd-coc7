@@ -4,14 +4,15 @@ Pre-release. This module is a work in progress and is not ready for play.
 
 ## Status
 
-The actor sheet is a placeholder. It shows the name, document type, and whether
-the caller is the owner. Characteristics, skills, sanity, and rolls are not
-implemented.
+The dossier sheet shows characteristics, skill totals, percentile grades,
+derived resources, luck, Sanity, weapons, and wounds. Opposed rolls, chases,
+spells, and creation are still placeholders.
 
 ## Features
 
-- Placeholder actor sheet only.
-- No creation, checks, combat, or keeper tools.
+- Investigator dossier for characteristics, skills, and percentile checks.
+- Derived resources, luck, Sanity, weapons, and wounds.
+- Creation, opposed rolls, chases, and spells are still placeholders.
 
 ## Requirements
 

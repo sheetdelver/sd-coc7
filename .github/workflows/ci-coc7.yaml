@@ -82,8 +82,9 @@ jobs:
       - name: Run module regression tests
         if: steps.reuse.outputs.reused != 'true'
         run: |
-          npx tsx ".module-ci-data/local/modules/coc7/src/tests/prepared-actor.test.ts"
-          npx tsx ".module-ci-data/local/modules/coc7/src/tests/presentation.test.ts"
+          for test in .module-ci-data/local/modules/coc7/src/tests/*.test.ts; do
+            npx tsx "$test"
+          done
 
       - name: Verify distributable package
         if: steps.reuse.outputs.reused != 'true' || steps.reuse.outputs.package == 'true'

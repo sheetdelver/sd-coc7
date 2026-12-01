@@ -132,7 +132,8 @@ Sources: CoC7 Foundry `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2.
 
 Field paths, stored-versus-derived behavior, the native sheet layout, and the
 SDK mapping are in [the data-model note](../coc7-foundry-data-model.md).
-Milestones 2 and 3 follow that note. They do not change the decisions above.
+The rules implementation and its milestone record are in
+[ADR-0002](0002-rules-coverage.md). They do not change the decisions above.
 
 1. Scaffold and this decision. Done on the feature branch. Not playable.
 2. Read-only character sheet for stored characteristics, hit points, sanity,

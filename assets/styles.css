@@ -1,31 +1,103 @@
-/* Module styles must stay beneath the host-generated scope root. */
-.sdk-module--coc7 .sheet-root {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+.sdk-module--coc7 .dossier {
+    color: #2a2118;
+    background: #f4e7cf;
+    border: 1px solid #8c7352;
     padding: 1rem;
+    font-family: Georgia, "Iowan Old Style", Palatino, serif;
 }
 
-.sdk-module--coc7 .sheet-portrait {
-    width: 5rem;
-    height: 5rem;
+.sdk-module--coc7 .dossier-banner,
+.sdk-module--coc7 .dossier-foot {
+    border-bottom: 1px solid #8c7352;
+    margin: 0 0 1rem;
+    padding-bottom: 0.75rem;
+}
+
+.sdk-module--coc7 .dossier-foot {
+    border-bottom: 0;
+    border-top: 1px solid #8c7352;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    font-size: 0.85rem;
+}
+
+.sdk-module--coc7 .dossier-kicker,
+.sdk-module--coc7 .dossier-access,
+.sdk-module--coc7 .dossier-note {
+    margin: 0;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+.sdk-module--coc7 .dossier h1,
+.sdk-module--coc7 .dossier h2 {
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+}
+
+.sdk-module--coc7 .dossier-layout,
+.sdk-module--coc7 .stat-grid,
+.sdk-module--coc7 .skill-list,
+.sdk-module--coc7 .condition-list,
+.sdk-module--coc7 .placeholder-list,
+.sdk-module--coc7 .resource-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sdk-module--coc7 .stat-grid,
+.sdk-module--coc7 .skill-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sdk-module--coc7 .dossier-portrait {
+    width: 6rem;
+    height: 7rem;
     object-fit: cover;
-    border-radius: 4px;
+    border: 1px solid #8c7352;
+    background: #efe0c4;
 }
 
-.sdk-module--coc7 .sheet-kicker,
-.sdk-module--coc7 .sheet-type,
-.sdk-module--coc7 .sheet-access,
-.sdk-module--coc7 .sheet-note {
+.sdk-module--coc7 .dossier button,
+.sdk-module--coc7 .dossier input,
+.sdk-module--coc7 .dossier select {
+    font: inherit;
+    color: inherit;
+    background: #fffaf1;
+    border: 1px solid #8c7352;
+}
+
+.sdk-module--coc7 .dossier-placeholder {
+    border: 1px dashed #8c7352;
+    padding: 0.5rem;
     margin: 0;
 }
 
-.sdk-module--coc7 .sheet-kicker,
-.sdk-module--coc7 .sheet-type,
-.sdk-module--coc7 .sheet-access {
-    color: #6b7280;
+.sdk-module--coc7 .grade-panel,
+.sdk-module--coc7 .dossier section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1rem;
 }
 
-.sdk-module--coc7 .sheet-note {
-    max-width: 36rem;
+@media (min-width: 700px) {
+    .sdk-module--coc7 .stat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .sdk-module--coc7 .skill-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (min-width: 1100px) {
+    .sdk-module--coc7 .dossier-layout {
+        grid-template-columns: 18rem minmax(0, 1fr);
+        align-items: start;
+    }
 }

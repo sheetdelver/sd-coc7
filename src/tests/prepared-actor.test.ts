@@ -40,7 +40,10 @@ export function run(): void {
     assert.equal(prepared.id, 'investigator');
     assert.equal(prepared.name, 'Placeholder Investigator');
     assert.equal((prepared.system as { characteristics: { str: { value: number } } }).characteristics.str.value, 40);
-    assert.deepEqual(prepared.derived, {});
+    const rules = prepared.derived.rules as { characteristics: { key: string; value: number | null; half: number | null }[] };
+    assert.equal(rules.characteristics.find((row) => row.key === 'str')?.value, 40);
+    assert.equal(rules.characteristics.find((row) => row.key === 'str')?.half, 20);
+    assert.equal(adapter.getRollData(prepared, 'characteristic', 'str')?.formula, '1d100');
     assert.deepEqual(prepared.categorizedItems?.all.map(item => item.name), ['Pocket notebook']);
     assert.equal(source.items[0].name, 'Pocket notebook');
 

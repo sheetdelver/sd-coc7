@@ -1,0 +1,31 @@
+import { readCharacteristics } from './shared/characteristics';
+import { readConditions } from './shared/conditions';
+import { readResources } from './shared/derived';
+import { mythosTotal, readSanityAuto, readSanityNumbers, sanityMaximum } from './shared/sanity';
+import { readSkills } from './shared/skills';
+import { readWeapons } from './shared/weapons';
+import type { InvestigatorModel } from './model';
+import { text } from './shared/source';
+
+/** Read one immutable actor source. Does not write derived numbers back onto it. */
+export function evaluateInvestigator(actor: unknown): InvestigatorModel {
+    const record = actor && typeof actor === 'object' ? actor as Record<string, unknown> : {};
+    const scores = readCharacteristics(record.system);
+    const skills = readSkills(record.items);
+    const resources = readResources({ type: record.type, system: record.system }, scores);
+    const mythos = mythosTotal(record.items, skills);
+    const sanity = readSanityNumbers(record.system);
+    resources.san.max = sanityMaximum(sanity.max, readSanityAuto(record.system), mythos);
+    const issues = skills.filter((skill) => skill.note).map((skill) => `${skill.name}: ${skill.note}`);
+    return {
+        schema: 1,
+        name: text(record.name) ?? 'Investigator',
+        type: typeof record.type === 'string' ? record.type : 'character',
+        characteristics: scores,
+        skills,
+        resources,
+        weapons: readWeapons(record.items, skills, resources.damageBonus.formula),
+        conditions: readConditions(record.system),
+        issues,
+    };
+}

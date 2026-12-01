@@ -130,9 +130,13 @@ Sources: CoC7 Foundry `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2.
 
 ## Milestones for a usable first version
 
+Field paths, stored-versus-derived behavior, the native sheet layout, and the
+SDK mapping are in [the data-model note](../coc7-foundry-data-model.md).
+Milestones 2 and 3 follow that note. They do not change the decisions above.
+
 1. Scaffold and this decision. Done on the feature branch. Not playable.
 2. Read-only character sheet for stored characteristics, hit points, sanity,
-   magic points, luck, and skill items that already have a stored total.
+   magic points, luck, and skill items whose stored adjustments can be summed.
    Missing or automatic-only values render as unavailable. No NPC, creature,
    vehicle, container, or chase sheet.
 3. One regular percentile check for a characteristic or skill, using the SDK
@@ -158,9 +162,13 @@ Paizo community use (2024-08-22) is non-commercial, with community-use
 attribution and limits on stored mechanics text. Sources: CoC7 Foundry
 `7db9a7ac` system 9.2; PF2e `3757b67` system 8.7.2. This is not a legal opinion.
 SheetDelver is a free, non-commercial, open-source fan project, unaffiliated
-with and not endorsed by Chaosium or Paizo.
+with and not endorsed by Chaosium or Paizo. Chaosium fan-use sign-off is still
+pending. No game text or Foundry system code was copied. The ranking is Call
+of Cthulhu 7e first; Pathfinder 2e stays a non-playable scaffold.
 
-The scaffold, placeholder, and this record are on `cursor/coc7-scaffold-934f`.
+The data-model note is
+[docs/coc7-foundry-data-model.md](../coc7-foundry-data-model.md). The scaffold,
+placeholder, and this record are on `cursor/coc7-scaffold-934f`.
 `main` was not rewritten. The earlier stub commit
 `a178a9e50e7fe0d220822329686265820ff650b5` remains. The agreement commit on
 `main` is `0be7818355d04126f19cb123d651f358a5449bce`. No pull request, merge,

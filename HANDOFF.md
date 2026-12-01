@@ -1,0 +1,63 @@
+# Handoff
+
+Tracked repository handoff for the pre-release Call of Cthulhu 7th edition
+module. Replace the current-task section when the owner selects the next task.
+Do not treat this file as a second copy of the decision record.
+
+## Verified facts
+
+- Repository: https://github.com/sheetdelver/sd-coc7
+- The first remote commit is `a178a9e50e7fe0d220822329686265820ff650b5`
+  (`Initial commit`, README stub only). It was already on `main` when this
+  scaffold started. It was not rewritten.
+- `main` is limited to `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`,
+  `CHANGELOG.md`, and `HANDOFF.md`.
+- Authorized implementation branch: `cursor/coc7-scaffold-934f`, cut from the
+  `main` commit that adds these six files.
+- Pattern repositories inspected read-only: `sd-shadowdark`, `sd-morkborg`,
+  `sd-dnd5e`, and `sheetdelver` at Core `v0.22.4`
+  (`4589b831c66de36a69dbea5a0c128375edde5603`).
+- Native reference inspected read-only: Miskatonic Investigative Society
+  `CoC7-FoundryVTT` `develop` at
+  `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799`, system version 9.2, Foundry
+  compatibility minimum 13 and verified 14. Nothing from that tree was copied.
+- No Chaosium text was copied. No fan-material-policy acceptance is recorded.
+- No pull request, release, tag, or settings change is authorized.
+
+## User report
+
+The owner asked for an empty-repository bootstrap, then changed the plan: the
+`main` tree may contain only the six files above, and the scaffold, audit, and
+ADR belong on a branch. The owner confirmed the repository had been empty and
+approved the initial `main` commit. A stub commit was already present, so the
+six-file commit is a second commit on `main`, not a rewritten root commit.
+
+## Unknowns
+
+- Whether Chaosium's fan-material policy allows a SheetDelver module that is
+  distributed outside Foundry Virtual Tabletop.
+- Whether a usable first version should cover investigators only.
+- How this system should rank against Pathfinder 2nd edition. Pathfinder was
+  not audited here.
+- Whether the owner will merge `cursor/coc7-scaffold-934f`.
+
+## Permissions
+
+- This handoff does not authorize a merge, a pull request, a force-push, a
+  release, a tag, or a change to repository settings or visibility.
+- Do not write to any repository other than `sheetdelver/sd-coc7`.
+- Commits are authored and committed as
+  `juvinious <581120+juvinious@users.noreply.github.com>` with trailer
+  `Co-authored-by: Grok Bot <grok-bot@localhost>`.
+
+## Next steps
+
+1. Keep playable sheet work on `cursor/coc7-scaffold-934f` until the owner
+   selects a merge.
+2. Wait for the owner's fan-use decision before adding game text, trademarks,
+   or a catalog entry.
+3. Wait for the paired Pathfinder 2e audit before treating the build-first
+   note in ADR-0001 as a final ranking.
+4. A usable first version, if selected, is the milestone list in ADR-0001:
+   read-only investigator values that are already stored, then one regular
+   percentile check. Creation, chases, combat, and sanity automation stay out.

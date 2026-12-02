@@ -148,3 +148,11 @@ commands run from Core. Root TypeScript excludes module source; the module
 `tsconfig.json` is the typecheck project. The workflow is
 `.github/workflows/ci-coc7.yaml`. Its pinned host ref is the toolchain to use.
 Tools may run from Core, but module work does not authorize changing Core files.
+
+## System contract adoption — December 2, 2026
+
+[ADR-0003](docs/adr/0003-system-contract-adoption.md) owns this coordinated adoption. Minimum Core
+0.22.3 → 0.24.0; module API 1.7.0 → 1.8.0; UI API 3.6.0 → 3.6.0;
+roll API 1.0 unchanged. CI/release toolchains target Core 0.24.0, pending publication.
+Do not lower requirements to run on an older host or pre-bump module versions.
+Core must publish first. Preserve historical decisions and unrelated module work.

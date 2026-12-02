@@ -70,44 +70,20 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
   `juvinious <581120+juvinious@users.noreply.github.com>` with trailer
   `Co-authored-by: Grok Bot <grok-bot@localhost>`.
 
-## Local trial
+## Local trial — updated for system contract adoption
 
-Core names a module from its folder. The folder must be `coc7` under
-`data/modules`, matching `info.json` `id`. A folder named `sd-coc7` produces:
+Core 0.23+ takes the integration ID from info.json. A local checkout may have a
+separate directory name; do not rename or delete it to satisfy the old directory
+identity rule. Keep development sources under the configured local/modules root,
+and managed installations under modules. Admin rescan refreshes source discovery;
+Forget removes a missing local source record without deleting files or history.
+Invalid manifests must be corrected before enabling, which remains an explicit
+Admin choice. This supersedes the old restart/rename workaround.
 
-`manifest-error: Manifest ID must match its module directory. Manifest ID "coc7" does not match directory "sd-coc7"`
-
-That same mismatch is what the migration card calls "Source manifest identity
-changed". "World: not identified" and "World unknown" on that card are the
-empty world label while the check is blocked. They are not a separate cache.
-Renaming or symlinking the folder to `coc7` and restarting Core clears them.
-No identity cache has to be deleted.
-
-If the checkout is already inside `data/modules` as `sd-coc7`, rename that
-folder. Do not clone a second copy on top of it:
-
-```sh
-cd /home/juvinious/projects/sheet-delver/data/modules
-mv sd-coc7 coc7
-```
-
-Or keep the checkout elsewhere and scan a symlink named `coc7`. Remove the
-`sd-coc7` name from `data/modules` so Core does not scan both:
-
-```sh
-ln -s /home/juvinious/projects/sd-coc7 /home/juvinious/projects/sheet-delver/data/modules/coc7
-# Only if sd-coc7 is a leftover symlink. A real checkout uses the rename above.
-rm -f /home/juvinious/projects/sheet-delver/data/modules/sd-coc7
-```
-
-Or clone straight into the right name:
-
-```sh
-git clone --branch cursor/coc7-rules-coverage https://github.com/sheetdelver/sd-coc7 /home/juvinious/projects/sheet-delver/data/modules/coc7
-```
-
-Restart Core. The world needs the community CoC7 system. Open a character
-whose native system id is `CoC7`.
+This branch now targets Core 0.24.0/module API 1.8 (ADR-0003); the supporting release
+must publish first. Native matching is explicitly CoC7 >=9.2, while the integration
+ID stays coc7. Existing experimental rules work and user configuration are preserved.
+No new provider, compendium or native status capability is inferred.
 
 The actor page scopes module CSS with the adapter id `CoC7`
 (`sdk-module--CoC7`). The stylesheet is written for `.sdk-module--coc7`, so

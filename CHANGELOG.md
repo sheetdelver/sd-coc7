@@ -6,6 +6,9 @@ is authorized.
 
 ## Unreleased
 
+- Adopt native system prerequisites
+- Core 0.22.3 → 0.24.0; module API 1.7.0 → 1.8.0
+
 - Open the repository for an investigator module.
 - Record that the module avoids a fan-use sign-off by not using copyrighted material.
 - Add the experimental scaffold and placeholder sheet.

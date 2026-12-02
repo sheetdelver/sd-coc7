@@ -40,3 +40,13 @@ Repository workflow and verification commands live in [AGENTS.md](../AGENTS.md).
 The scaffold decision and audit findings are in
 [ADR-0001](adr/0001-coc7-scaffold.md). The shared contracts are described in
 Core's [module authoring guide](https://github.com/sheetdelver/sheetdelver/blob/v0.22.4/docs/MODULE_AUTHORING.md).
+
+## Current system contract adoption
+
+[ADR-0003](adr/0003-system-contract-adoption.md) supersedes older compatibility/identity guidance:
+Core >=0.24.0, module API >=1.8.0, UI API >=3.6.0, roll API >=1.0.0.
+These are coordinated unreleased requirements; the module release version is unchanged.
+Native matching comes from info.json foundry.systems, not a directory or alias guess.
+Core owns provider availability, optional selections, exclusions and refresh.
+Existing caller reads and context invalidation consume that scope; no new cache,
+transport, settings owner or browser runtime is introduced.

@@ -72,47 +72,65 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 
 ## Local trial
 
-Core names a module from its folder. The folder must be `coc7` under
-`data/modules`, matching `info.json` `id`. A folder named `sd-coc7` produces:
+Core names a module from its folder. Local dev uses a real directory named
+`coc7` under `data/local/modules`. A managed install uses `data/modules/coc7`.
+Either name must match `info.json` `id`. A folder named `sd-coc7` produces:
 
 `manifest-error: Manifest ID must match its module directory. Manifest ID "coc7" does not match directory "sd-coc7"`
 
 That same mismatch is what the migration card calls "Source manifest identity
 changed". "World: not identified" and "World unknown" on that card are the
 empty world label while the check is blocked. They are not a separate cache.
-Renaming or symlinking the folder to `coc7` and restarting Core clears them.
-No identity cache has to be deleted.
+Rename the folder to `coc7` and restart Core. No identity cache has to be
+deleted. Do not point Core at this module with a symlink.
 
-If the checkout is already inside `data/modules` as `sd-coc7`, rename that
-folder. Do not clone a second copy on top of it:
+## Stylesheet
+
+`module/ui.tsx` sets `stylesheet: 'assets/styles.css'`, the same field
+`sd-dnd5e`, `sd-shadowdark`, and `sd-morkborg` use. There is no CSS import in
+the sheet. Core's `getUIModule` (`src/modules/registry/core/client.ts`) strips
+the `assets/` prefix and requests
+`/api/modules/coc7/assets/styles.css?source=local`. The query only keeps the
+browser from reusing another source's copy. `createModuleRouter` ignores it
+and serves the enabled lifecycle source:
+
+- local dev: `<DATA_DIR>/local/modules/coc7/assets/styles.css`
+- packaged: `<DATA_DIR>/modules/coc7/assets/styles.css` after `module:package`
+  copies `assets/` and writes `assets/coc7.tailwind.css` as `compiledStyles`
+
+`resolveModuleDirectory` in `src/server/security/modulePath.ts` returns null
+when that folder is a symlink whose real path leaves the modules root. The
+asset route then answers 404 even though `assets/styles.css` exists. The asset
+route always uses `<DATA_DIR>/local/modules`, from `getLocalModulesDataDir()`.
+It does not follow `SHEET_DELVER_LOCAL_MODULES`, which the UI bundler does.
+Those two paths have to be the same real directory. `feat/module-lifecycle-rework`
+is not on the Core remote; `main` at `829b1c4` (v0.22.5) uses this same route.
+
+Local dev checkout, as a real directory:
 
 ```sh
-cd /home/juvinious/projects/sheet-delver/data/modules
-mv sd-coc7 coc7
+cd /home/juvinious/projects/sheet-delver
+if [ -L data/local/modules/coc7 ]; then rm data/local/modules/coc7; fi
+if [ ! -d data/local/modules/coc7 ]; then
+  git clone --branch cursor/coc7-rules-coverage https://github.com/sheetdelver/sd-coc7 data/local/modules/coc7
+else
+  git -C data/local/modules/coc7 fetch origin cursor/coc7-rules-coverage
+  git -C data/local/modules/coc7 checkout cursor/coc7-rules-coverage
+  git -C data/local/modules/coc7 pull --ff-only origin cursor/coc7-rules-coverage
+fi
+test ! -L data/local/modules/coc7
+test -f data/local/modules/coc7/assets/styles.css
 ```
 
-Or keep the checkout elsewhere and scan a symlink named `coc7`. Remove the
-`sd-coc7` name from `data/modules` so Core does not scan both:
+Restart Core so the registry selects this local source. Then:
 
 ```sh
-ln -s /home/juvinious/projects/sd-coc7 /home/juvinious/projects/sheet-delver/data/modules/coc7
-# Only if sd-coc7 is a leftover symlink. A real checkout uses the rename above.
-rm -f /home/juvinious/projects/sheet-delver/data/modules/sd-coc7
+curl -fsS -o /dev/null -w '%{http_code}\n' 'http://localhost:8100/api/modules/coc7/assets/styles.css?source=local'
 ```
 
-Or clone straight into the right name:
-
-```sh
-git clone --branch cursor/coc7-rules-coverage https://github.com/sheetdelver/sd-coc7 /home/juvinious/projects/sheet-delver/data/modules/coc7
-```
-
-Restart Core. The world needs the community CoC7 system. Open a character
-whose native system id is `CoC7`.
-
-The actor page scopes module CSS with the adapter id `CoC7`
-(`sdk-module--CoC7`). The stylesheet is written for `.sdk-module--coc7`, so
-the sheet root carries that class. `assets/styles.css` is the declared
-stylesheet and is what Core links from `/api/modules/coc7/assets/styles.css`.
+That prints `200`. The sheet root also carries `sdk-module--coc7`, because the
+actor page scopes CSS with the adapter id `CoC7` and the rules are written for
+the module id. Open a character whose native system id is `CoC7`.
 
 Hit points and magic points follow the community system's
 `prepareBaseData` in `coc7/models/actor/global-system.js`. An unset current

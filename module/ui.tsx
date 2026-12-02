@@ -8,7 +8,6 @@ const info = infoJson as ModuleInfo;
 const uiManifest: UIModuleManifest = {
     info,
     sheet: () => import('../src/ui/Sheet'),
-    stylesheet: 'assets/styles.css',
 };
 
 export default uiManifest;

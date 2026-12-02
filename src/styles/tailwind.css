@@ -16,3 +16,6 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "@sheet-delver/sdk/theme.css";          /* platform design tokens */
 @import "tailwindcss/utilities.css" layer(utilities);
+/* Local dev does not compile this file. `npm run dev` scans class names in
+ * data/local/modules/**\/*.tsx into the host stylesheet. Packaging compiles
+ * those same class names into assets/coc7.tailwind.css. */

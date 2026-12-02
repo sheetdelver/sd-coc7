@@ -5,7 +5,7 @@ import { mythosTotal, readSanityAuto, readSanityNumbers, sanityMaximum } from '.
 import { readSkills } from './shared/skills';
 import { readWeapons } from './shared/weapons';
 import type { InvestigatorModel } from './model';
-import { text } from './shared/source';
+import { asRecord, finiteNumber, text } from './shared/source';
 
 /** Read one immutable actor source. Does not write derived numbers back onto it. */
 export function evaluateInvestigator(actor: unknown): InvestigatorModel {
@@ -17,10 +17,13 @@ export function evaluateInvestigator(actor: unknown): InvestigatorModel {
     const sanity = readSanityNumbers(record.system);
     resources.san.max = sanityMaximum(sanity.max, readSanityAuto(record.system), mythos);
     const issues = skills.filter((skill) => skill.note).map((skill) => `${skill.name}: ${skill.note}`);
+    const infos = asRecord(asRecord(record.system)?.infos);
     return {
         schema: 1,
         name: text(record.name) ?? 'Investigator',
         type: typeof record.type === 'string' ? record.type : 'character',
+        occupation: text(infos?.occupation),
+        age: label(infos?.age),
         characteristics: scores,
         skills,
         resources,
@@ -28,4 +31,11 @@ export function evaluateInvestigator(actor: unknown): InvestigatorModel {
         conditions: readConditions(record.system),
         issues,
     };
+}
+
+function label(value: unknown): string | null {
+    const written = text(value);
+    if (written !== null) return written;
+    const number = finiteNumber(value);
+    return number === null ? null : String(number);
 }

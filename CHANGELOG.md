@@ -13,3 +13,4 @@ is authorized.
 - Add derived resources, pushed rolls, luck, Sanity, weapons, and wounds.
 - Match community-system skill totals, fumble lines, and halved damage bonuses.
 - Restore the display title to Call of Cthulhu 7th Edition. The install folder must be named coc7.
+- Scope the dossier stylesheet under `.sdk-module--coc7` on the sheet root, and fill an unset hit-point or magic-point current only when it already matched the stored maximum.

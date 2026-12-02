@@ -62,9 +62,19 @@ through that session's SDK update.
 Install this module as `data/modules/coc7`. The folder name is the module id.
 Core reports `manifest-error: Manifest ID must match its module directory. Manifest ID "coc7" does not match directory "sd-coc7"` when the folder is `sd-coc7`. That mismatch is also the migration card's "Source manifest identity changed". "World: not identified" and "World unknown" on that card are the empty world label for the blocked check, not a cached identity. The module id stays `coc7`.
 
+## Sheet presentation
+
+Core puts `sdk-module--` plus the adapter `systemId` on the actor page
+(`src/app/(player)/actors/[id]/page.tsx` and `src/client/ui/components/SurfaceHost.tsx`).
+This adapter's id is the native `CoC7`, while author CSS must be scoped under
+`.sdk-module--coc7`. The sheet root carries that class so the declared
+`assets/styles.css` matches. The file is the same path dnd5e, Shadowdark, and
+Mörk Borg use for a manifest `stylesheet`, injected by `getUIModule`.
+
 ## Decided from the community system
 
 - Skill value is the sum of the adjustment buckets. The base string is not added again.
+- Hit points and magic points follow `CoC7ModelsActorGlobalSystem.prepareBaseData` in `coc7/models/actor/global-system.js`. When automatic refresh is on and the stored current equals the stored maximum, including both unset, the current becomes the maximum. A missing current beside a different stored maximum stays missing. A current above the maximum is lowered to it.
 - A fumble starts at 96 when that difficulty's success line is below 50, and at 100 otherwise. There is no world-setting override.
 - A halved damage bonus keeps the dice count and halves the die size or the flat number, rounding positive values down and negative values up.
 

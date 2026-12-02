@@ -72,16 +72,20 @@ export function readResources(actor: { type?: unknown; system?: unknown }, score
     const hpMax = hitPointMaximum(typeName, scores);
     const bonus = storedText(db?.value, flagAuto(db?.auto), pair?.bonus ?? null, 'Calculated from Strength and Size because no damage bonus was stored.');
     return {
-        hp: {
-            value: storedNumber(hp?.value, false, null, ''),
-            max: typeName === 'character'
-                ? storedNumber(hp?.max, flagAuto(hp?.auto), hpMax, 'Calculated from Constitution and Size because no maximum was stored.')
-                : storedNumber(hp?.max, false, null, ''),
-        },
-        mp: {
-            value: storedNumber(mp?.value, false, null, ''),
-            max: storedNumber(mp?.max, flagAuto(mp?.auto), magicPointMaximum(scores), 'Calculated from Power because no maximum was stored.'),
-        },
+        hp: refreshPool(
+            hp?.value,
+            hp?.max,
+            flagAuto(hp?.auto),
+            typeName === 'character' ? hpMax : null,
+            'Calculated from Constitution and Size because no maximum was stored.',
+        ),
+        mp: refreshPool(
+            mp?.value,
+            mp?.max,
+            flagAuto(mp?.auto),
+            magicPointMaximum(scores),
+            'Calculated from Power because no maximum was stored.',
+        ),
         luck: storedNumber(asRecord(attribs?.lck)?.value, false, null, ''),
         san: {
             value: storedNumber(san?.value, flagAuto(san?.auto), null, ''),
@@ -93,6 +97,30 @@ export function readResources(actor: { type?: unknown; system?: unknown }, score
         damageBonus: bonus,
         build: storedNumber(build?.value, flagAuto(build?.auto), pair?.build ?? null, 'Calculated from Strength and Size because no build was stored.'),
     };
+}
+
+/**
+ * Match CoC7ModelsActorGlobalSystem.prepareBaseData: when automatic refresh is on and the
+ * stored current already equals the stored maximum (including both unset), the current
+ * becomes the maximum. A missing current with a different stored maximum stays missing.
+ * A current above the maximum is lowered to it, as prepareDerivedData does.
+ */
+function refreshPool(storedValue: unknown, storedMax: unknown, auto: boolean | null, computed: number | null, maxNote: string): { value: TrackedNumber; max: TrackedNumber } {
+    const max = storedNumber(storedMax, auto, computed, maxNote);
+    const storedCurrent = finiteNumber(storedValue);
+    if (storedCurrent !== null) {
+        if (max.value !== null && storedCurrent > max.value) {
+            return { value: { value: max.value, state: 'calculated', note: 'Lowered to the maximum.' }, max };
+        }
+        return { value: { value: storedCurrent, state: 'source', note: null }, max };
+    }
+    if (auto !== false && storedValue === storedMax && max.value !== null) {
+        return {
+            value: { value: max.value, state: 'calculated', note: 'Set to the maximum because the stored current matched the stored maximum.' },
+            max,
+        };
+    }
+    return { value: { value: null, state: 'missing', note: null }, max };
 }
 
 function flagAuto(value: unknown): boolean | null {

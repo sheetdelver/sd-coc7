@@ -81,7 +81,7 @@ const before = {
     system: {
         characteristics: { str: { value: 60 }, con: { value: 50 }, siz: { value: 70 }, dex: { value: 80 }, app: { value: 45 }, int: { value: 65 }, pow: { value: 55 }, edu: { value: 70 } },
         attribs: { hp: { value: 6, max: null, auto: true }, mp: { value: null, max: null, auto: true }, lck: { value: 45 }, san: { value: 55, max: null, auto: true, dailyLoss: 0, dailyLimit: 0 } },
-        infos: { age: '22' },
+        infos: { age: '22', occupation: 'Archivist' },
     },
     items: [
         { _id: 'alley', type: 'skill', name: 'Alley Watch', system: { base: '25', adjustments: { base: 25, personal: 20, occupation: 10 } } },
@@ -94,10 +94,35 @@ assert.equal(JSON.stringify(before), snapshot);
 assert.equal(model.characteristics.find((row) => row.key === 'str')?.half, 30);
 assert.equal(model.skills[0].total, 55);
 assert.equal(model.skills[0].fifth, 11);
+assert.equal(model.occupation, 'Archivist');
+assert.equal(model.age, '22');
 assert.equal(model.resources.hp.max.value, 12);
 assert.equal(model.resources.hp.max.state, 'calculated');
 assert.equal(model.resources.hp.value.value, 6);
 assert.equal(model.resources.mp.max.value, 11);
+assert.equal(model.resources.mp.value.value, 11);
+assert.equal(model.resources.mp.value.state, 'calculated');
+
+const unset = evaluateInvestigator({
+    name: 'Blank',
+    type: 'character',
+    system: {
+        characteristics: { con: { value: 40 }, siz: { value: 70 }, pow: { value: 80 } },
+        attribs: { hp: { value: null, max: null, auto: true }, mp: { value: null, max: 16, auto: true } },
+    },
+});
+assert.equal(unset.resources.hp.value.value, 11);
+assert.equal(unset.resources.hp.max.value, 11);
+assert.equal(unset.resources.mp.value.value, null);
+assert.equal(unset.resources.mp.max.value, 16);
+
+const over = evaluateInvestigator({
+    name: 'Over',
+    type: 'npc',
+    system: { attribs: { hp: { value: 20, max: 9, auto: false }, mp: { value: 4, max: 4, auto: false } } },
+});
+assert.equal(over.resources.hp.value.value, 9);
+assert.equal(over.resources.mp.value.value, 4);
 assert.equal(model.resources.damageBonus.formula, '+1d4');
 assert.equal(model.weapons[0].skillTotal, 55);
 assert.equal(model.resources.san.max.value, 99);

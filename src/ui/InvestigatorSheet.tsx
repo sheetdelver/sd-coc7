@@ -23,6 +23,11 @@ function showNumber(value: number | null): string {
     return value === null ? '—' : String(value);
 }
 
+function trackWidth(current: number | null, max: number | null): string {
+    if (current === null || max === null || max <= 0) return '0%';
+    return `${Math.max(0, Math.min(100, (current / max) * 100))}%`;
+}
+
 export function InvestigatorSheet({ name, portrait, isOwner, model, onRoll, onUpdate }: InvestigatorSheetProps) {
     const [target, setTarget] = useState('characteristic:str');
     const [difficulty, setDifficulty] = useState<Difficulty>('regular');
@@ -65,20 +70,25 @@ export function InvestigatorSheet({ name, portrait, isOwner, model, onRoll, onUp
     const selectedWeapon = model?.weapons.find((weapon) => weapon.id === target.slice('weapon:'.length));
 
     return (
+        <div className="sdk-module--coc7">
         <article className="dossier">
-            <header className="dossier-banner">
-                <p className="dossier-kicker">Pre-release investigator dossier</p>
-                <h1>{name}</h1>
-                <p className="dossier-access">{isOwner ? 'Owner' : 'Observer'}</p>
+            <header className="mast">
+                <img className="portrait" src={portrait} alt="" width={116} height={144} />
+                <div className="mast-copy">
+                    <p className="dossier-kicker">Investigator dossier</p>
+                    <h1>{name}</h1>
+                    <p className="mast-line"><span>Occupation</span> {model?.occupation ?? '—'}</p>
+                    <p className="mast-line"><span>Age</span> {model?.age ?? '—'}</p>
+                    <p className="dossier-access">{isOwner ? 'Owner' : 'Observer'}</p>
+                </div>
             </header>
             {!model ? <p className="dossier-placeholder">The rules model is not on this actor yet.</p> : (
-                <div className="dossier-layout">
-                    <aside className="dossier-side">
-                        <img className="dossier-portrait" src={portrait} alt="" />
+                <div className="dossier-body">
+                    <section>
                         <h2>Characteristics</h2>
                         <ul className="stat-grid">
                             {model.characteristics.map((row) => (
-                                <li key={row.key}>
+                                <li key={row.key} className="stat-box">
                                     <span>{row.abbr}</span>
                                     <strong>{showNumber(row.value)}</strong>
                                     <small>{row.value === null ? 'Missing' : `${row.half} / ${row.fifth}`}</small>
@@ -86,25 +96,40 @@ export function InvestigatorSheet({ name, portrait, isOwner, model, onRoll, onUp
                                 </li>
                             ))}
                         </ul>
+                    </section>
+                    <section>
                         <h2>Resources</h2>
-                        <dl className="resource-list">
-                            <div><dt>Hit points</dt><dd>{showNumber(model.resources.hp.value.value)} / {showNumber(model.resources.hp.max.value)}</dd></div>
-                            <div><dt>Magic points</dt><dd>{showNumber(model.resources.mp.value.value)} / {showNumber(model.resources.mp.max.value)}</dd></div>
-                            <div><dt>Luck</dt><dd>{showNumber(model.resources.luck.value)}</dd></div>
-                            <div><dt>Sanity</dt><dd>{showNumber(model.resources.san.value.value)} / {showNumber(model.resources.san.max.value)}</dd></div>
-                            <div><dt>Movement</dt><dd>{showNumber(model.resources.movement.value)}</dd></div>
-                            <div><dt>Damage bonus</dt><dd>{model.resources.damageBonus.formula ?? '—'}</dd></div>
-                            <div><dt>Build</dt><dd>{showNumber(model.resources.build.value)}</dd></div>
-                        </dl>
+                        <div className="resource-list">
+                            <div className="track">
+                                <div className="track-head"><span>Hit points</span><strong>{showNumber(model.resources.hp.value.value)} / {showNumber(model.resources.hp.max.value)}</strong></div>
+                                <div className="track-rule" aria-hidden="true"><span style={{ width: trackWidth(model.resources.hp.value.value, model.resources.hp.max.value) }} /></div>
+                            </div>
+                            <div className="track">
+                                <div className="track-head"><span>Magic points</span><strong>{showNumber(model.resources.mp.value.value)} / {showNumber(model.resources.mp.max.value)}</strong></div>
+                                <div className="track-rule" aria-hidden="true"><span style={{ width: trackWidth(model.resources.mp.value.value, model.resources.mp.max.value) }} /></div>
+                            </div>
+                            <div className="track">
+                                <div className="track-head"><span>Luck</span><strong>{showNumber(model.resources.luck.value)}</strong></div>
+                                <div className="track-rule" aria-hidden="true" />
+                            </div>
+                            <div className="track">
+                                <div className="track-head"><span>Sanity</span><strong>{showNumber(model.resources.san.value.value)} / {showNumber(model.resources.san.max.value)}</strong></div>
+                                <div className="track-rule" aria-hidden="true"><span style={{ width: trackWidth(model.resources.san.value.value, model.resources.san.max.value) }} /></div>
+                            </div>
+                        </div>
+                        <ul className="derived-row">
+                            <li><span>Move</span><strong>{showNumber(model.resources.movement.value)}</strong></li>
+                            <li><span>Damage bonus</span><strong>{model.resources.damageBonus.formula ?? '—'}</strong></li>
+                            <li><span>Build</span><strong>{showNumber(model.resources.build.value)}</strong></li>
+                        </ul>
                         {model.resources.hp.max.note ? <p className="dossier-note">{model.resources.hp.max.note}</p> : null}
-                    </aside>
-                    <div className="dossier-main">
-                        <section>
-                            <h2>Skills</h2>
+                    </section>
+                    <section>
+                        <h2>Skills</h2>
                             {model.skills.length === 0 ? <p className="dossier-placeholder">No skill items on this actor.</p> : (
                                 <ul className="skill-list">
                                     {model.skills.map((skill) => (
-                                        <li key={skill.id}>
+                                        <li key={skill.id} className="skill-row">
                                             <span>{skill.name}</span>
                                             <strong>{showNumber(skill.total)}</strong>
                                             <small>{skill.total === null ? 'Missing' : `${skill.half} / ${skill.fifth}`}</small>
@@ -216,10 +241,10 @@ export function InvestigatorSheet({ name, portrait, isOwner, model, onRoll, onUp
                                 ))}
                             </ul>
                         </section>
-                    </div>
                 </div>
             )}
             <footer className="dossier-foot">Free, non-commercial, open-source fan project. Works with the community CoC7 system for Foundry VTT. Not official and not endorsed by Chaosium.</footer>
         </article>
+        </div>
     );
 }

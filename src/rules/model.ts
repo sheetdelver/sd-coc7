@@ -33,6 +33,8 @@ export interface InvestigatorModel {
     schema: 1;
     name: string;
     type: string;
+    occupation: string | null;
+    age: string | null;
     characteristics: import('./shared/characteristics').CharacteristicScore[];
     skills: import('./shared/skills').SkillScore[];
     resources: {

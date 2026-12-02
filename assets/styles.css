@@ -1,65 +1,190 @@
 .sdk-module--coc7 .dossier {
-    color: #2a2118;
-    background: #f4e7cf;
-    border: 1px solid #8c7352;
-    padding: 1rem;
-    font-family: Georgia, "Iowan Old Style", Palatino, serif;
+    color: #24180f;
+    background:
+        linear-gradient(180deg, rgba(255, 252, 245, 0.55), transparent 3.25rem),
+        repeating-linear-gradient(180deg, transparent, transparent 1.55rem, rgba(90, 62, 28, 0.045) 1.6rem),
+        #f3e2c2;
+    border: 1px solid #5c4328;
+    box-shadow: inset 0 0 0 0.35rem #f7edd6, inset 0 0 0 0.45rem #5c4328;
+    padding: 1.35rem 1rem 1.1rem;
+    font-family: "Courier New", Courier, "Liberation Mono", monospace;
+    line-height: 1.35;
 }
 
-.sdk-module--coc7 .dossier-banner,
-.sdk-module--coc7 .dossier-foot {
-    border-bottom: 1px solid #8c7352;
-    margin: 0 0 1rem;
-    padding-bottom: 0.75rem;
+.sdk-module--coc7 .mast {
+    display: grid;
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: end;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid #24180f;
 }
 
-.sdk-module--coc7 .dossier-foot {
-    border-bottom: 0;
-    border-top: 1px solid #8c7352;
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-    font-size: 0.85rem;
+.sdk-module--coc7 .portrait {
+    display: block;
+    width: 7.25rem;
+    height: 9rem;
+    max-width: 7.25rem;
+    object-fit: cover;
+    object-position: center top;
+    background: #efe2c6;
+    border: 1px solid #24180f;
+    box-shadow: 3px 3px 0 #cbb892;
+}
+
+.sdk-module--coc7 .mast-copy h1 {
+    margin: 0.15rem 0 0.45rem;
+    font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 1.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+}
+
+.sdk-module--coc7 .dossier-kicker,
+.sdk-module--coc7 .dossier-access,
+.sdk-module--coc7 .dossier-note,
+.sdk-module--coc7 .mast-line span,
+.sdk-module--coc7 .stat-box span,
+.sdk-module--coc7 .derived-row span,
+.sdk-module--coc7 .track-head span {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .sdk-module--coc7 .dossier-kicker,
 .sdk-module--coc7 .dossier-access,
 .sdk-module--coc7 .dossier-note {
     margin: 0;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    font-size: 0.75rem;
+    font-size: 0.68rem;
 }
 
-.sdk-module--coc7 .dossier h1,
+.sdk-module--coc7 .mast-line {
+    margin: 0.15rem 0;
+    font-size: 0.95rem;
+}
+
+.sdk-module--coc7 .mast-line span {
+    display: inline-block;
+    min-width: 6.5rem;
+    font-size: 0.68rem;
+}
+
+.sdk-module--coc7 .dossier-access {
+    margin-top: 0.45rem;
+}
+
 .sdk-module--coc7 .dossier h2 {
+    margin: 0 0 0.55rem;
+    font-family: Palatino, "Palatino Linotype", Georgia, serif;
+    font-size: 1.05rem;
     font-weight: 600;
-    margin: 0 0 0.5rem;
+    letter-spacing: 0.04em;
 }
 
-.sdk-module--coc7 .dossier-layout,
+.sdk-module--coc7 .dossier-body,
+.sdk-module--coc7 .dossier section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.sdk-module--coc7 .dossier-body {
+    gap: 1.15rem;
+}
+
 .sdk-module--coc7 .stat-grid,
 .sdk-module--coc7 .skill-list,
+.sdk-module--coc7 .resource-list,
+.sdk-module--coc7 .derived-row,
 .sdk-module--coc7 .condition-list,
-.sdk-module--coc7 .placeholder-list,
-.sdk-module--coc7 .resource-list {
+.sdk-module--coc7 .placeholder-list {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.45rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.sdk-module--coc7 .stat-grid,
-.sdk-module--coc7 .skill-list {
+.sdk-module--coc7 .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.sdk-module--coc7 .dossier-portrait {
-    width: 6rem;
-    height: 7rem;
-    object-fit: cover;
-    border: 1px solid #8c7352;
-    background: #efe0c4;
+.sdk-module--coc7 .stat-box,
+.sdk-module--coc7 .derived-row li,
+.sdk-module--coc7 .track,
+.sdk-module--coc7 .skill-row,
+.sdk-module--coc7 .dossier section {
+    background: rgba(255, 250, 240, 0.72);
+    border: 1px solid #6d5433;
+}
+
+.sdk-module--coc7 .stat-box,
+.sdk-module--coc7 .derived-row li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.4rem 0.3rem 0.45rem;
+    text-align: center;
+}
+
+.sdk-module--coc7 .stat-box strong,
+.sdk-module--coc7 .derived-row strong,
+.sdk-module--coc7 .skill-row strong {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.sdk-module--coc7 .stat-box small,
+.sdk-module--coc7 .skill-row small {
+    color: #5c4630;
+    font-size: 0.72rem;
+}
+
+.sdk-module--coc7 .resource-list {
+    grid-template-columns: 1fr;
+}
+
+.sdk-module--coc7 .track {
+    padding: 0.45rem 0.6rem 0.5rem;
+}
+
+.sdk-module--coc7 .track-head,
+.sdk-module--coc7 .skill-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.6rem;
+    align-items: center;
+}
+
+.sdk-module--coc7 .skill-row {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    padding: 0.35rem 0.45rem;
+}
+
+.sdk-module--coc7 .track-head strong {
+    font-size: 1rem;
+}
+
+.sdk-module--coc7 .track-rule {
+    display: block;
+    height: 0.45rem;
+    margin-top: 0.35rem;
+    border: 1px solid #24180f;
+    background: #f7f1e2;
+}
+
+.sdk-module--coc7 .track-rule span {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, #24180f, #24180f 2px, transparent 2px, transparent 4px);
+}
+
+.sdk-module--coc7 .derived-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .sdk-module--coc7 .dossier button,
@@ -68,36 +193,117 @@
     font: inherit;
     color: inherit;
     background: #fffaf1;
-    border: 1px solid #8c7352;
+    border: 1px solid #24180f;
+}
+
+.sdk-module--coc7 .dossier button {
+    padding: 0.28rem 0.45rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    cursor: pointer;
+}
+
+.sdk-module--coc7 .dossier button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.sdk-module--coc7 .dossier input,
+.sdk-module--coc7 .dossier select {
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.2rem 0.35rem;
+}
+
+.sdk-module--coc7 .dossier label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.sdk-module--coc7 .dossier section.grade-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.sdk-module--coc7 .condition-list label {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.85rem;
+}
+
+.sdk-module--coc7 .condition-list input {
+    width: auto;
+    min-height: 0;
 }
 
 .sdk-module--coc7 .dossier-placeholder {
-    border: 1px dashed #8c7352;
-    padding: 0.5rem;
     margin: 0;
+    padding: 0.5rem;
+    border: 1px dashed #6d5433;
 }
 
-.sdk-module--coc7 .grade-panel,
-.sdk-module--coc7 .dossier section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
+.sdk-module--coc7 .dossier-foot {
     margin-top: 1rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid #5c4328;
+    font-size: 0.75rem;
 }
 
 @media (min-width: 700px) {
-    .sdk-module--coc7 .stat-grid {
+    .sdk-module--coc7 .dossier {
+        padding: 1.5rem 1.25rem 1.2rem;
+    }
+
+    .sdk-module--coc7 .stat-grid,
+    .sdk-module--coc7 .resource-list {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .sdk-module--coc7 .skill-list {
-        grid-template-columns: 1fr;
+    .sdk-module--coc7 .skill-list,
+    .sdk-module--coc7 .condition-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sdk-module--coc7 .dossier section.grade-panel {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sdk-module--coc7 .dossier section.grade-panel h2,
+    .sdk-module--coc7 .dossier section.grade-panel > button,
+    .sdk-module--coc7 .dossier section.grade-panel > p,
+    .sdk-module--coc7 .dossier section.grade-panel > div {
+        grid-column: 1 / -1;
     }
 }
 
 @media (min-width: 1100px) {
-    .sdk-module--coc7 .dossier-layout {
-        grid-template-columns: 18rem minmax(0, 1fr);
-        align-items: start;
+    .sdk-module--coc7 .dossier {
+        padding: 1.75rem 1.5rem 1.3rem;
+    }
+
+    .sdk-module--coc7 .mast {
+        grid-template-columns: 8rem minmax(0, 1fr);
+    }
+
+    .sdk-module--coc7 .portrait {
+        width: 8rem;
+        height: 10rem;
+        max-width: 8rem;
+    }
+
+    .sdk-module--coc7 .stat-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .sdk-module--coc7 .skill-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }

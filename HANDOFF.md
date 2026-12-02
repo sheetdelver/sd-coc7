@@ -108,6 +108,18 @@ git clone --branch cursor/coc7-rules-coverage https://github.com/sheetdelver/sd-
 
 Restart Core. The world needs the community CoC7 system. Open a character
 whose native system id is `CoC7`.
+
+The actor page scopes module CSS with the adapter id `CoC7`
+(`sdk-module--CoC7`). The stylesheet is written for `.sdk-module--coc7`, so
+the sheet root carries that class. `assets/styles.css` is the declared
+stylesheet and is what Core links from `/api/modules/coc7/assets/styles.css`.
+
+Hit points and magic points follow the community system's
+`prepareBaseData` in `coc7/models/actor/global-system.js`. An unset current
+becomes the maximum only when the stored current and stored maximum were
+already equal, including both empty. A blank current next to a stored
+maximum stays blank.
+
 The dossier lists characteristics, skills, resources, weapons, and conditions.
 Type a d100 in Grade a percentile. Check asks the host to roll `1d100`. An
 owner can spend luck, apply Sanity loss, apply one hit of damage, and toggle

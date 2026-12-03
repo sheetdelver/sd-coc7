@@ -107,11 +107,11 @@ becomes the maximum only when the stored current and stored maximum were
 already equal, including both empty. A blank current next to a stored
 maximum stays blank.
 
-The dossier lists characteristics, skills, resources, weapons, and conditions.
-Type a d100 in Grade a percentile. Check asks the host to roll `1d100`. An
-owner can spend luck, apply Sanity loss, apply one hit of damage, and toggle
-conditions. Opposed rolls, chases, spells, books, and creation stay marked as
-placeholders.
+The sheet uses the SDK `PageHeader` for the dashboard link, then groups the
+dossier into Investigator, Skills, Combat, Gear, and Backstory. Type a d100
+on Combat. Check asks the host to roll `1d100`. An owner can spend luck,
+apply Sanity loss, apply one hit of damage, and toggle conditions. Opposed
+rolls, chases, spells, books, gear, and creation stay marked as placeholders.
 
 ## Next steps
 

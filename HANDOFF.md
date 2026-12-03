@@ -61,34 +61,45 @@ six-file commit is a second commit on `main`, not a rewritten root commit.
 - Whether a usable first version should cover investigators only.
 - Whether the owner will merge `cursor/coc7-rules-coverage`.
 
+## Current reconciliation
+
+On December 3 the owner authorized local branch reconciliation after Core 0.24.0.
+The local adoption commit 4e2be6b is combined with upstream ca99742 and b261672
+on cursor/coc7-rules-coverage. The upstream dossier implementation is preserved;
+compatibility assertions retain the new Core/API floors. This is not module
+completion or permission to merge to main, publish, or retire the working branch.
+
 ## Permissions
 
 - This handoff does not authorize a merge, a pull request, a force-push, a
   release, a tag, or a change to repository settings or visibility.
 - Do not write to any repository other than `sheetdelver/sd-coc7`.
-- Commits are authored and committed as
-  `juvinious <581120+juvinious@users.noreply.github.com>` with trailer
-  `Co-authored-by: Grok Bot <grok-bot@localhost>`.
+- Retain existing commit authorship and co-author trailers; reconciliation does
+  not rewrite the user’s or another agent’s commits.
 
-## Local trial — updated for system contract adoption
+## Local trial — reconciled for Core 0.24.0
 
-Core 0.23+ takes the integration ID from info.json. A local checkout may have a
-separate directory name; do not rename or delete it to satisfy the old directory
-identity rule. Keep development sources under the configured local/modules root,
-and managed installations under modules. Admin rescan refreshes source discovery;
-Forget removes a missing local source record without deleting files or history.
-Invalid manifests must be corrected before enabling, which remains an explicit
-Admin choice. This supersedes the old restart/rename workaround.
+Core 0.24.0 is published. This branch requires Core >=0.24.0 and module API
+>=1.8.0; UI >=3.6.0 and roll API >=1.0.0 are unchanged (ADR-0003).
+Native matching is explicitly CoC7 >=9.2; the integration ID stays coc7.
+Existing experimental rules and user configuration are preserved.
 
-This branch now targets Core 0.24.0/module API 1.8 (ADR-0003); the supporting release
-must publish first. Native matching is explicitly CoC7 >=9.2, while the integration
-ID stays coc7. Existing experimental rules work and user configuration are preserved.
-No new provider, compendium or native status capability is inferred.
+Core takes the integration ID from info.json, not the checkout directory name.
+Keep development sources in the configured local/modules root and managed
+installations in modules. Admin rescan refreshes discovery; Forget removes an
+absent local record without deleting files or migration history. Enabling remains
+an explicit Admin choice. The older mandatory rename/restart instructions are
+superseded. Do not bypass asset path confinement with an external symlink.
 
-The actor page scopes module CSS with the adapter id `CoC7`
-(`sdk-module--CoC7`). The stylesheet is written for `.sdk-module--coc7`, so
-the sheet root carries that class. `assets/styles.css` is the declared
-stylesheet and is what Core links from `/api/modules/coc7/assets/styles.css`.
+## Dossier styling
+
+The user's latest dossier changes use Tailwind utility classes in module TSX.
+Local development scans those sources; packaging compiles the module stylesheet.
+`module/ui.tsx` no longer declares `assets/styles.css`, and the presentation test
+checks that omission. The older asset-route troubleshooting described the earlier
+explicit stylesheet implementation, not the current dossier. Keep the real local
+checkout and the `sdk-module--coc7` sheet scope. No CSS redesign or runtime behavior
+change was added during contract reconciliation.
 
 Hit points and magic points follow the community system's
 `prepareBaseData` in `coc7/models/actor/global-system.js`. An unset current

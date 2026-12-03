@@ -64,12 +64,17 @@ Core reports `manifest-error: Manifest ID must match its module directory. Manif
 
 ## Sheet presentation
 
-Core puts `sdk-module--` plus the adapter `systemId` on the actor page
+`module/ui.tsx` declares `stylesheet: 'assets/styles.css'`. Core injects
+`/api/modules/coc7/assets/styles.css` from `getUIModule` and serves that file
+from the active source's `assets/` directory (`createModuleRouter`). A symlink
+whose real path leaves `data/local/modules` fails `resolveModuleDirectory`, so
+the route returns 404. The local checkout has to be a real directory.
+
+Core also puts `sdk-module--` plus the adapter `systemId` on the actor page
 (`src/app/(player)/actors/[id]/page.tsx` and `src/client/ui/components/SurfaceHost.tsx`).
 This adapter's id is the native `CoC7`, while author CSS must be scoped under
-`.sdk-module--coc7`. The sheet root carries that class so the declared
-`assets/styles.css` matches. The file is the same path dnd5e, Shadowdark, and
-Mörk Borg use for a manifest `stylesheet`, injected by `getUIModule`.
+`.sdk-module--coc7`. The sheet root carries that class. Packaged modules get
+the same author file plus `assets/coc7.tailwind.css` as `compiledStyles`.
 
 ## Decided from the community system
 

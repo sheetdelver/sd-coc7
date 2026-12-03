@@ -24,11 +24,11 @@ in the handoff is superseded; managed installations still use Core's managed pat
 Core minimum **0.22.3 → 0.24.0**; module API minimum **1.7.0 → 1.8.0**;
 UI API minimum **3.6.0 → 3.6.0**; roll API remains 1.0.0.
 Core's SDK baseline changes 3.8→3.9; this module does not own an SDK version.
-The application/system release version is unchanged. The Core floor and CI pins
-are a coordinated release prerequisite, not a claim that 0.24.0 is published.
-Publish Core 0.24.0 before these adopting system releases. Until then, CI's0.24.0
-tag is intentionally unavailable; local candidate checks must distinguish an
-isolated future-version fixture from the real Core 0.23.0 package metadata.
+The application/system release version is unchanged. Supporting
+[Core 0.24.0](https://github.com/sheetdelver/sheetdelver/releases/tag/v0.24.0)
+was published on December 3, 2026; CI's pinned tag now exists. The earlier candidate
+verification below remains historical evidence, distinct from validation against
+the published toolchain. Module publication and unrelated rules work remain separate.
 Older hosts must reject the new required module contract, not ignore prerequisites.
 Publication, pushes, tags and stable release numbers require separate approval.
 
@@ -53,3 +53,21 @@ to AGENTS. Local Markdown links and whitespace checks pass. Core public SDK/API,
 UI, manifest and authoring guides already describe these contracts; this adoption
 does not introduce further host exports. No remote CI, installed archive or live
 Admin acceptance is claimed. Publication remains a separate authorized step.
+
+## December 3 — working-branch reconciliation
+
+The owner’s upstream stylesheet/dossier commits ca99742 and b261672 are combined
+with adoption commit 4e2be6b on cursor/coc7-rules-coverage. No rules, UI or source
+files from those commits are discarded. The presentation regression preserves
+both the upstream removal of the explicit stylesheet declaration and the adopted
+Core/API floors. Conflicting handoff instructions now describe manifest identity,
+Admin rescan and the current utility-based styling; the old rename/restart
+workaround is retired.
+
+Against the published Core v0.24.0 source, isolated module checks (including
+typing and entry bundling), all three source suites and standalone tooling tests
+pass. These are local checks, not a new live-world/operator acceptance run. The
+initial sandbox blocked zip/Git subprocesses; the same isolated checks passed
+with process execution allowed. No module version, user configuration, native
+data or running service changed. Core publication does not complete ADR-0002’s
+remaining experimental rules work.

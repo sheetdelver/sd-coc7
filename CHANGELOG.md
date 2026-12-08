@@ -20,3 +20,4 @@ is authorized.
 - Serve `assets/styles.css` from a real `data/local/modules/coc7` directory. A symlink outside that root makes Core's asset route return 404.
 - Style the dossier with Tailwind utilities so local dev's module scan and the packaged stylesheet both include the layout.
 - Use the SDK page header and group the dossier into Investigator, Skills, Combat, Gear, and Backstory.
+- Use standard Tailwind utilities for the dossier panel, characteristic grid, and resource bars.

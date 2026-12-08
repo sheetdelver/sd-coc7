@@ -22,3 +22,4 @@ is authorized.
 - Use the SDK page header and group the dossier into Investigator, Skills, Combat, Gear, and Backstory.
 - Use standard Tailwind utilities for the dossier panel, characteristic grid, and resource bars.
 - Tint the dossier with paper, ink, and accent variables, and resolve the portrait through Core's image helper.
+- Open characteristic, skill, Luck, Sanity, weapon, and damage rolls in the shared roll dialog. Advantage and disadvantage are one bonus or penalty tens die. Show money, carried names, weapon range, and skill improvement marks.

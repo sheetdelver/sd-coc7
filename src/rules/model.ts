@@ -35,6 +35,9 @@ export interface InvestigatorModel {
     type: string;
     occupation: string | null;
     age: string | null;
+    pronouns: string | null;
+    money: import('./shared/possessions').Money;
+    possessions: import('./shared/possessions').Possession[];
     characteristics: import('./shared/characteristics').CharacteristicScore[];
     skills: import('./shared/skills').SkillScore[];
     resources: {

@@ -9,6 +9,7 @@ import { applySanityLoss, gradeSanity } from '../rules/shared/sanity';
 import { damageLine, halfBonus, weaponMalfunction } from '../rules/shared/weapons';
 import { applyDamage } from '../rules/shared/conditions';
 import { evaluateInvestigator } from '../rules/evaluate';
+import { manualPercentileFormula, percentileFace, percentileFormula, rollableDamage } from '../rules/shared/percentile-pool';
 import { readCharacteristics } from '../rules/shared/characteristics';
 
 const scores = readCharacteristics({
@@ -126,6 +127,32 @@ assert.equal(over.resources.mp.value.value, 4);
 assert.equal(model.resources.damageBonus.formula, '+1d4');
 assert.equal(model.weapons[0].skillTotal, 55);
 assert.equal(model.resources.san.max.value, 99);
+assert.equal(percentileFormula('normal'), '1d100');
+assert.equal(percentileFormula('bonus'), 'min((1d10-1)*10,(1d10-1)*10)+(1d10-1)');
+assert.equal(percentileFormula('penalty'), 'max((1d10-1)*10,(1d10-1)*10)+(1d10-1)');
+assert.equal(percentileFace(0), 100);
+assert.equal(percentileFace(25), 25);
+assert.equal(manualPercentileFormula(40), '40');
+assert.equal(manualPercentileFormula(0), null);
+assert.equal(rollableDamage('1d6+1d4'), '1d6+1d4');
+assert.equal(rollableDamage('1d6+DB'), null);
+
+const carried = evaluateInvestigator({
+    name: 'Ada',
+    type: 'character',
+    system: { infos: { sex: 'she' }, monetary: { cash: '4', assets: 'none', spendingLevel: 'poor' } },
+    items: [
+        { _id: 'coat', type: 'armor', name: 'Wool Coat', system: {} },
+        { _id: 'lamp', type: 'item', name: 'Pocket Lamp', system: { quantity: 1 } },
+        { _id: 'watch', type: 'skill', name: 'Alley Watch', system: { adjustments: { base: 40 }, flags: { developement: true }, properties: { noxpgain: false } } },
+    ],
+});
+assert.equal(carried.pronouns, 'she');
+assert.equal(carried.money.cash, '4');
+assert.equal(carried.money.spendingLevel, 'poor');
+assert.equal(carried.possessions.map((row) => row.name).join(','), 'Wool Coat,Pocket Lamp');
+assert.equal(carried.skills[0]?.improvement, true);
+assert.equal(carried.skills[0]?.canImprove, true);
 
 console.log('coc7 rules coverage: PASS');
 

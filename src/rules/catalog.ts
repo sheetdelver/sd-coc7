@@ -8,9 +8,10 @@ export const SHEET_SECTIONS = [
     { id: 'luck', title: 'Luck', state: 'ready' },
     { id: 'sanity', title: 'Sanity', state: 'ready' },
     { id: 'weapons', title: 'Weapons', state: 'ready' },
+    { id: 'gear', title: 'Gear, money, and carried items', state: 'ready' },
     { id: 'conditions', title: 'Conditions', state: 'ready' },
     { id: 'opposed', title: 'Opposed and combined rolls', state: 'pending' },
-    { id: 'spells', title: 'Spells and books', state: 'pending' },
+    { id: 'spells', title: 'Spell, talent, and status names', state: 'ready' },
     { id: 'creation', title: 'Investigator creation', state: 'pending' },
     { id: 'chase', title: 'Chases', state: 'pending' },
 ] as const;

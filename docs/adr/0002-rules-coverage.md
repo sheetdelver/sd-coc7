@@ -37,9 +37,15 @@ only. The build-first decision in ADR-0001 is unchanged.
 7. Conditions and one-hit wounds: a hit of at least half maximum hit points is
    a major wound; zero hit points is unconscious; both together is dying.
    Done.
+8. Shared roll dialog for characteristic, skill, Luck, Sanity, weapon, and
+   damage rolls, plus the play data a session needs: money, carried items,
+   weapon range and attacks, and skill improvement marks. Done for the fields
+   listed under coverage. Chases, opposed rolls, and investigator creation
+   stay unread.
 
-Opposed rolls, combined rolls, chases, spells, books, and investigator creation
-stay placeholders.
+Opposed rolls, combined rolls, chases, and investigator creation stay
+placeholders. Spell, talent, book, and status rows show the stored name and
+a quantity or a phobia/mania flag. Their description html is not copied.
 
 ## Work done
 
@@ -82,6 +88,23 @@ the same author file plus `assets/coc7.tailwind.css` as `compiledStyles`.
 - Hit points and magic points follow `CoC7ModelsActorGlobalSystem.prepareBaseData` in `coc7/models/actor/global-system.js`. When automatic refresh is on and the stored current equals the stored maximum, including both unset, the current becomes the maximum. A missing current beside a different stored maximum stays missing. A current above the maximum is lowered to it.
 - A fumble starts at 96 when that difficulty's success line is below 50, and at 100 otherwise. There is no world-setting override.
 - A halved damage bonus keeps the dice count and halves the die size or the flat number, rounding positive values down and negative values up.
+- A percentile check is one tens die and one units die. Advantage is one bonus tens die and keeps the lower tens digit. Disadvantage is one penalty tens die and keeps the higher. The units die is shared. `coc7/apps/dice-pool.js` selects that digit in `decaders` (`currentPoolModifier` below zero takes the maximum total, above zero the minimum). A tens face of 10 is 0. Units `1d10-1` are 0–9. Tens 0 plus units 0 is 100. The shared roller has no conditional, so that pair evaluates to 0 and the sheet reads 0 as 100.
+- The shared roll dialog (`useSDKComponents().RollDialog`, `SheetRollDialogProps`) stores the global roll mode in `sheetdelver_roll_mode` and offers normal, advantage, disadvantage, and a manual total. Its theme is class-name strings (`SystemComponentStyles.rollDialog`). It has no inline-style hook, no difficulty field, and no bonus-die count. The numeric fields are labeled Ability, Item, and Talent bonus. This module does not apply those numbers. Difficulty stays on the sheet and is named in the dialog title. One advantage or disadvantage die is the only count the dialog can express.
+
+## Coverage after milestone 8
+
+| Area | Sheet |
+| --- | --- |
+| Occupation, age, pronouns (`infos.sex`), residence, birthplace, organization, biography | Shown |
+| Characteristics, skills, half and fifth | Shown |
+| Hit points, magic points, Luck, Sanity, daily Sanity loss, movement, damage bonus, build | Shown |
+| Credit rating ladder | Not copied. A stored Credit Rating skill still appears with the other skills |
+| Cash, assets, spending level | Shown |
+| Weapons: skill, damage, range, attacks per round, ammo, bullets, malfunction | Shown. Damage rolls when the stored text is a dice formula |
+| Armor, gear, spells, talents, books, statuses | Name, quantity, and phobia or mania flag. No description html |
+| Skill improvement mark (`flags.developement`) and experience points | Shown. The mark can be toggled. The improvement roll itself is not a separate formula |
+| Cthulhu Mythos | Still only the Sanity maximum adjustment |
+| Insanity, phobia and mania text, development phase, chase participants | Not shown |
 
 ## Open questions
 

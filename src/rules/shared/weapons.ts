@@ -8,6 +8,9 @@ export interface WeaponScore {
     skillTotal: number | null;
     malfunction: number | null;
     ammo: number | null;
+    bullets: number | null;
+    attacks: string | null;
+    range: { normal: string | null; long: string | null; extreme: string | null };
     damage: { normal: string | null; long: string | null; extreme: string | null };
     damageBonus: 'full' | 'half' | 'none';
     halfBonusNote: string | null;
@@ -66,6 +69,8 @@ export function readWeapons(items: unknown, skills: readonly SkillScore[], bonus
         const mode = properties?.addb === true ? 'full' : properties?.ahdb === true ? 'half' : 'none';
         const range = asRecord(system?.range);
         const band = (key: string) => text(asRecord(range?.[key])?.damage);
+        const reach = (key: string) => text(asRecord(range?.[key])?.value);
+        const uses = asRecord(system?.usesPerRound);
         const half = mode === 'half' ? halfBonus(bonus) : { text: null, note: null };
         weapons.push({
             id: text(record._id) ?? text(record.name) ?? 'weapon',
@@ -74,6 +79,9 @@ export function readWeapons(items: unknown, skills: readonly SkillScore[], bonus
             skillTotal: matched?.total ?? null,
             malfunction: finiteNumber(system?.malfunction),
             ammo: finiteNumber(system?.ammo),
+            bullets: finiteNumber(system?.bullets),
+            attacks: text(uses?.normal),
+            range: { normal: reach('normal'), long: reach('long'), extreme: reach('extreme') },
             damage: { normal: band('normal'), long: band('long'), extreme: band('extreme') },
             damageBonus: mode,
             halfBonusNote: half.note,

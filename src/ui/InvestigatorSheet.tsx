@@ -1,4 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
+import type { SystemComponentStyles } from '@sheet-delver/sdk';
+import { useSDK, useSDKComponents } from '@sheet-delver/sdk/react';
 import type { Difficulty, InvestigatorModel, PercentileGrade } from '../rules/model';
 import { canPush, gradePercentile } from '../rules/shared/checks';
 import { spendLuck } from '../rules/shared/luck';
@@ -6,6 +8,7 @@ import { applySanityLoss } from '../rules/shared/sanity';
 import { applyDamage } from '../rules/shared/conditions';
 import { damageLine, weaponMalfunction } from '../rules/shared/weapons';
 import { SHEET_SECTIONS } from '../rules/catalog';
+import { percentileFace } from '../rules/shared/percentile-pool';
 
 export interface SheetNote {
     label: string;
@@ -18,7 +21,8 @@ export interface InvestigatorSheetProps {
     isOwner: boolean;
     notes: SheetNote[];
     model: InvestigatorModel | null;
-    onRoll: (type: string, key: string) => Promise<void>;
+    actorId: string;
+    worldRevision: number | null;
     onUpdate: (path: string, value: unknown) => Promise<void>;
 }
 
@@ -62,6 +66,34 @@ const buttonStyle: CSSProperties = { borderColor: 'var(--coc-accent)', color: 'v
 const fieldStyle: CSSProperties = { background: 'var(--coc-paper)', borderColor: 'var(--coc-line)', color: 'var(--coc-ink)' };
 const headingStyle: CSSProperties = { color: 'var(--coc-muted)', fontFamily: 'var(--font-imfell), Georgia, Palatino, serif' };
 
+/** Class names only. Core's roll dialog theme has no inline-style hook. */
+const rollTheme: NonNullable<SystemComponentStyles['rollDialog']> = {
+    overlay: 'absolute inset-0 bg-neutral-900/50',
+    container: 'relative z-10 w-full max-w-md border bg-white p-6 font-serif text-neutral-900 shadow-sm',
+    header: 'mb-4 flex items-center justify-between border-b border-neutral-200 pb-3',
+    title: 'text-center font-serif text-2xl font-normal text-neutral-900',
+    body: 'mb-6 space-y-4 text-neutral-900',
+    inputGroup: 'grid grid-cols-3 items-center gap-4',
+    label: 'text-xs uppercase tracking-widest text-neutral-500',
+    input: 'w-full border-b border-neutral-200 bg-white py-2 font-serif text-neutral-900',
+    footer: 'flex flex-col gap-3',
+    rollBtn: (mode) => mode === 'normal'
+        ? 'border border-neutral-900 bg-neutral-900 px-4 py-3 text-sm text-white'
+        : mode === 'adv'
+            ? 'border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900'
+            : 'border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-600',
+    closeBtn: 'text-neutral-500',
+    select: 'w-full border-b border-neutral-200 bg-white py-2 font-serif text-neutral-900',
+    selectArrow: 'pointer-events-none text-neutral-500',
+};
+
+type PendingCheck = {
+    type: 'characteristic' | 'skill' | 'weapon' | 'luck' | 'sanity' | 'damage';
+    key: string;
+    label: string;
+    score: number | null;
+};
+
 function Panel({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="border p-4" style={cardStyle}>
@@ -71,7 +103,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRoll, onUpdate }: InvestigatorSheetProps) {
+export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actorId, worldRevision, onUpdate }: InvestigatorSheetProps) {
     const [tab, setTab] = useState<Tab>('investigator');
     const [target, setTarget] = useState('characteristic:str');
     const [difficulty, setDifficulty] = useState<Difficulty>('regular');
@@ -81,6 +113,9 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
     const [sanityLoss, setSanityLoss] = useState('1');
     const [damage, setDamage] = useState('1');
     const [band, setBand] = useState<'normal' | 'long' | 'extreme'>('normal');
+    const [pending, setPending] = useState<PendingCheck | null>(null);
+    const { fetchWithAuth, addNotification } = useSDK();
+    const { RollDialog } = useSDKComponents();
 
     const scoreFor = (key: string): { full: number | null; pushable: boolean } => {
         if (!model) return { full: null, pushable: false };
@@ -113,7 +148,55 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
 
     const selectedWeapon = model?.weapons.find((weapon) => weapon.id === target.slice('weapon:'.length));
 
+    const confirmCheck = async (options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; manualValue?: number }) => {
+        const check = pending;
+        setPending(null);
+        if (!check) return;
+        if (check.type !== 'damage' && check.score !== null && options.manualValue !== undefined) {
+            const graded = gradePercentile(check.score, options.manualValue, difficulty, false);
+            setGrade(graded);
+            setNote(graded.ok ? null : graded.reason);
+            if (!graded.ok) return;
+        }
+        try {
+            const response = await fetchWithAuth(`/api/actors/${actorId}/roll`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...(worldRevision === null ? {} : { 'X-SheetDelver-Context-Revision': String(worldRevision) }) },
+                body: JSON.stringify({
+                    type: check.type,
+                    key: check.key,
+                    options: {
+                        rollMode: options.rollingMode,
+                        advantageMode: options.advantageMode,
+                        ...(options.manualValue === undefined ? {} : { manualValue: options.manualValue }),
+                        speaker: { actor: actorId, alias: name },
+                    },
+                }),
+            });
+            const data = await response.json() as { success?: boolean; error?: string; result?: { total?: unknown }; label?: string };
+            if (!response.ok || !data.success) {
+                addNotification(`Roll failed: ${data.error ?? 'Unknown error'}`, 'error');
+                return;
+            }
+            const total = typeof data.result?.total === 'number' ? data.result.total : null;
+            if (total === null) return;
+            if (check.type === 'damage' || check.score === null) {
+                setNote(`${check.label}: ${total}`);
+                addNotification(`${check.label}: ${total}`, 'success');
+                return;
+            }
+            const face = options.manualValue === undefined ? percentileFace(total) : total;
+            const graded = gradePercentile(check.score, face, difficulty, false);
+            setGrade(graded);
+            setNote(graded.ok ? null : graded.reason);
+            addNotification(graded.ok ? `${check.label}: ${face}, ${graded.degree}` : graded.reason, graded.ok && graded.success ? 'success' : 'warning');
+        } catch (error) {
+            addNotification(`Roll failed: ${error instanceof Error ? error.message : 'Unknown error'}`, 'error');
+        }
+    };
+
     return (
+        <>
         <article className="mx-auto max-w-5xl border px-4 py-6" style={dossierStyle}>
             <header className="flex items-end gap-4 border-b pb-4" style={{ borderColor: 'var(--coc-line)' }}>
                 <div className="h-20 w-16 shrink-0 overflow-hidden border" style={cardStyle}>
@@ -121,7 +204,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
                 </div>
                 <div className="min-w-0">
                     <h1 className="truncate text-3xl font-normal leading-none" style={{ fontFamily: 'var(--font-imfell), Georgia, Palatino, serif' }}>{name}</h1>
-                    <p className="mt-2 text-sm" style={mutedStyle}>{model?.occupation ?? 'Occupation unset'} · Age {model?.age ?? '—'}</p>
+                    <p className="mt-2 text-sm" style={mutedStyle}>{model?.occupation ?? 'Occupation unset'} · Age {model?.age ?? '—'}{model?.pronouns ? ` · ${model.pronouns}` : ''}</p>
                 </div>
             </header>
             <nav className="mt-4 flex gap-2 overflow-x-auto border-b text-sm" style={{ borderColor: 'var(--coc-line)' }} aria-label="Sheet sections">
@@ -129,6 +212,13 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
                     <button key={id} type="button" className={tab === id ? 'shrink-0 border-b-2 px-3 py-2' : 'shrink-0 border-b-2 border-transparent px-3 py-2'} style={tab === id ? { borderColor: 'var(--coc-accent)', color: 'var(--coc-ink)', background: 'var(--coc-card)' } : mutedStyle} onClick={() => setTab(id)}>{label}</button>
                 ))}
             </nav>
+            <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Difficulty">
+                {DIFFICULTIES.map((entry) => (
+                    <button key={entry} type="button" className="border px-2 py-1 text-xs uppercase tracking-widest" style={difficulty === entry ? buttonStyle : { borderColor: 'var(--coc-line)', color: 'var(--coc-muted)', background: 'var(--coc-card)' }} onClick={() => setDifficulty(entry)}>{entry}</button>
+                ))}
+                <span className="text-xs" style={mutedStyle}>Used by the next check. The roll dialog cannot set this.</span>
+            </div>
+            {grade ? <p className="mt-4 text-sm">{grade.ok ? `${grade.pushed ? 'Pushed ' : ''}${grade.degree}, ${grade.success ? 'success' : 'no success'} (${grade.roll})` : grade.reason}</p> : null}
             {!model ? <p className="mt-6" style={mutedStyle}>The rules model is not on this actor yet.</p> : (
                 <div className="mt-6">
                     {tab === 'investigator' && (
@@ -140,7 +230,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
                                             <div className="text-xs uppercase tracking-widest" style={mutedStyle}>{row.abbr}</div>
                                             <div className="mt-2 text-2xl leading-none">{showNumber(row.value)}</div>
                                             <div className="mt-1 text-xs" style={mutedStyle}>{row.value === null ? 'Missing' : `${row.half} / ${row.fifth}`}</div>
-                                            <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => void onRoll('characteristic', row.key)} disabled={row.value === null}>Check</button>
+                                            <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => setPending({ type: 'characteristic', key: row.key, label: row.label, score: row.value })} disabled={row.value === null}>Check</button>
                                         </li>
                                     ))}
                                 </ul>
@@ -156,6 +246,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
                                         <div key={label} className="border p-3" style={{ borderColor: 'var(--coc-line)', background: 'var(--coc-paper)' }}>
                                             <div className="flex justify-between text-sm"><span>{label}</span><span>{max === null ? showNumber(current) : `${showNumber(current)} / ${showNumber(max)}`}</span></div>
                                             <div className="mt-2 h-2 w-full" style={{ background: 'var(--coc-line)' }} aria-hidden="true"><span className="block h-full" style={{ width: max === null ? (current === null ? '0%' : '100%') : trackWidth(current, max), background: 'var(--coc-accent)' }} /></div>
+                                            {label === 'Luck' || label === 'Sanity' ? <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={current === null} onClick={() => setPending({ type: label === 'Luck' ? 'luck' : 'sanity', key: label === 'Luck' ? 'lck' : 'san', label, score: current })}>Check</button> : null}
                                         </div>
                                     ))}
                                 </div>
@@ -184,8 +275,9 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
                                     {model.skills.map((skill) => (
                                         <li key={skill.id} className="flex items-baseline justify-between gap-3 border-b py-2" style={{ borderColor: 'var(--coc-line)' }}>
                                             <span className="min-w-0 flex-1">{skill.name}</span>
-                                            <span className="shrink-0 text-right text-sm" style={mutedStyle}>{showNumber(skill.total)} {skill.total === null ? '' : `${skill.half} / ${skill.fifth}`}</span>
-                                            <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => void onRoll('skill', skill.id)} disabled={skill.total === null}>Check</button>
+                                            <span className="shrink-0 text-right text-sm" style={mutedStyle}>{showNumber(skill.total)} {skill.total === null ? '' : `${skill.half} / ${skill.fifth}`}{skill.experience ? ` · experience ${skill.experience}` : ''}</span>
+                                            {skill.canImprove ? <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={!isOwner} onClick={() => void onUpdate(`items.${skill.id}.system.flags.developement`, !skill.improvement)}>{skill.improvement ? 'Marked' : 'Mark'}</button> : null}
+                                            <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => setPending({ type: 'skill', key: skill.id, label: skill.name, score: skill.total })} disabled={skill.total === null}>Check</button>
                                         </li>
                                     ))}
                                 </ul>
@@ -200,7 +292,11 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
                                     {model.weapons.map((weapon) => (
                                         <li key={weapon.id} className="grid grid-cols-1 gap-1 border-b py-3 sm:grid-cols-2" style={{ borderColor: 'var(--coc-line)' }}>
                                             <span>{weapon.name}{weapon.skillName ? <span style={mutedStyle}> · {weapon.skillName} {showNumber(weapon.skillTotal)}</span> : null}</span>
-                                            <span className="text-sm" style={mutedStyle}>Damage {weapon.damage.normal ?? '—'} · Malfunction {weapon.malfunction ?? '—'}</span>
+                                            <span className="text-sm" style={mutedStyle}>Damage {weapon.damage.normal ?? '—'} · Range {weapon.range.normal ?? '—'} / {weapon.range.long ?? '—'} / {weapon.range.extreme ?? '—'} · Attacks {weapon.attacks ?? '—'} · Ammo {weapon.ammo ?? '—'} · Bullets {weapon.bullets ?? '—'} · Malfunction {weapon.malfunction ?? '—'}</span>
+                                            <span className="flex gap-2">
+                                                <button type="button" className="border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={weapon.skillTotal === null} onClick={() => setPending({ type: 'weapon', key: weapon.id, label: weapon.skillName ?? weapon.name, score: weapon.skillTotal })}>Check</button>
+                                                <button type="button" className="border px-2 py-1 text-xs uppercase tracking-widest" style={buttonStyle} onClick={() => setPending({ type: 'damage', key: weapon.id, label: `${weapon.name} damage`, score: null })}>Damage</button>
+                                            </span>
                                         </li>
                                     ))}
                                 </ul>
@@ -308,7 +404,25 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
                             </Panel>
                         </div>
                     )}
-                    {tab === 'gear' && <Panel title="Gear"><p style={mutedStyle}>Carried gear is not read yet. Weapons stay on Combat.</p></Panel>}
+                    {tab === 'gear' && (
+                        <div className="space-y-6">
+                            <Panel title="Money">
+                                <p className="text-sm">Cash {model.money.cash ?? '—'} · Assets {model.money.assets ?? '—'} · Spending {model.money.spendingLevel ?? '—'}</p>
+                            </Panel>
+                            <Panel title="Carried">
+                                {model.possessions.length === 0 ? <p style={mutedStyle}>No armor, gear, spells, talents, or statuses are stored. Weapons stay on Combat.</p> : (
+                                    <ul>
+                                        {model.possessions.map((item) => (
+                                            <li key={item.id} className="flex items-baseline justify-between gap-3 border-b py-2" style={{ borderColor: 'var(--coc-line)' }}>
+                                                <span className="min-w-0 flex-1">{item.name}</span>
+                                                <span className="shrink-0 text-xs uppercase tracking-widest" style={mutedStyle}>{item.kind}{item.detail ? ` · ${item.detail}` : ''}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </Panel>
+                        </div>
+                    )}
                     {tab === 'story' && (
                         <div className="space-y-6">
                             {notes.length === 0 ? <Panel title="Backstory"><p style={mutedStyle}>No backstory is stored on this actor.</p></Panel> : notes.map((entry) => (
@@ -328,5 +442,16 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, onRol
             )}
             <footer className="mt-6 border-t pt-3 text-xs" style={{ borderColor: 'var(--coc-line)', ...mutedStyle }}>Free, non-commercial, open-source fan project. Works with the community CoC7 system for Foundry VTT. Not official and not endorsed by Chaosium.</footer>
         </article>
+        <RollDialog
+            isOpen={pending !== null}
+            title={pending ? `${pending.label} · ${difficulty}` : 'Check'}
+            type="ability"
+            actor={undefined}
+            defaults={{ advantageMode: 'normal', abilityBonus: 0, showItemBonus: false }}
+            theme={rollTheme}
+            onConfirm={(options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; manualValue?: number }) => { void confirmCheck(options); }}
+            onClose={() => setPending(null)}
+        />
+        </>
     );
 }

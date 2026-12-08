@@ -41,7 +41,7 @@ export function portraitUrl(actor: { img?: string | null; prototypeToken?: unkno
     return resolveImage(path, foundryUrl);
 }
 
-export default function Sheet({ actor, isOwner, foundryUrl, onRoll, onUpdate }: ActorSheetProps) {
+export default function Sheet({ actor, isOwner, foundryUrl, onUpdate }: ActorSheetProps) {
     const { foundryUrl: sdkFoundryUrl } = useSDK();
     const { PageHeader } = useSDKComponents();
     const portrait = portraitUrl(actor, foundryUrl || sdkFoundryUrl);
@@ -55,7 +55,8 @@ export default function Sheet({ actor, isOwner, foundryUrl, onRoll, onUpdate }: 
                 isOwner={isOwner}
                 notes={readNotes(actor.system)}
                 model={isInvestigatorModel(model) ? model : null}
-                onRoll={(type, key) => onRoll(type, key)}
+                actorId={actor.id}
+                worldRevision={typeof actor.worldContextRevision === 'number' ? actor.worldContextRevision : null}
                 onUpdate={onUpdate}
             />
         </>

@@ -14,6 +14,11 @@ export interface SkillScore {
     fighting: boolean;
     firearm: boolean;
     ranged: boolean;
+    /** Stored `system.flags.developement`. The spelling is the document's. */
+    improvement: boolean;
+    /** False when the stored skill refuses an improvement mark. */
+    canImprove: boolean;
+    experience: number | null;
     state: 'calculated' | 'missing' | 'pending';
     note: string | null;
 }
@@ -41,6 +46,7 @@ export function readSkills(items: unknown): SkillScore[] {
         if (!record || record.type !== 'skill') continue;
         const system = asRecord(record.system);
         const properties = asRecord(system?.properties);
+        const flags = asRecord(system?.flags);
         const { total } = skillTotal(system);
         const lines = total === null ? null : linesOf(total);
         const name = text(record.name) ?? text(system?.skillName) ?? 'Skill';
@@ -55,6 +61,9 @@ export function readSkills(items: unknown): SkillScore[] {
             fighting: properties?.fighting === true,
             firearm: properties?.firearm === true,
             ranged: properties?.ranged === true,
+            improvement: flags?.developement === true,
+            canImprove: properties?.noxpgain !== true,
+            experience: finiteNumber(asRecord(system?.adjustments)?.experience),
             state: total === null ? 'missing' : 'calculated',
             note: null,
         });

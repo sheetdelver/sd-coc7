@@ -21,3 +21,4 @@ is authorized.
 - Style the dossier with Tailwind utilities so local dev's module scan and the packaged stylesheet both include the layout.
 - Use the SDK page header and group the dossier into Investigator, Skills, Combat, Gear, and Backstory.
 - Use standard Tailwind utilities for the dossier panel, characteristic grid, and resource bars.
+- Tint the dossier with paper, ink, and accent variables, and resolve the portrait through Core's image helper.

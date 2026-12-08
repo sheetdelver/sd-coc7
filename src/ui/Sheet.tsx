@@ -1,3 +1,4 @@
+import { resolveImage } from '@sheet-delver/sdk';
 import type { ActorSheetProps, PageHeaderTheme } from '@sheet-delver/sdk/react';
 import { useSDK, useSDKComponents } from '@sheet-delver/sdk/react';
 import type { InvestigatorModel } from '../rules/model';
@@ -5,19 +6,45 @@ import { InvestigatorSheet, type SheetNote } from './InvestigatorSheet';
 
 /** Paper tokens only. Core owns the header structure and the dashboard link. */
 const headerTheme: PageHeaderTheme = {
-    background: '#f7f1e6',
-    foreground: '#2c241c',
-    muted: '#6e6458',
-    border: '#e4d9c8',
+    background: '#f4ead8',
+    foreground: '#3a2e22',
+    muted: '#6e5b48',
+    border: '#d9cbb6',
     accent: '#6b5344',
-    fontFamily: 'Georgia, "Iowan Old Style", Palatino, serif',
-    headingFontFamily: 'Georgia, "Iowan Old Style", Palatino, serif',
+    fontFamily: 'var(--font-crimson), Georgia, Palatino, serif',
+    headingFontFamily: 'var(--font-imfell), Georgia, Palatino, serif',
 };
 
-export default function Sheet({ actor, isOwner, onRoll, onUpdate }: ActorSheetProps) {
-    const { assetUrl, resolveImageUrl } = useSDK();
+/** Core's empty-image stand-in. A Foundry portrait is never this path. */
+function usableImage(value: unknown): string | null {
+    if (typeof value !== 'string') return null;
+    const path = value.trim();
+    if (!path || path === '/placeholder.png' || path.endsWith('/placeholder.png')) return null;
+    return path;
+}
+
+function tokenImage(actor: { prototypeToken?: unknown }): string | null {
+    const token = actor.prototypeToken;
+    if (!token || typeof token !== 'object') return null;
+    const texture = (token as { texture?: { src?: unknown } }).texture;
+    return usableImage(texture?.src);
+}
+
+/**
+ * Same helper dnd5e uses (`resolveImage` plus the sheet's Foundry base).
+ * `useSDK().resolveImageUrl` only prefixes a base after Core's config context
+ * is set, so a relative `actor.img` was requested from SheetDelver and the
+ * slot fell through to the module icon.
+ */
+export function portraitUrl(actor: { img?: string | null; prototypeToken?: unknown }, foundryUrl?: string): string {
+    const path = usableImage(actor.img) ?? tokenImage(actor) ?? 'icons/svg/mystery-man.svg';
+    return resolveImage(path, foundryUrl);
+}
+
+export default function Sheet({ actor, isOwner, foundryUrl, onRoll, onUpdate }: ActorSheetProps) {
+    const { foundryUrl: sdkFoundryUrl } = useSDK();
     const { PageHeader } = useSDKComponents();
-    const portrait = actor.img ? resolveImageUrl(actor.img) : assetUrl('icon.svg');
+    const portrait = portraitUrl(actor, foundryUrl || sdkFoundryUrl);
     const model = actor.derived?.rules;
     return (
         <>

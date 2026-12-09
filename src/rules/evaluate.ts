@@ -1,9 +1,9 @@
 import { readCharacteristics } from './shared/characteristics';
 import { readConditions } from './shared/conditions';
 import { readResources } from './shared/derived';
-import { mythosTotal, readSanityAuto, readSanityNumbers, sanityMaximum } from './shared/sanity';
+import { mythosTotal, readMythosFlags, readSanityAuto, readSanityEvents, readSanityNumbers, sanityMaximum } from './shared/sanity';
 import { readSkills } from './shared/skills';
-import { readMoney, readPossessions } from './shared/possessions';
+import { readCreditBands, readMoney, readPossessions } from './shared/possessions';
 import { readWeapons } from './shared/weapons';
 import type { InvestigatorModel } from './model';
 import { asRecord, finiteNumber, text } from './shared/source';
@@ -27,7 +27,10 @@ export function evaluateInvestigator(actor: unknown): InvestigatorModel {
         age: label(infos?.age),
         pronouns: text(infos?.sex),
         money: readMoney(record.system),
+        credit: readCreditBands(record.system),
         possessions: readPossessions(record.items),
+        mythos: { skill: mythos, ...readMythosFlags(record.system) },
+        sanityEvents: readSanityEvents(record.system),
         characteristics: scores,
         skills,
         resources,

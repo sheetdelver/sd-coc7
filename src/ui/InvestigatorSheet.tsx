@@ -11,6 +11,7 @@ import { applyDamage } from '../rules/shared/conditions';
 import { damageLine, weaponMalfunction } from '../rules/shared/weapons';
 import { SHEET_SECTIONS } from '../rules/catalog';
 import { percentileFace } from '../rules/shared/percentile-pool';
+import { gradeImprovement } from '../rules/shared/development';
 
 export interface SheetNote {
     label: string;
@@ -59,7 +60,7 @@ const dossierStyle: CSSProperties = {
     background: 'var(--coc-paper)',
     color: 'var(--coc-ink)',
     borderColor: 'var(--coc-line)',
-    fontFamily: 'var(--font-crimson, Georgia), Palatino, serif',
+    fontFamily: 'var(--font-crimson), Georgia, Palatino, serif',
 } as CSSProperties;
 
 const cardStyle: CSSProperties = { background: 'var(--coc-card)', borderColor: 'var(--coc-line)', color: 'var(--coc-ink)' };
@@ -104,10 +105,11 @@ const rollTokens: DialogTokens = {
 };
 
 type PendingCheck = {
-    type: 'characteristic' | 'skill' | 'weapon' | 'luck' | 'sanity' | 'damage';
+    type: 'characteristic' | 'skill' | 'weapon' | 'luck' | 'sanity' | 'damage' | 'improvement' | 'gain';
     key: string;
     label: string;
     score: number | null;
+    experience?: number | null;
 };
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
@@ -187,13 +189,17 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
 
     const selectedWeapon = model?.weapons.find((weapon) => weapon.id === target.slice('weapon:'.length));
 
-    const confirmCheck = async (options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; manualValue?: number; difficulty?: Difficulty }) => {
+    const confirmCheck = async (options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; bonusDice?: number; penaltyDice?: number; manualValue?: number; difficulty?: Difficulty }) => {
         const check = pending;
         const currentScope = scope.current;
         const currentOpening = opening.current;
         const selectedDifficulty = options.difficulty ?? difficulty;
         if (!check || submitting.current) return;
-        if (check.type !== 'damage' && check.score !== null && options.manualValue !== undefined) {
+        if (check.type === 'improvement' && check.score !== null && options.manualValue !== undefined) {
+            const graded = gradeImprovement(check.score, options.manualValue);
+            setNote(graded.ok ? (graded.improved ? `${check.label} can gain 1d10.` : `${check.label} does not improve.`) : graded.reason);
+            if (!graded.ok) throw Error('Invalid development roll');
+        } else if (check.type !== 'damage' && check.type !== 'gain' && check.score !== null && options.manualValue !== undefined) {
             const graded = gradePercentile(check.score, options.manualValue, selectedDifficulty, false);
             setGrade(graded);
             setNote(graded.ok ? null : graded.reason);
@@ -210,6 +216,7 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
                     options: {
                         rollMode: options.rollingMode,
                         advantageMode: options.advantageMode,
+                        ...(options.bonusDice === undefined ? {} : { bonusDice: options.bonusDice, penaltyDice: options.penaltyDice ?? 0 }),
                         ...(options.manualValue === undefined ? {} : { manualValue: options.manualValue }),
                         speaker: { actor: actorId, alias: name },
                     },
@@ -224,6 +231,23 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
             setDifficulty(selectedDifficulty);
             const total = typeof data.result?.total === 'number' ? data.result.total : null;
             if (total === null) return;
+            if (check.type === 'gain') {
+                const next = (check.experience ?? 0) + total;
+                if (isOwner) {
+                    await onUpdate(`items.${check.key}.system.adjustments.experience`, next);
+                    await onUpdate(`items.${check.key}.system.flags.developement`, false);
+                }
+                setNote(`${check.label} gains ${total}.`);
+                addNotification(`${check.label} gains ${total}.`, 'success');
+                return;
+            }
+            if (check.type === 'improvement' && check.score !== null) {
+                const face = options.manualValue === undefined ? percentileFace(total) : total;
+                const graded = gradeImprovement(check.score, face);
+                setNote(graded.ok ? (graded.improved ? `${check.label} can gain 1d10.` : `${check.label} does not improve.`) : graded.reason);
+                addNotification(graded.ok && graded.improved ? `${check.label} can gain 1d10.` : `${check.label} does not improve.`, graded.ok && graded.improved ? 'success' : 'warning');
+                return;
+            }
             if (check.type === 'damage' || check.score === null) {
                 setNote(`${check.label}: ${total}`);
                 addNotification(`${check.label}: ${total}`, 'success');
@@ -299,6 +323,14 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
                                     ))}
                                 </div>
                                 {model.resources.hp.max.note ? <p className="mt-3 text-xs" style={mutedStyle}>{model.resources.hp.max.note}</p> : null}
+                                <p className="mt-3 text-sm">Mythos {model.mythos.skill}{model.mythos.hardened ? ' · hardened' : ''}{model.mythos.experienced ? ' · insanity experienced' : ''}</p>
+                                {model.sanityEvents.length === 0 ? null : (
+                                    <ul className="mt-2 space-y-1 text-sm">
+                                        {model.sanityEvents.map((event, index) => (
+                                            <li key={`${event.label ?? 'event'}:${index}`}>{event.label ?? 'Recorded loss'}{event.loss === null ? '' : ` ${event.loss}`}{event.immunity ? ' · immunity' : ''}</li>
+                                        ))}
+                                    </ul>
+                                )}
                             </Panel>
                             <Panel title="Derived">
                                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -325,6 +357,8 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
                                             <span className="min-w-0 flex-1">{skill.name}</span>
                                             <span className="shrink-0 text-right text-sm" style={mutedStyle}>{showNumber(skill.total)} {skill.total === null ? '' : `${skill.half} / ${skill.fifth}`}{skill.experience ? ` · experience ${skill.experience}` : ''}</span>
                                             {skill.canImprove ? <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={!isOwner} onClick={() => void onUpdate(`items.${skill.id}.system.flags.developement`, !skill.improvement)}>{skill.improvement ? 'Marked' : 'Mark'}</button> : null}
+                                            {skill.improvement && skill.total !== null ? <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest" style={buttonStyle} onClick={() => openCheck({ type: 'improvement', key: skill.id, label: skill.name, score: skill.total, experience: skill.experience })}>Improve</button> : null}
+                                            {skill.improvement && skill.total !== null ? <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={!isOwner} onClick={() => openCheck({ type: 'gain', key: skill.id, label: skill.name, score: skill.total, experience: skill.experience })}>Gain</button> : null}
                                             <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => openCheck({ type: 'skill', key: skill.id, label: skill.name, score: skill.total })} disabled={skill.total === null}>Check</button>
                                         </li>
                                     ))}
@@ -456,6 +490,13 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
                         <div className="space-y-6">
                             <Panel title="Money">
                                 <p className="text-sm">Cash {model.money.cash ?? '—'} · Assets {model.money.assets ?? '—'} · Spending {model.money.spendingLevel ?? '—'}</p>
+                                {model.credit.length === 0 ? <p className="mt-2 text-sm" style={mutedStyle}>No credit-rating rows are stored.</p> : (
+                                    <ul className="mt-3 space-y-1 text-sm">
+                                        {model.credit.map((band, index) => (
+                                            <li key={`${band.name ?? 'band'}:${index}`}>{band.name ?? 'Band'} {band.min ?? '—'}–{band.max ?? '—'}</li>
+                                        ))}
+                                    </ul>
+                                )}
                             </Panel>
                             <Panel title="Carried">
                                 {model.possessions.length === 0 ? <p style={mutedStyle}>No armor, gear, spells, talents, or statuses are stored. Weapons stay on Combat.</p> : (
@@ -494,10 +535,10 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
             key={`${actorId}:${worldRevision}:${openingKey}`}
             isOpen={pending !== null} title={pending?.label ?? 'Check'}
             description={pending?.score == null ? undefined : `Score: ${pending.score}`}
-            fields={checkFields(difficulty, pending?.type === 'damage')}
-            manual={pending?.type === 'damage' ? { kind: 'disabled' } : { kind: 'total', min: 1, max: 100, integer: true, label: 'Percentile result' }}
+            fields={checkFields(difficulty, pending?.type === 'damage' ? 'damage' : pending?.type === 'improvement' || pending?.type === 'gain' ? 'improvement' : 'percentile')}
+            manual={pending?.type === 'damage' ? { kind: 'disabled' } : pending?.type === 'gain' ? { kind: 'total', min: 1, max: 10, integer: true, label: 'Gain' } : { kind: 'total', min: 1, max: 100, integer: true, label: 'Percentile result' }}
             tokens={rollTokens}
-            onConfirm={input => confirmCheck(checkOptions(input, difficulty, pending?.type === 'damage'))}
+            onConfirm={input => confirmCheck(checkOptions(input, difficulty, pending?.type === 'damage' ? 'damage' : pending?.type === 'improvement' || pending?.type === 'gain' ? 'improvement' : 'percentile'))}
             onClose={closeCheck}
         /> : <RollDialog
             isOpen={pending !== null}

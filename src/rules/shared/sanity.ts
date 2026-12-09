@@ -70,6 +70,27 @@ export function readSanityAuto(system: unknown): boolean | null {
     return typeof auto === 'boolean' ? auto : null;
 }
 
+export interface SanityEvent {
+    label: string | null;
+    loss: number | null;
+    immunity: boolean;
+}
+
+export function readSanityEvents(system: unknown): SanityEvent[] {
+    const events = asRecord(system)?.sanityLossEvents;
+    if (!Array.isArray(events)) return [];
+    return events.flatMap((entry) => {
+        const row = asRecord(entry);
+        if (!row) return [];
+        return [{ label: text(row.type), loss: finiteNumber(row.totalLoss), immunity: row.immunity === true }];
+    });
+}
+
+export function readMythosFlags(system: unknown): { hardened: boolean; experienced: boolean } {
+    const flags = asRecord(asRecord(system)?.flags);
+    return { hardened: flags?.mythosHardened === true, experienced: flags?.mythosInsanityExperienced === true };
+}
+
 export function readSanityNumbers(system: unknown): { value: number | null; max: number | null; dailyLoss: number | null; dailyLimit: number | null } {
     const san = asRecord(asRecord(asRecord(system)?.attribs)?.san);
     return {

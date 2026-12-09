@@ -4,27 +4,16 @@ Tracked repository handoff for the pre-release investigator module. Replace
 the current-task section when the owner selects the next task.
 Do not treat this file as a second copy of the decision record.
 
-## Current pilot — December 8, 2026
+## Current task — December 9, 2026
 
-Approved branch `feat/shared-roll-input-pilot`, isolated worktree
-`/tmp/sd-coc7-shared-roll-pilot`, based on `20c0cac` from
-`cursor/coc7-rules-coverage`. Owner's checkout remains unchanged. User approved
-this branch and checkpoint commits, not push/merge/publication.
-[ADR-0004](docs/adr/0004-shared-roll-input-pilot.md) owns the bounded SDK pilot.
-Original rules audit remains the module audit; this is not expanded rules coverage.
-
-Verified: module/source/release-tool tests, compliance, candidate archive and four
-isolated browser cases pass against supporting Core ADR-0082. No native/operator
-or installed archive acceptance. See ADR for behavior and evidence limits.
-Runtime minima unchanged: Core0.24→0.24, moduleAPI1.8→1.8, UI3.6→3.6, roll1.0→1.0.
-New optional type introduction SDK3.10/UI3.8 requires the supporting authoring SDK.
-CI/release pins remain published Core0.24; switch to a published supporting Core
-before integrating/releasing this pilot. No versions/tags changed. Core release
-number is undecided and Core must publish first.
-
-Updated README/AGENTS/architecture/CHANGELOG/handoff/ADR; RELEASING checked and
-unchanged. CLAUDE delegates to AGENTS. Local Markdown targets/whitespace checked.
-No public screenshot embeds changed; fixture captures are local evidence only.
+`feat/shared-roll-input-pilot` was brought onto `cursor/coc7-rules-coverage` by
+cherry-pick and then extended. That example branch was not modified. Core
+minimum is now >=0.25.0 and UI API >=3.8.0 <4.0.0 (old floors were >=0.24.0 and
+UI >=3.6.0). Module API stays >=1.8.0 and roll API stays >=1.0.0. CI and release
+pins are published Core `v0.25.0`. The configured dialog asks for difficulty and
+0–2 bonus and penalty tens dice. They cancel one for one. Manual percentile
+results are still graded. Opposed and combined rolls are still not implemented.
+No release is authorized.
 
 ## Historical rules/scaffold facts
 

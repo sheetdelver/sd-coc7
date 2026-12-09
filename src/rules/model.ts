@@ -37,7 +37,10 @@ export interface InvestigatorModel {
     age: string | null;
     pronouns: string | null;
     money: import('./shared/possessions').Money;
+    credit: import('./shared/possessions').CreditBand[];
     possessions: import('./shared/possessions').Possession[];
+    mythos: { skill: number; hardened: boolean; experienced: boolean };
+    sanityEvents: import('./shared/sanity').SanityEvent[];
     characteristics: import('./shared/characteristics').CharacteristicScore[];
     skills: import('./shared/skills').SkillScore[];
     resources: {

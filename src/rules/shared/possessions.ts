@@ -6,6 +6,12 @@ export interface Money {
     spendingLevel: string | null;
 }
 
+export interface CreditBand {
+    name: string | null;
+    min: number | null;
+    max: number | null;
+}
+
 export interface Possession {
     id: string;
     kind: 'item' | 'armor' | 'spell' | 'talent' | 'status' | 'book';
@@ -14,6 +20,21 @@ export interface Possession {
 }
 
 const KINDS = ['item', 'armor', 'spell', 'talent', 'status', 'book'] as const;
+
+function bandNumber(value: unknown): number | null {
+    return finiteNumber(value) ?? (typeof value === 'string' && /^-?\d+$/.test(value.trim()) ? Number(value.trim()) : null);
+}
+
+/** Stored credit-rating rows only. No default ladder is invented. */
+export function readCreditBands(system: unknown): CreditBand[] {
+    const values = asRecord(asRecord(system)?.monetary)?.values;
+    if (!Array.isArray(values)) return [];
+    return values.flatMap((entry) => {
+        const row = asRecord(entry);
+        if (!row) return [];
+        return [{ name: text(row.name), min: bandNumber(row.min), max: bandNumber(row.max) }];
+    });
+}
 
 export function readMoney(system: unknown): Money {
     const monetary = asRecord(asRecord(system)?.monetary);

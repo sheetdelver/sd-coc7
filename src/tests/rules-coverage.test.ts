@@ -9,7 +9,8 @@ import { applySanityLoss, gradeSanity } from '../rules/shared/sanity';
 import { damageLine, halfBonus, weaponMalfunction } from '../rules/shared/weapons';
 import { applyDamage } from '../rules/shared/conditions';
 import { evaluateInvestigator } from '../rules/evaluate';
-import { manualPercentileFormula, percentileFace, percentileFormula, rollableDamage } from '../rules/shared/percentile-pool';
+import { manualPercentileFormula, netTensDice, percentileFace, percentileFormula, rollableDamage } from '../rules/shared/percentile-pool';
+import { gradeImprovement } from '../rules/shared/development';
 import { readCharacteristics } from '../rules/shared/characteristics';
 
 const scores = readCharacteristics({
@@ -130,6 +131,12 @@ assert.equal(model.resources.san.max.value, 99);
 assert.equal(percentileFormula('normal'), '1d100');
 assert.equal(percentileFormula('bonus'), 'min((1d10-1)*10,(1d10-1)*10)+(1d10-1)');
 assert.equal(percentileFormula('penalty'), 'max((1d10-1)*10,(1d10-1)*10)+(1d10-1)');
+assert.equal(netTensDice(2, 1), 1);
+assert.equal(netTensDice(2, 2), 0);
+const gained = gradeImprovement(40, 55);
+const held = gradeImprovement(40, 40);
+assert.equal(gained.ok && gained.improved, true);
+assert.equal(held.ok && held.improved, false);
 assert.equal(percentileFace(0), 100);
 assert.equal(percentileFace(25), 25);
 assert.equal(manualPercentileFormula(40), '40');

@@ -54,10 +54,11 @@ try {
         const open = async () => page.getByRole('button', { name: 'Check', exact: true }).first().click();
         await open(); const dialog = page.getByRole('dialog'); await dialog.waitFor();
         assert.equal(await dialog.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(244, 234, 216)');
-        assert.equal(await dialog.getByLabel('Normal', { exact: true }).evaluate(el => getComputedStyle(el).colorScheme), 'light');
+        assert.equal(await dialog.getByLabel('Difficulty', { exact: true }).evaluate(el => getComputedStyle(el).colorScheme), 'light');
         assert.equal(await dialog.getByText('Ability Bonus', { exact: true }).count(), 0);
         await dialog.getByLabel('Difficulty', { exact: true }).selectOption('hard');
-        await dialog.getByLabel('One bonus die', { exact: true }).check();
+        await dialog.getByLabel('Bonus dice', { exact: true }).fill('1');
+        await dialog.getByLabel('Penalty dice', { exact: true }).fill('0');
         await dialog.getByLabel('Roll mode', { exact: true }).selectOption('blindroll');
         await dialog.getByLabel('Enter result manually', { exact: true }).check();
         await dialog.getByLabel('Percentile result', { exact: true }).fill('25');
@@ -71,7 +72,7 @@ try {
         const request = await page.evaluate(() => window.requests[0]);
         assert.equal(request.url, '/api/actors/first/roll');
         assert.equal(request.headers['X-SheetDelver-Context-Revision'], '1');
-        assert.deepEqual(request.body, { type: 'characteristic', key: 'str', options: { rollMode: 'blindroll', advantageMode: 'advantage', manualValue: 25, speaker: { actor: 'first', alias: 'Pilot investigator' } } });
+        assert.deepEqual(request.body, { type: 'characteristic', key: 'str', options: { rollMode: 'blindroll', advantageMode: 'advantage', bonusDice: 1, penaltyDice: 0, manualValue: 25, speaker: { actor: 'first', alias: 'Pilot investigator' } } });
         await page.evaluate(() => { window.pending = false; window.resolve(); });
         await dialog.waitFor({ state: 'detached' });
         assert.equal(await page.evaluate(() => window.notifications.length), 1);

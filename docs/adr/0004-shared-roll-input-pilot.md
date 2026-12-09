@@ -17,9 +17,9 @@ result. Damage disables manual input and omits percentile options.
 
 `check-options.ts` maps these choices to the existing module mechanics and wire
 options. Difficulty uses the existing module grade function; it is not a new
-server adjudication field. Bonus/penalty still means **one** additional tens die.
-Counted pools, opposed checks and other mechanics are outside this UI pilot.
-Core's form supports counts, but enabling them here needs a separate rules change.
+server adjudication field. The first pilot offered one extra tens die. The
+rules branch now uses the form's number fields for 0–2 bonus dice and 0–2
+penalty dice. They cancel one for one. Opposed checks stay outside this UI.
 
 The module retains `/api/actors/:id/roll`, the context-revision header, actor
 speaker, existing roll visibility and Core-owned dice/chat presentation. No new
@@ -35,10 +35,10 @@ requests are caught even when an older dialog does not await its callback.
 
 ## Compatibility and publication
 
-Runtime minima remain **Core 0.24.0 → 0.24.0**, **module-api 1.8.0 → 1.8.0**,
-**ui-extension-api 3.6.0 → 3.6.0**, and **roll-engine-api 1.0.0 → 1.0.0**.
-The optional component and token types are introduced in Core's **SDK 3.10 / UI 3.8**.
-Application/module release metadata and `info.json` are unchanged.
+Runtime minima are now **Core 0.24.0 → 0.25.0** and **ui-extension-api 3.6.0 → 3.8.0**.
+**module-api 1.8.0** and **roll-engine-api 1.0.0** are unchanged.
+The optional component and token types are Core's **SDK 3.10 / UI 3.8**, published in v0.25.0.
+`info.json` records those floors. CI and release pins are `v0.25.0`.
 
 Source compilation of the pilot needs the new SDK type exports. Existing CI and
 release workflows still pin published Core `v0.24.0`, whose types do not include

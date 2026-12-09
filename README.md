@@ -16,7 +16,7 @@ spells, and creation are still placeholders.
 
 ## Requirements
 
-Requires **SheetDelver Core 0.24.0 or later**. No module release has been published.
+Requires **SheetDelver Core 0.25.0 or later**. No module release has been published.
 
 Install the checkout as `data/modules/coc7`. The folder name must match the
 manifest id `coc7`. Core rejects a folder named `sd-coc7` with:
@@ -39,7 +39,7 @@ community Foundry system. See the [handoff](HANDOFF.md).
 No release is authorized. This repository’s `npm run release:tag` command is the
 future release entry point. See [module release instructions](docs/RELEASING.md).
 
-The unreleased system-contract update targets Core 0.24.0; see [adoption notes](docs/adr/0003-system-contract-adoption.md) for compatibility and publication order.
+The unreleased system-contract update targets Core 0.25.0; see [adoption notes](docs/adr/0003-system-contract-adoption.md) and [roll input](docs/adr/0004-shared-roll-input-pilot.md).
 
 The isolated [shared roll pilot](docs/adr/0004-shared-roll-input-pilot.md) adds
 paper-themed difficulty and percentile options when the host supplies the new

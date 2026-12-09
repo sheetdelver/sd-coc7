@@ -6,6 +6,11 @@ is authorized.
 
 ## Unreleased
 
+- Optional configured percentile dialog
+- Paper-themed shared roll controls
+- Runtime Core 0.24.0 → 0.24.0; UI 3.6.0 → 3.6.0 (unchanged).
+  Optional capability introduced in SDK 3.10 / UI 3.8; build-toolchain publication pending.
+
 - Adopt native system prerequisites
 - Core 0.22.3 → 0.24.0; module API 1.7.0 → 1.8.0
 

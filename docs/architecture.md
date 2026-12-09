@@ -50,3 +50,16 @@ Native matching comes from info.json foundry.systems, not a directory or alias g
 Core owns provider availability, optional selections, exclusions and refresh.
 Existing caller reads and context invalidation consume that scope; no new cache,
 transport, settings owner or browser runtime is introduced.
+
+## Optional configured roll presentation
+
+[ADR-0004](adr/0004-shared-roll-input-pilot.md) adds a capability-guarded shared
+roll form: dossier tokens, difficulty, the existing one-extra-tens-die options,
+visibility and manual percentile totals. The module interprets choices and grades
+results; Core owns execution and presentation. Actor/revision changes retire the
+old draft and ignore late responses. Existing `RollDialog` is the older-host fallback.
+
+Runtime minima above are unchanged. Compiling the new optional types requires SDK
+3.10 (UI 3.8 introduction); the current v0.24.0 CI pin must be updated to a published
+supporting Core release before this pilot is integrated/published. No release tag
+or compatibility floor is changed by this pilot.

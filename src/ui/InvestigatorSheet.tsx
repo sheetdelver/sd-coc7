@@ -1,6 +1,8 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { SystemComponentStyles } from '@sheet-delver/sdk';
 import { useSDK, useSDKComponents } from '@sheet-delver/sdk/react';
+import type { DialogTokens } from '@sheet-delver/sdk/react';
+import { checkFields, checkOptions } from './check-options';
 import type { Difficulty, InvestigatorModel, PercentileGrade } from '../rules/model';
 import { canPush, gradePercentile } from '../rules/shared/checks';
 import { spendLuck } from '../rules/shared/luck';
@@ -57,7 +59,7 @@ const dossierStyle: CSSProperties = {
     background: 'var(--coc-paper)',
     color: 'var(--coc-ink)',
     borderColor: 'var(--coc-line)',
-    fontFamily: 'var(--font-crimson), Georgia, Palatino, serif',
+    fontFamily: 'var(--font-crimson, Georgia), Palatino, serif',
 } as CSSProperties;
 
 const cardStyle: CSSProperties = { background: 'var(--coc-card)', borderColor: 'var(--coc-line)', color: 'var(--coc-ink)' };
@@ -66,7 +68,7 @@ const buttonStyle: CSSProperties = { borderColor: 'var(--coc-accent)', color: 'v
 const fieldStyle: CSSProperties = { background: 'var(--coc-paper)', borderColor: 'var(--coc-line)', color: 'var(--coc-ink)' };
 const headingStyle: CSSProperties = { color: 'var(--coc-muted)', fontFamily: 'var(--font-imfell), Georgia, Palatino, serif' };
 
-/** Class names only. Core's roll dialog theme has no inline-style hook. */
+/** Compatibility presentation for hosts without the configured-roll capability. */
 const rollTheme: NonNullable<SystemComponentStyles['rollDialog']> = {
     overlay: 'absolute inset-0 bg-neutral-900/50',
     container: 'relative z-10 w-full max-w-md border bg-white p-6 font-serif text-neutral-900 shadow-sm',
@@ -87,6 +89,20 @@ const rollTheme: NonNullable<SystemComponentStyles['rollDialog']> = {
     selectArrow: 'pointer-events-none text-neutral-500',
 };
 
+// Derive instance values from the same palette as the dossier; no global CSS writes.
+const rollTokens: DialogTokens = {
+    colorScheme: 'light',
+    surface: String(dossierStyle['--coc-paper' as keyof CSSProperties]),
+    foreground: String(dossierStyle['--coc-ink' as keyof CSSProperties]),
+    muted: String(dossierStyle['--coc-muted' as keyof CSSProperties]),
+    border: String(dossierStyle['--coc-line' as keyof CSSProperties]),
+    accent: String(dossierStyle['--coc-accent' as keyof CSSProperties]),
+    accentForeground: String(dossierStyle['--coc-card' as keyof CSSProperties]),
+    control: String(dossierStyle['--coc-card' as keyof CSSProperties]),
+    focus: String(dossierStyle['--coc-accent' as keyof CSSProperties]),
+    fontFamily: dossierStyle.fontFamily,
+};
+
 type PendingCheck = {
     type: 'characteristic' | 'skill' | 'weapon' | 'luck' | 'sanity' | 'damage';
     key: string;
@@ -103,7 +119,11 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actorId, worldRevision, onUpdate }: InvestigatorSheetProps) {
+export function InvestigatorSheet(props: InvestigatorSheetProps) {
+    return <InvestigatorSheetSession key={`${props.actorId}:${props.worldRevision}`} {...props} />;
+}
+
+function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actorId, worldRevision, onUpdate }: InvestigatorSheetProps) {
     const [tab, setTab] = useState<Tab>('investigator');
     const [target, setTarget] = useState('characteristic:str');
     const [difficulty, setDifficulty] = useState<Difficulty>('regular');
@@ -115,7 +135,26 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
     const [band, setBand] = useState<'normal' | 'long' | 'extreme'>('normal');
     const [pending, setPending] = useState<PendingCheck | null>(null);
     const { fetchWithAuth, addNotification } = useSDK();
-    const { RollDialog } = useSDKComponents();
+    const { RollDialog, ConfiguredRollDialog } = useSDKComponents();
+    const scope = useRef(0);
+    const submitting = useRef(false);
+    const opening = useRef(0);
+    const [openingKey, setOpeningKey] = useState(0);
+    const openCheck = (check: PendingCheck) => {
+        opening.current++;
+        setOpeningKey(opening.current);
+        submitting.current = false;
+        setPending(check);
+    };
+    const closeCheck = () => {
+        opening.current++;
+        submitting.current = false;
+        setPending(null);
+    };
+    useEffect(() => {
+        const current = ++scope.current;
+        return () => { scope.current = current + 1; };
+    }, [actorId, worldRevision]);
 
     const scoreFor = (key: string): { full: number | null; pushable: boolean } => {
         if (!model) return { full: null, pushable: false };
@@ -148,16 +187,19 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
 
     const selectedWeapon = model?.weapons.find((weapon) => weapon.id === target.slice('weapon:'.length));
 
-    const confirmCheck = async (options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; manualValue?: number }) => {
+    const confirmCheck = async (options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; manualValue?: number; difficulty?: Difficulty }) => {
         const check = pending;
-        setPending(null);
-        if (!check) return;
+        const currentScope = scope.current;
+        const currentOpening = opening.current;
+        const selectedDifficulty = options.difficulty ?? difficulty;
+        if (!check || submitting.current) return;
         if (check.type !== 'damage' && check.score !== null && options.manualValue !== undefined) {
-            const graded = gradePercentile(check.score, options.manualValue, difficulty, false);
+            const graded = gradePercentile(check.score, options.manualValue, selectedDifficulty, false);
             setGrade(graded);
             setNote(graded.ok ? null : graded.reason);
-            if (!graded.ok) return;
+            if (!graded.ok) throw Error('Invalid manual percentile');
         }
+        submitting.current = true;
         try {
             const response = await fetchWithAuth(`/api/actors/${actorId}/roll`, {
                 method: 'POST',
@@ -174,10 +216,12 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
                 }),
             });
             const data = await response.json() as { success?: boolean; error?: string; result?: { total?: unknown }; label?: string };
+            if (scope.current !== currentScope || opening.current !== currentOpening) return;
             if (!response.ok || !data.success) {
-                addNotification(`Roll failed: ${data.error ?? 'Unknown error'}`, 'error');
-                return;
+                throw Error('Roll request failed');
             }
+            closeCheck();
+            setDifficulty(selectedDifficulty);
             const total = typeof data.result?.total === 'number' ? data.result.total : null;
             if (total === null) return;
             if (check.type === 'damage' || check.score === null) {
@@ -186,12 +230,16 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
                 return;
             }
             const face = options.manualValue === undefined ? percentileFace(total) : total;
-            const graded = gradePercentile(check.score, face, difficulty, false);
+            const graded = gradePercentile(check.score, face, selectedDifficulty, false);
             setGrade(graded);
             setNote(graded.ok ? null : graded.reason);
             addNotification(graded.ok ? `${check.label}: ${face}, ${graded.degree}` : graded.reason, graded.ok && graded.success ? 'success' : 'warning');
         } catch (error) {
-            addNotification(`Roll failed: ${error instanceof Error ? error.message : 'Unknown error'}`, 'error');
+            if (scope.current !== currentScope || opening.current !== currentOpening) return;
+            addNotification('Could not complete the roll.', 'error');
+            throw error;
+        } finally {
+            if (opening.current === currentOpening) submitting.current = false;
         }
     };
 
@@ -216,7 +264,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
                 {DIFFICULTIES.map((entry) => (
                     <button key={entry} type="button" className="border px-2 py-1 text-xs uppercase tracking-widest" style={difficulty === entry ? buttonStyle : { borderColor: 'var(--coc-line)', color: 'var(--coc-muted)', background: 'var(--coc-card)' }} onClick={() => setDifficulty(entry)}>{entry}</button>
                 ))}
-                <span className="text-xs" style={mutedStyle}>Used by the next check. The roll dialog cannot set this.</span>
+                <span className="text-xs" style={mutedStyle}>{ConfiguredRollDialog ? 'Default for the next check. You can change it in the roll dialog.' : 'Used by the next check.'}</span>
             </div>
             {grade ? <p className="mt-4 text-sm">{grade.ok ? `${grade.pushed ? 'Pushed ' : ''}${grade.degree}, ${grade.success ? 'success' : 'no success'} (${grade.roll})` : grade.reason}</p> : null}
             {!model ? <p className="mt-6" style={mutedStyle}>The rules model is not on this actor yet.</p> : (
@@ -230,7 +278,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
                                             <div className="text-xs uppercase tracking-widest" style={mutedStyle}>{row.abbr}</div>
                                             <div className="mt-2 text-2xl leading-none">{showNumber(row.value)}</div>
                                             <div className="mt-1 text-xs" style={mutedStyle}>{row.value === null ? 'Missing' : `${row.half} / ${row.fifth}`}</div>
-                                            <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => setPending({ type: 'characteristic', key: row.key, label: row.label, score: row.value })} disabled={row.value === null}>Check</button>
+                                            <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => openCheck({ type: 'characteristic', key: row.key, label: row.label, score: row.value })} disabled={row.value === null}>Check</button>
                                         </li>
                                     ))}
                                 </ul>
@@ -246,7 +294,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
                                         <div key={label} className="border p-3" style={{ borderColor: 'var(--coc-line)', background: 'var(--coc-paper)' }}>
                                             <div className="flex justify-between text-sm"><span>{label}</span><span>{max === null ? showNumber(current) : `${showNumber(current)} / ${showNumber(max)}`}</span></div>
                                             <div className="mt-2 h-2 w-full" style={{ background: 'var(--coc-line)' }} aria-hidden="true"><span className="block h-full" style={{ width: max === null ? (current === null ? '0%' : '100%') : trackWidth(current, max), background: 'var(--coc-accent)' }} /></div>
-                                            {label === 'Luck' || label === 'Sanity' ? <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={current === null} onClick={() => setPending({ type: label === 'Luck' ? 'luck' : 'sanity', key: label === 'Luck' ? 'lck' : 'san', label, score: current })}>Check</button> : null}
+                                            {label === 'Luck' || label === 'Sanity' ? <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={current === null} onClick={() => openCheck({ type: label === 'Luck' ? 'luck' : 'sanity', key: label === 'Luck' ? 'lck' : 'san', label, score: current })}>Check</button> : null}
                                         </div>
                                     ))}
                                 </div>
@@ -277,7 +325,7 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
                                             <span className="min-w-0 flex-1">{skill.name}</span>
                                             <span className="shrink-0 text-right text-sm" style={mutedStyle}>{showNumber(skill.total)} {skill.total === null ? '' : `${skill.half} / ${skill.fifth}`}{skill.experience ? ` · experience ${skill.experience}` : ''}</span>
                                             {skill.canImprove ? <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={!isOwner} onClick={() => void onUpdate(`items.${skill.id}.system.flags.developement`, !skill.improvement)}>{skill.improvement ? 'Marked' : 'Mark'}</button> : null}
-                                            <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => setPending({ type: 'skill', key: skill.id, label: skill.name, score: skill.total })} disabled={skill.total === null}>Check</button>
+                                            <button type="button" className="shrink-0 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} onClick={() => openCheck({ type: 'skill', key: skill.id, label: skill.name, score: skill.total })} disabled={skill.total === null}>Check</button>
                                         </li>
                                     ))}
                                 </ul>
@@ -294,8 +342,8 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
                                             <span>{weapon.name}{weapon.skillName ? <span style={mutedStyle}> · {weapon.skillName} {showNumber(weapon.skillTotal)}</span> : null}</span>
                                             <span className="text-sm" style={mutedStyle}>Damage {weapon.damage.normal ?? '—'} · Range {weapon.range.normal ?? '—'} / {weapon.range.long ?? '—'} / {weapon.range.extreme ?? '—'} · Attacks {weapon.attacks ?? '—'} · Ammo {weapon.ammo ?? '—'} · Bullets {weapon.bullets ?? '—'} · Malfunction {weapon.malfunction ?? '—'}</span>
                                             <span className="flex gap-2">
-                                                <button type="button" className="border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={weapon.skillTotal === null} onClick={() => setPending({ type: 'weapon', key: weapon.id, label: weapon.skillName ?? weapon.name, score: weapon.skillTotal })}>Check</button>
-                                                <button type="button" className="border px-2 py-1 text-xs uppercase tracking-widest" style={buttonStyle} onClick={() => setPending({ type: 'damage', key: weapon.id, label: `${weapon.name} damage`, score: null })}>Damage</button>
+                                                <button type="button" className="border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={weapon.skillTotal === null} onClick={() => openCheck({ type: 'weapon', key: weapon.id, label: weapon.skillName ?? weapon.name, score: weapon.skillTotal })}>Check</button>
+                                                <button type="button" className="border px-2 py-1 text-xs uppercase tracking-widest" style={buttonStyle} onClick={() => openCheck({ type: 'damage', key: weapon.id, label: `${weapon.name} damage`, score: null })}>Damage</button>
                                             </span>
                                         </li>
                                     ))}
@@ -442,16 +490,28 @@ export function InvestigatorSheet({ name, portrait, isOwner, notes, model, actor
             )}
             <footer className="mt-6 border-t pt-3 text-xs" style={{ borderColor: 'var(--coc-line)', ...mutedStyle }}>Free, non-commercial, open-source fan project. Works with the community CoC7 system for Foundry VTT. Not official and not endorsed by Chaosium.</footer>
         </article>
-        <RollDialog
+        {ConfiguredRollDialog ? <ConfiguredRollDialog
+            key={`${actorId}:${worldRevision}:${openingKey}`}
+            isOpen={pending !== null} title={pending?.label ?? 'Check'}
+            description={pending?.score == null ? undefined : `Score: ${pending.score}`}
+            fields={checkFields(difficulty, pending?.type === 'damage')}
+            manual={pending?.type === 'damage' ? { kind: 'disabled' } : { kind: 'total', min: 1, max: 100, integer: true, label: 'Percentile result' }}
+            tokens={rollTokens}
+            onConfirm={input => confirmCheck(checkOptions(input, difficulty, pending?.type === 'damage'))}
+            onClose={closeCheck}
+        /> : <RollDialog
             isOpen={pending !== null}
             title={pending ? `${pending.label} · ${difficulty}` : 'Check'}
             type="ability"
             actor={undefined}
             defaults={{ advantageMode: 'normal', abilityBonus: 0, showItemBonus: false }}
             theme={rollTheme}
-            onConfirm={(options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; manualValue?: number }) => { void confirmCheck(options); }}
-            onClose={() => setPending(null)}
-        />
+            onConfirm={(options: { rollingMode: string; advantageMode: 'normal' | 'advantage' | 'disadvantage'; manualValue?: number }) => {
+                // Published older hosts do not await callbacks; notification above owns failure.
+                return confirmCheck(options).catch(() => {});
+            }}
+            onClose={closeCheck}
+        />}
         </>
     );
 }

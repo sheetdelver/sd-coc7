@@ -40,3 +40,8 @@ No release is authorized. This repository’s `npm run release:tag` command is t
 future release entry point. See [module release instructions](docs/RELEASING.md).
 
 The unreleased system-contract update targets Core 0.24.0; see [adoption notes](docs/adr/0003-system-contract-adoption.md) for compatibility and publication order.
+
+The isolated [shared roll pilot](docs/adr/0004-shared-roll-input-pilot.md) adds
+paper-themed difficulty and percentile options when the host supplies the new
+configured dialog. It preserves the older-host roller fallback. Its new authoring
+types need a supporting Core SDK build; publication is pending that Core release.

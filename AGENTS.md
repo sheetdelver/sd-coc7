@@ -156,3 +156,12 @@ Tools may run from Core, but module work does not authorize changing Core files.
 roll API 1.0 unchanged. CI/release toolchains target published Core 0.24.0.
 Do not lower requirements to run on an older host or pre-bump module versions.
 Core must publish first. Preserve historical decisions and unrelated module work.
+
+## Shared roll pilot
+
+[ADR-0004](docs/adr/0004-shared-roll-input-pilot.md) is an isolated optional SDK
+adoption. Runtime requirements are unchanged; authoring needs SDK3.10/UI3.8 types.
+CI remains pinned to published Core0.24.0 until a supporting Core release exists.
+Do not publish the pilot with that old build toolchain or raise floors by inference.
+The browser fixture is development-only and does not contact Foundry. Its host
+imports are test harness wiring, not module runtime dependencies.

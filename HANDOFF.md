@@ -4,7 +4,29 @@ Tracked repository handoff for the pre-release investigator module. Replace
 the current-task section when the owner selects the next task.
 Do not treat this file as a second copy of the decision record.
 
-## Verified facts
+## Current pilot — December 8, 2026
+
+Approved branch `feat/shared-roll-input-pilot`, isolated worktree
+`/tmp/sd-coc7-shared-roll-pilot`, based on `20c0cac` from
+`cursor/coc7-rules-coverage`. Owner's checkout remains unchanged. User approved
+this branch and checkpoint commits, not push/merge/publication.
+[ADR-0004](docs/adr/0004-shared-roll-input-pilot.md) owns the bounded SDK pilot.
+Original rules audit remains the module audit; this is not expanded rules coverage.
+
+Verified: module/source/release-tool tests, compliance, candidate archive and four
+isolated browser cases pass against supporting Core ADR-0082. No native/operator
+or installed archive acceptance. See ADR for behavior and evidence limits.
+Runtime minima unchanged: Core0.24→0.24, moduleAPI1.8→1.8, UI3.6→3.6, roll1.0→1.0.
+New optional type introduction SDK3.10/UI3.8 requires the supporting authoring SDK.
+CI/release pins remain published Core0.24; switch to a published supporting Core
+before integrating/releasing this pilot. No versions/tags changed. Core release
+number is undecided and Core must publish first.
+
+Updated README/AGENTS/architecture/CHANGELOG/handoff/ADR; RELEASING checked and
+unchanged. CLAUDE delegates to AGENTS. Local Markdown targets/whitespace checked.
+No public screenshot embeds changed; fixture captures are local evidence only.
+
+## Historical rules/scaffold facts
 
 - Repository: https://github.com/sheetdelver/sd-coc7
 - The first remote commit is `a178a9e50e7fe0d220822329686265820ff650b5`

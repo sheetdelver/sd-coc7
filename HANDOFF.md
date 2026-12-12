@@ -11,8 +11,11 @@ cherry-pick and then extended. That example branch was not modified. Core
 minimum is now >=0.25.0 and UI API >=3.8.0 <4.0.0 (old floors were >=0.24.0 and
 UI >=3.6.0). Module API stays >=1.8.0 and roll API stays >=1.0.0. CI and release
 pins are published Core `v0.25.0`. The configured dialog asks for difficulty and
-0–2 bonus and penalty tens dice. They cancel one for one. Manual percentile
-results are still graded. Opposed and combined rolls are still not implemented.
+0–2 bonus and penalty tens dice as radio choices. They cancel one for one.
+Tens 0 plus units 0 is 100 before that choice. Percentile checks post the
+corrected total with difficulty, target, dice, and grade in the flavor.
+Hit points, Sanity, Luck, and magic points can be edited. Opposed and combined
+rolls are still not implemented.
 No release is authorized.
 
 ## Historical rules/scaffold facts

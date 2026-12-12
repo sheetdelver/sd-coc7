@@ -45,8 +45,31 @@ export function poolForAdvantage(mode: unknown): TensPool {
 }
 
 /**
- * The shared roller has no conditional. Tens 0 plus units 0 therefore totals 0.
- * That pair is the 100 result.
+ * One tens contribution (0, 10, 20, … 90) plus one units digit (0–9).
+ * Tens 0 and units 0 is 100, and that 100 is the value used by min/max.
+ * A shared roller cannot do this inside `min()` because it has no conditional
+ * and each die mention is a new roll.
+ */
+export function pairValue(tens: number, units: number): number {
+    if (tens === 0 && units === 0) return 100;
+    return tens + units;
+}
+
+/** Bonus keeps the lowest pair. Penalty keeps the highest. The units digit is shared. */
+export function selectPercentile(tens: readonly number[], units: number, direction: 'low' | 'high'): number {
+    const values = (tens.length > 0 ? tens : [0]).map((entry) => pairValue(entry, units));
+    return direction === 'low' ? Math.min(...values) : Math.max(...values);
+}
+
+/** A rolled `1d10` face, 1–10, becomes the digit 0–9. */
+export function digitFromFace(face: number): number | null {
+    if (!Number.isInteger(face) || face < 1 || face > 10) return null;
+    return face - 1;
+}
+
+/**
+ * The shared roller has no conditional. A raw tens-plus-units total of 0 is the
+ * 100 result when that arithmetic was used. Selection above does not need this.
  */
 export function percentileFace(total: number): number {
     return total === 0 ? 100 : total;
@@ -56,6 +79,14 @@ export function percentileFace(total: number): number {
 export function manualPercentileFormula(value: unknown): string | null {
     if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 100) return null;
     return String(value);
+}
+
+export function describePool(net: number): string {
+    const count = clampCount(net);
+    if (count === 0) return 'no bonus or penalty dice';
+    const size = Math.abs(count);
+    const name = count > 0 ? 'bonus' : 'penalty';
+    return `${size} ${name} ${size === 1 ? 'die' : 'dice'}`;
 }
 
 /** Damage text the shared roller can evaluate. Anything else stays unread. */

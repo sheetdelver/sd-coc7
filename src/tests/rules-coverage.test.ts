@@ -9,8 +9,10 @@ import { applySanityLoss, gradeSanity } from '../rules/shared/sanity';
 import { damageLine, halfBonus, weaponMalfunction } from '../rules/shared/weapons';
 import { applyDamage } from '../rules/shared/conditions';
 import { evaluateInvestigator } from '../rules/evaluate';
-import { manualPercentileFormula, netTensDice, percentileFace, percentileFormula, rollableDamage } from '../rules/shared/percentile-pool';
+import { manualPercentileFormula, netTensDice, percentileFace, percentileFormula, selectPercentile } from '../rules/shared/percentile-pool';
+import { rollableDamage } from '../rules/shared/percentile-pool';
 import { gradeImprovement } from '../rules/shared/development';
+import { nextVital } from '../rules/shared/vitals';
 import { readCharacteristics } from '../rules/shared/characteristics';
 
 const scores = readCharacteristics({
@@ -133,12 +135,25 @@ assert.equal(percentileFormula('bonus'), 'min((1d10-1)*10,(1d10-1)*10)+(1d10-1)'
 assert.equal(percentileFormula('penalty'), 'max((1d10-1)*10,(1d10-1)*10)+(1d10-1)');
 assert.equal(netTensDice(2, 1), 1);
 assert.equal(netTensDice(2, 2), 0);
+assert.equal(nextVital(6, 12, 13), 12);
+assert.equal(nextVital(45, null, 46), 46);
+assert.equal(nextVital(6, 12, -1), 0);
 const gained = gradeImprovement(40, 55);
 const held = gradeImprovement(40, 40);
 assert.equal(gained.ok && gained.improved, true);
 assert.equal(held.ok && held.improved, false);
 assert.equal(percentileFace(0), 100);
 assert.equal(percentileFace(25), 25);
+assert.equal(selectPercentile([0, 40], 0, 'low'), 40);
+assert.equal(selectPercentile([0, 40], 0, 'high'), 100);
+assert.equal(selectPercentile([0, 0], 0, 'low'), 100);
+assert.equal(selectPercentile([0, 0], 0, 'high'), 100);
+assert.equal(selectPercentile([0, 40], 5, 'low'), 5);
+assert.equal(selectPercentile([0, 40], 5, 'high'), 45);
+assert.equal(selectPercentile([0, 20, 40], 0, 'low'), 20);
+assert.equal(selectPercentile([0, 20, 40], 0, 'high'), 100);
+assert.equal(selectPercentile([0, 20, 40], 5, 'low'), 5);
+assert.equal(selectPercentile([0, 20, 40], 5, 'high'), 45);
 assert.equal(manualPercentileFormula(40), '40');
 assert.equal(manualPercentileFormula(0), null);
 assert.equal(rollableDamage('1d6+1d4'), '1d6+1d4');

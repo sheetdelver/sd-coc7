@@ -6,15 +6,19 @@ export function checkFields(difficulty: Difficulty, kind: 'percentile' | 'damage
     return [
         { kind: 'select', id: 'difficulty', label: 'Difficulty', defaultValue: difficulty,
             options: ['regular', 'hard', 'extreme'].map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) })) },
-        { kind: 'number', id: 'bonus', label: 'Bonus dice', min: 0, max: 2, integer: true, defaultValue: 0,
-            help: 'Extra tens dice, up to 2. The lower tens digit is kept. Penalty dice cancel these one for one.' },
-        { kind: 'number', id: 'penalty', label: 'Penalty dice', min: 0, max: 2, integer: true, defaultValue: 0,
-            help: 'Extra tens dice, up to 2. The higher tens digit is kept.' },
+        { kind: 'choice', id: 'bonus', label: 'Bonus dice', defaultValue: '0',
+            help: 'The lower tens digit is kept. Penalty dice cancel these one for one.',
+            options: [{ value: '0', label: '0' }, { value: '1', label: '1' }, { value: '2', label: '2' }] },
+        { kind: 'choice', id: 'penalty', label: 'Penalty dice', defaultValue: '0',
+            help: 'The higher tens digit is kept.',
+            options: [{ value: '0', label: '0' }, { value: '1', label: '1' }, { value: '2', label: '2' }] },
     ];
 }
 
 function whole(value: unknown): number | null {
-    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 2 ? value : null;
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 2) return value;
+    if (typeof value === 'string' && /^[012]$/.test(value)) return Number(value);
+    return null;
 }
 
 /** Map UI choices onto the existing, independently tested module mechanics. */

@@ -57,8 +57,8 @@ try {
         assert.equal(await dialog.getByLabel('Difficulty', { exact: true }).evaluate(el => getComputedStyle(el).colorScheme), 'light');
         assert.equal(await dialog.getByText('Ability Bonus', { exact: true }).count(), 0);
         await dialog.getByLabel('Difficulty', { exact: true }).selectOption('hard');
-        await dialog.getByLabel('Bonus dice', { exact: true }).fill('1');
-        await dialog.getByLabel('Penalty dice', { exact: true }).fill('0');
+        await dialog.getByRole('group', { name: 'Bonus dice' }).getByLabel('1', { exact: true }).check();
+        await dialog.getByRole('group', { name: 'Penalty dice' }).getByLabel('0', { exact: true }).check();
         await dialog.getByLabel('Roll mode', { exact: true }).selectOption('blindroll');
         await dialog.getByLabel('Enter result manually', { exact: true }).check();
         await dialog.getByLabel('Percentile result', { exact: true }).fill('25');
@@ -70,9 +70,9 @@ try {
         await page.waitForFunction(() => window.requests.length === 1);
         assert.equal(await dialog.getByRole('button', { name: 'Close', exact: true }).isDisabled(), true);
         const request = await page.evaluate(() => window.requests[0]);
-        assert.equal(request.url, '/api/actors/first/roll');
+        assert.equal(request.url, '/api/modules/coc7/checks/roll');
         assert.equal(request.headers['X-SheetDelver-Context-Revision'], '1');
-        assert.deepEqual(request.body, { type: 'characteristic', key: 'str', options: { rollMode: 'blindroll', advantageMode: 'advantage', bonusDice: 1, penaltyDice: 0, manualValue: 25, speaker: { actor: 'first', alias: 'Pilot investigator' } } });
+        assert.deepEqual(request.body, { actorId: 'first', type: 'characteristic', key: 'str', difficulty: 'hard', bonus: 1, penalty: 0, rollMode: 'blindroll', manual: 25 });
         await page.evaluate(() => { window.pending = false; window.resolve(); });
         await dialog.waitFor({ state: 'detached' });
         assert.equal(await page.evaluate(() => window.notifications.length), 1);

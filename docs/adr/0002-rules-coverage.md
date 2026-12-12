@@ -47,6 +47,12 @@ only. The build-first decision in ADR-0001 is unchanged.
    flags, recorded sanity-loss events, and a development check that succeeds
    only when the d100 is higher than the skill. Opposed and combined rolls
    stay unread.
+10. Tens 0 plus units 0 is 100 before the bonus or penalty choice, so a bonus
+    die between 00 and 40 with units 0 keeps 40 and a penalty die keeps 100.
+    The shared roller cannot express that inside `min` or `max`. Percentile
+    checks roll the dice through the module route and post the corrected total.
+    Bonus and penalty counts are radio choices. Hit points, Sanity, Luck, and
+    magic points can be edited. Status flags that are set are listed under Vitals.
 
 Opposed rolls, combined rolls, chases, and investigator creation stay
 placeholders. Spell, talent, book, and status rows show the stored name and

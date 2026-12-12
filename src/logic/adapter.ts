@@ -9,7 +9,8 @@ import {
 import { evaluateInvestigator } from '../rules/evaluate';
 import type { InvestigatorModel } from '../rules/model';
 import { damageLine } from '../rules/shared/weapons';
-import { manualPercentileFormula, netTensDice, percentileFormula, poolForAdvantage, rollableDamage } from '../rules/shared/percentile-pool';
+import { manualPercentileFormula, netTensDice, poolForAdvantage, rollableDamage } from '../rules/shared/percentile-pool';
+import { checkTarget } from '../rules/shared/targets';
 
 /** Native Foundry system id. The SheetDelver module id remains `coc7`. */
 const NATIVE_SYSTEM_ID = 'CoC7';
@@ -56,11 +57,13 @@ export class Coc7Adapter extends BaseSystemAdapter {
             if (!weapon || !formula) return null;
             return { formula, label: `${weapon.name} damage`, isAutomated: false };
         }
-        const score = scoreFor(rules, type, key);
-        if (!score) return null;
+        const score = checkTarget(rules, type, key);
+        if (!score || score.upward) return null;
+        if (pool !== 0) return null;
+        const difficulty = typeof options?.difficulty === 'string' ? options.difficulty : 'regular';
         return {
-            formula: manual ?? percentileFormula(pool),
-            label: `${score.label} (${score.value})`,
+            formula: manual ?? '1d100',
+            label: `${score.label} · ${difficulty} · target ${score.value}`,
             isAutomated: false,
         };
     }
@@ -79,26 +82,3 @@ function tensCount(options?: RollDataOptions): number {
     return pool === 'bonus' ? 1 : pool === 'penalty' ? -1 : 0;
 }
 
-function scoreFor(rules: InvestigatorModel, type: string, key: string): { label: string; value: number } | null {
-    if (type === 'characteristic') {
-        const row = rules.characteristics.find((entry) => entry.key === key);
-        return row && row.value !== null ? { label: row.label, value: row.value } : null;
-    }
-    if (type === 'skill') {
-        const row = rules.skills.find((entry) => entry.id === key);
-        return row && row.total !== null ? { label: row.name, value: row.total } : null;
-    }
-    if (type === 'weapon') {
-        const weapon = rules.weapons.find((entry) => entry.id === key);
-        return weapon && weapon.skillTotal !== null ? { label: weapon.skillName ?? weapon.name, value: weapon.skillTotal } : null;
-    }
-    if (type === 'luck') {
-        const value = rules.resources.luck.value;
-        return value === null ? null : { label: 'Luck', value };
-    }
-    if (type === 'sanity') {
-        const value = rules.resources.san.value.value;
-        return value === null ? null : { label: 'Sanity', value };
-    }
-    return null;
-}

@@ -12,6 +12,7 @@ import { damageLine, weaponMalfunction } from '../rules/shared/weapons';
 import { SHEET_SECTIONS } from '../rules/catalog';
 import { percentileFace } from '../rules/shared/percentile-pool';
 import { gradeImprovement } from '../rules/shared/development';
+import { nextVital, STATUS_KEYS, VITALS } from '../rules/shared/vitals';
 
 export interface SheetNote {
     label: string;
@@ -112,6 +113,28 @@ type PendingCheck = {
     experience?: number | null;
 };
 
+function VitalBlock({ label, current, maximum, path, isOwner, onUpdate, children }: { label: string; current: number | null; maximum: number | null; path: string; isOwner: boolean; onUpdate: (path: string, value: unknown) => Promise<void>; children?: ReactNode }) {
+    const [text, setText] = useState(current === null ? '' : String(current));
+    useEffect(() => { setText(current === null ? '' : String(current)); }, [current]);
+    const commit = (proposal: number) => {
+        const next = nextVital(current, maximum, proposal);
+        if (next === null || !isOwner) return;
+        void onUpdate(path, next);
+    };
+    return (
+        <div className="border p-3" style={{ borderColor: 'var(--coc-line)', background: 'var(--coc-paper)' }}>
+            <div className="text-xs uppercase tracking-widest" style={mutedStyle}>{label}</div>
+            <div className="mt-2 flex items-center gap-2">
+                <button type="button" className="border px-2 py-1 text-sm disabled:opacity-50" style={buttonStyle} disabled={!isOwner || current === null} onClick={() => commit((current ?? 0) - 1)}>-</button>
+                <input className="w-full border-b py-2 text-center text-2xl" style={fieldStyle} inputMode="numeric" value={text} disabled={!isOwner} onChange={(event) => setText(event.target.value)} onBlur={() => { const parsed = Number(text); if (text.trim() !== '' && Number.isInteger(parsed)) commit(parsed); }} />
+                <button type="button" className="border px-2 py-1 text-sm disabled:opacity-50" style={buttonStyle} disabled={!isOwner} onClick={() => commit((current ?? 0) + 1)}>+</button>
+            </div>
+            <p className="mt-1 text-xs" style={mutedStyle}>{maximum === null ? 'No maximum stored' : `Maximum ${maximum}`}</p>
+            {children}
+        </div>
+    );
+}
+
 function Panel({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="border p-4" style={cardStyle}>
@@ -206,11 +229,21 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
             if (!graded.ok) throw Error('Invalid manual percentile');
         }
         submitting.current = true;
+        const percentile = check.type !== 'damage' && check.type !== 'gain';
         try {
-            const response = await fetchWithAuth(`/api/actors/${actorId}/roll`, {
+            const response = await fetchWithAuth(percentile ? '/api/modules/coc7/checks/roll' : `/api/actors/${actorId}/roll`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...(worldRevision === null ? {} : { 'X-SheetDelver-Context-Revision': String(worldRevision) }) },
-                body: JSON.stringify({
+                body: JSON.stringify(percentile ? {
+                    actorId,
+                    type: check.type,
+                    key: check.key,
+                    difficulty: selectedDifficulty,
+                    bonus: options.bonusDice ?? 0,
+                    penalty: options.penaltyDice ?? 0,
+                    rollMode: options.rollingMode,
+                    ...(options.manualValue === undefined ? {} : { manual: options.manualValue }),
+                } : {
                     type: check.type,
                     key: check.key,
                     options: {
@@ -222,14 +255,14 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
                     },
                 }),
             });
-            const data = await response.json() as { success?: boolean; error?: string; result?: { total?: unknown }; label?: string };
+            const data = await response.json() as { ok?: boolean; success?: boolean; error?: string; total?: unknown; result?: { total?: unknown }; flavor?: string; label?: string };
             if (scope.current !== currentScope || opening.current !== currentOpening) return;
-            if (!response.ok || !data.success) {
+            if (!response.ok || data.success === false || data.ok === false) {
                 throw Error('Roll request failed');
             }
             closeCheck();
             setDifficulty(selectedDifficulty);
-            const total = typeof data.result?.total === 'number' ? data.result.total : null;
+            const total = typeof data.total === 'number' ? data.total : typeof data.result?.total === 'number' ? data.result.total : null;
             if (total === null) return;
             if (check.type === 'gain') {
                 const next = (check.experience ?? 0) + total;
@@ -307,21 +340,27 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
                                     ))}
                                 </ul>
                             </Panel>
-                            <Panel title="Resources">
+                            <Panel title="Vitals">
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    {([
-                                        ['Hit points', model.resources.hp.value.value, model.resources.hp.max.value],
-                                        ['Magic points', model.resources.mp.value.value, model.resources.mp.max.value],
-                                        ['Luck', model.resources.luck.value, null],
-                                        ['Sanity', model.resources.san.value.value, model.resources.san.max.value],
-                                    ] as const).map(([label, current, max]) => (
-                                        <div key={label} className="border p-3" style={{ borderColor: 'var(--coc-line)', background: 'var(--coc-paper)' }}>
-                                            <div className="flex justify-between text-sm"><span>{label}</span><span>{max === null ? showNumber(current) : `${showNumber(current)} / ${showNumber(max)}`}</span></div>
-                                            <div className="mt-2 h-2 w-full" style={{ background: 'var(--coc-line)' }} aria-hidden="true"><span className="block h-full" style={{ width: max === null ? (current === null ? '0%' : '100%') : trackWidth(current, max), background: 'var(--coc-accent)' }} /></div>
-                                            {label === 'Luck' || label === 'Sanity' ? <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={current === null} onClick={() => openCheck({ type: label === 'Luck' ? 'luck' : 'sanity', key: label === 'Luck' ? 'lck' : 'san', label, score: current })}>Check</button> : null}
-                                        </div>
-                                    ))}
+                                    {VITALS.map((vital) => {
+                                        const current = vital.id === 'hp' ? model.resources.hp.value.value
+                                            : vital.id === 'mp' ? model.resources.mp.value.value
+                                                : vital.id === 'luck' ? model.resources.luck.value
+                                                    : model.resources.san.value.value;
+                                        const maximum = vital.id === 'hp' ? model.resources.hp.max.value
+                                            : vital.id === 'mp' ? model.resources.mp.max.value
+                                                : vital.id === 'luck' ? null
+                                                    : model.resources.san.max.value;
+                                        return (
+                                            <VitalBlock key={vital.id} label={vital.label} current={current} maximum={maximum} path={vital.path} isOwner={isOwner} onUpdate={onUpdate}>
+                                                <div className="mt-2 h-2 w-full" style={{ background: 'var(--coc-line)' }} aria-hidden="true"><span className="block h-full" style={{ width: maximum === null ? (current === null ? '0%' : '100%') : trackWidth(current, maximum), background: 'var(--coc-accent)' }} /></div>
+                                                {vital.id === 'luck' || vital.id === 'san' ? <button type="button" className="mt-2 border px-2 py-1 text-xs uppercase tracking-widest disabled:opacity-50" style={buttonStyle} disabled={current === null} onClick={() => openCheck({ type: vital.id === 'luck' ? 'luck' : 'sanity', key: vital.id === 'luck' ? 'lck' : 'san', label: vital.label, score: current })}>Check</button> : null}
+                                            </VitalBlock>
+                                        );
+                                    })}
                                 </div>
+                                <h3 className="mt-4 text-xs uppercase tracking-widest" style={headingStyle}>Status</h3>
+                                <p className="mt-2 text-sm">{model.conditions.filter((condition) => condition.value && STATUS_KEYS.includes(condition.key as typeof STATUS_KEYS[number])).map((condition) => condition.label).join(' · ') || 'No status flags.'}</p>
                                 {model.resources.hp.max.note ? <p className="mt-3 text-xs" style={mutedStyle}>{model.resources.hp.max.note}</p> : null}
                                 <p className="mt-3 text-sm">Mythos {model.mythos.skill}{model.mythos.hardened ? ' · hardened' : ''}{model.mythos.experienced ? ' · insanity experienced' : ''}</p>
                                 {model.sanityEvents.length === 0 ? null : (

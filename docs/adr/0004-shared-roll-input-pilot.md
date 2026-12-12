@@ -18,12 +18,18 @@ result. Damage disables manual input and omits percentile options.
 `check-options.ts` maps these choices to the existing module mechanics and wire
 options. Difficulty uses the existing module grade function; it is not a new
 server adjudication field. The first pilot offered one extra tens die. The
-rules branch now uses the form's number fields for 0–2 bonus dice and 0–2
-penalty dice. They cancel one for one. Opposed checks stay outside this UI.
+rules branch now uses radio choices for 0, 1, or 2 bonus dice and the same
+for penalty dice. Core's configured-roll schema is number, select, choice, and
+checkbox. Choice renders a radio group. There is no pip or star control.
+Bonus and penalty dice cancel one for one. Tens 0 plus units 0 is 100 before
+that choice. The shared formula language cannot express that inside `min` or
+`max`, because each die mention is a new roll and there is no conditional.
+Percentile checks therefore use `checks/roll`, which rolls the dice and posts
+the corrected total. Opposed checks stay outside this UI.
 
-The module retains `/api/actors/:id/roll`, the context-revision header, actor
-speaker, existing roll visibility and Core-owned dice/chat presentation. No new
-route, permission, transport, cache, settings panel or native runtime is added.
+Damage and gain rolls still use `/api/actors/:id/roll`. The context-revision
+header, actor speaker, and roll visibility stay. No cache or settings panel
+is added.
 The dialog stays open while awaiting the callback; it closes after success and
 retains the draft on failure. Errors do not expose backend details. Actor/world
 revision changes remount the session; late responses cannot update the new sheet.

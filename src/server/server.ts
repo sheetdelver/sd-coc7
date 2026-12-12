@@ -1,6 +1,8 @@
 import type { ModuleRouteTable } from '@sheet-delver/sdk/server';
+import { rollCheck } from './check-roll';
 
-// Placeholder only. No game routes are implemented.
-const apiRoutes: ModuleRouteTable = {};
+const apiRoutes: ModuleRouteTable = {
+    'checks/roll': rollCheck,
+};
 
 export { apiRoutes };

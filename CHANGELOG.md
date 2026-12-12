@@ -11,6 +11,7 @@ is authorized.
 - Core 0.24.0 → 0.25.0; UI API 3.6.0 → 3.8.0. Module API 1.8.0 and roll API 1.0.0 are unchanged.
   The configured roll form needs the published Core 0.25.0 types. Bonus and penalty dice are 0–2 and cancel one for one.
 - Show stored credit-rating rows, mythos flags, recorded sanity-loss events, and a development check that succeeds only when the d100 is higher than the skill.
+- Treat tens 0 plus units 0 as 100 before choosing the bonus or penalty result, and post that total. Bonus and penalty counts are radio choices. Hit points, Sanity, Luck, and magic points can be edited on the sheet.
 
 - Adopt native system prerequisites
 - Core 0.22.3 → 0.24.0; module API 1.7.0 → 1.8.0

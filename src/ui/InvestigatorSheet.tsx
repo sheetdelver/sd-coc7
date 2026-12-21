@@ -10,7 +10,7 @@ import { applySanityLoss } from '../rules/shared/sanity';
 import { applyDamage } from '../rules/shared/conditions';
 import { damageLine, weaponMalfunction } from '../rules/shared/weapons';
 import { SHEET_SECTIONS } from '../rules/catalog';
-import { percentileFace } from '../rules/shared/percentile-pool';
+import { netTensDice, percentileFace, usesActorPercentileRoll } from '../rules/shared/percentile-pool';
 import { gradeImprovement } from '../rules/shared/development';
 import { nextVital, STATUS_KEYS, VITALS } from '../rules/shared/vitals';
 
@@ -230,11 +230,15 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
         }
         submitting.current = true;
         const percentile = check.type !== 'damage' && check.type !== 'gain';
+        const net = netTensDice(options.bonusDice ?? 0, options.penaltyDice ?? 0);
+        // Net zero is 1d100, or a typed constant. Core's actor roll posts that
+        // evaluated roll, which is what the 3D dice setting animates.
+        const componentDice = percentile && !usesActorPercentileRoll(net);
         try {
-            const response = await fetchWithAuth(percentile ? '/api/modules/coc7/checks/roll' : `/api/actors/${actorId}/roll`, {
+            const response = await fetchWithAuth(componentDice ? '/api/modules/coc7/checks/roll' : `/api/actors/${actorId}/roll`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', ...(worldRevision === null ? {} : { 'X-SheetDelver-Context-Revision': String(worldRevision) }) },
-                body: JSON.stringify(percentile ? {
+                body: JSON.stringify(componentDice ? {
                     actorId,
                     type: check.type,
                     key: check.key,
@@ -249,6 +253,7 @@ function InvestigatorSheetSession({ name, portrait, isOwner, notes, model, actor
                     options: {
                         rollMode: options.rollingMode,
                         advantageMode: options.advantageMode,
+                        difficulty: selectedDifficulty,
                         ...(options.bonusDice === undefined ? {} : { bonusDice: options.bonusDice, penaltyDice: options.penaltyDice ?? 0 }),
                         ...(options.manualValue === undefined ? {} : { manualValue: options.manualValue }),
                         speaker: { actor: actorId, alias: name },

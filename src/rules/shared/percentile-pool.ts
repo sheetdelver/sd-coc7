@@ -81,6 +81,21 @@ export function manualPercentileFormula(value: unknown): string | null {
     return String(value);
 }
 
+/**
+ * A net of zero is one `1d100`, or a typed constant. Core's actor roll posts
+ * that evaluated roll, and the player shell animates recorded faces.
+ * A nonzero pool cannot use that formula, because `min` and `max` see tens 0
+ * plus units 0 as 0.
+ */
+export function usesActorPercentileRoll(net: number): boolean {
+    return clampCount(net) === 0;
+}
+
+/** A typed result is a constant. Core draws no dice for a constant roll. */
+export function attachesRecordedDice(manual: boolean): boolean {
+    return !manual;
+}
+
 export function describePool(net: number): string {
     const count = clampCount(net);
     if (count === 0) return 'no bonus or penalty dice';

@@ -12,10 +12,14 @@ minimum is now >=0.25.0 and UI API >=3.8.0 <4.0.0 (old floors were >=0.24.0 and
 UI >=3.6.0). Module API stays >=1.8.0 and roll API stays >=1.0.0. CI and release
 pins are published Core `v0.25.0`. The configured dialog asks for difficulty and
 0–2 bonus and penalty tens dice as radio choices. They cancel one for one.
-Tens 0 plus units 0 is 100 before that choice. Percentile checks post the
-corrected total with difficulty, target, dice, and grade in the flavor.
-Hit points, Sanity, Luck, and magic points can be edited. Opposed and combined
-rolls are still not implemented.
+Tens 0 plus units 0 is 100 before that choice. A net of zero uses Core's actor
+roll so `1d100` can animate when 3D dice are on. A nonzero pool rolls the tens
+and units dice on `checks/roll`, keeps the corrected percentile, and attaches
+those recorded faces. A typed result does not throw dice. The bonus or penalty
+card keeps the selected total and grade in the flavor, because Core displays
+native roll totals ahead of a card summary. Hit points, Sanity, Luck, and
+magic points can be edited. Opposed and combined rolls are still not
+implemented.
 No release is authorized.
 
 ## Historical rules/scaffold facts

@@ -4,7 +4,7 @@ import { evaluateInvestigator } from '../rules/evaluate';
 import type { Difficulty } from '../rules/model';
 import { gradePercentile } from '../rules/shared/checks';
 import { gradeImprovement } from '../rules/shared/development';
-import { describePool, digitFromFace, netTensDice, selectPercentile } from '../rules/shared/percentile-pool';
+import { attachesRecordedDice, describePool, digitFromFace, netTensDice, selectPercentile } from '../rules/shared/percentile-pool';
 import { checkTarget } from '../rules/shared/targets';
 
 interface CheckBody {
@@ -31,8 +31,9 @@ function countOf(value: unknown): number | null {
     return null;
 }
 
-async function oneDie(request: ModuleServerRequest): Promise<number | null> {
+async function oneDie(request: ModuleServerRequest, recorded: string[]): Promise<number | null> {
     const rolled = await request.runtime.rolls.roll('1d10');
+    if (rolled.rolls) recorded.push(...rolled.rolls);
     return digitFromFace(rolled.total);
 }
 
@@ -57,14 +58,15 @@ export async function rollCheck(request: ModuleServerRequest) {
     const net = target.upward ? 0 : netTensDice(bonus, penalty);
     const manual = typeof body.manual === 'number' && Number.isInteger(body.manual) ? body.manual : null;
     let total = manual;
+    const recorded: string[] = [];
     if (total === null) {
         const tens: number[] = [];
         for (let index = 0; index < Math.abs(net) + 1; index += 1) {
-            const digit = await oneDie(request);
+            const digit = await oneDie(request, recorded);
             if (digit === null) return error('internal', 'The tens die did not resolve.');
             tens.push(digit * 10);
         }
-        const units = await oneDie(request);
+        const units = await oneDie(request, recorded);
         if (units === null) return error('internal', 'The units die did not resolve.');
         total = selectPercentile(tens, units, net < 0 ? 'high' : 'low');
     }
@@ -86,10 +88,16 @@ export async function rollCheck(request: ModuleServerRequest) {
     }
     const flavor = `${target.label} · ${difficulty} · target ${target.value} · ${describePool(net)} · ${total}, ${outcome}`;
     const speaker = { actor: actorId, alias: typeof actor.name === 'string' ? actor.name : target.label };
+    // Display summaries cannot animate. Recorded rolls drive Core's 3D dice.
+    // Native roll totals take display precedence, so the flavor carries the
+    // selected percentile when the recorded dice are the tens and units faces.
+    const animate = attachesRecordedDice(manual !== null) && recorded.length > 0;
     await request.runtime.chat.card({
         title: target.label,
         flavor,
+        content: flavor,
         rolls: [{ formula: describePool(net), total }],
+        ...(animate ? { evaluatedRolls: recorded } : {}),
     }, { rollMode, speaker });
     return json({ ok: true, total, degree, passed: success, target: target.value, flavor });
 }

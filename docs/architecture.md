@@ -22,9 +22,10 @@ dossier sheet. Use public SDK contracts.
 
 ## Boundaries
 
-The server entry exports an empty `apiRoutes` table. There is no item, check,
-or chat route. The platform's inherited initiative formula is not a rule of
-this percentile system and this module does not expose it.
+The server entry exports `checks/roll` for a nonzero bonus or penalty pool.
+A net of zero uses Core's actor roll. The platform's inherited initiative
+formula is not a rule of this percentile system and this module does not
+expose it.
 
 No compendium packs, world settings, or combat-tracking fields are declared.
 Native packs and settings stay out of the manifest until a reviewed milestone

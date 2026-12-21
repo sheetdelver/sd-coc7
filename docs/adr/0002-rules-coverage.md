@@ -49,10 +49,17 @@ only. The build-first decision in ADR-0001 is unchanged.
    stay unread.
 10. Tens 0 plus units 0 is 100 before the bonus or penalty choice, so a bonus
     die between 00 and 40 with units 0 keeps 40 and a penalty die keeps 100.
-    The shared roller cannot express that inside `min` or `max`. Percentile
-    checks roll the dice through the module route and post the corrected total.
-    Bonus and penalty counts are radio choices. Hit points, Sanity, Luck, and
-    magic points can be edited. Status flags that are set are listed under Vitals.
+    The shared roller cannot express that inside `min` or `max`. A net of zero
+    uses `/api/actors/:id/roll` with `1d100`, or a typed constant, so Core posts
+    the evaluated roll and the 3D dice setting can animate it. A nonzero pool
+    rolls the tens dice and the shared units die on `checks/roll`, selects the
+    percentile, and posts the recorded dice as `evaluatedRolls` so those faces
+    animate. A typed result posts no recorded dice. Core shows native roll
+    totals ahead of a card summary, so a bonus or penalty card keeps the
+    selected percentile and grade in the flavor. The actor-roll label is chosen
+    before the dice land, so that label cannot include the live grade. Bonus
+    and penalty counts are radio choices. Hit points, Sanity, Luck, and magic
+    points can be edited. Status flags that are set are listed under Vitals.
 
 Opposed rolls, combined rolls, chases, and investigator creation stay
 placeholders. Spell, talent, book, and status rows show the stored name and

@@ -9,7 +9,7 @@ import {
 import { evaluateInvestigator } from '../rules/evaluate';
 import type { InvestigatorModel } from '../rules/model';
 import { damageLine } from '../rules/shared/weapons';
-import { manualPercentileFormula, netTensDice, poolForAdvantage, rollableDamage } from '../rules/shared/percentile-pool';
+import { describePool, manualPercentileFormula, netTensDice, poolForAdvantage, rollableDamage } from '../rules/shared/percentile-pool';
 import { checkTarget } from '../rules/shared/targets';
 
 /** Native Foundry system id. The SheetDelver module id remains `coc7`. */
@@ -63,7 +63,7 @@ export class Coc7Adapter extends BaseSystemAdapter {
         const difficulty = typeof options?.difficulty === 'string' ? options.difficulty : 'regular';
         return {
             formula: manual ?? '1d100',
-            label: `${score.label} · ${difficulty} · target ${score.value}`,
+            label: `${score.label} · ${difficulty} · target ${score.value} · ${describePool(pool)}`,
             isAutomated: false,
         };
     }

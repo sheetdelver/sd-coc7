@@ -12,6 +12,7 @@ is authorized.
   The configured roll form needs the published Core 0.25.0 types. Bonus and penalty dice are 0–2 and cancel one for one.
 - Show stored credit-rating rows, mythos flags, recorded sanity-loss events, and a development check that succeeds only when the d100 is higher than the skill.
 - Treat tens 0 plus units 0 as 100 before choosing the bonus or penalty result, and post that total. Bonus and penalty counts are radio choices. Hit points, Sanity, Luck, and magic points can be edited on the sheet.
+- Post normal percentile checks through Core's actor roll again so 3D dice can animate `1d100`. Bonus and penalty checks attach the recorded tens and units dice. Typed results stay constants and do not throw dice.
 
 - Adopt native system prerequisites
 - Core 0.22.3 → 0.24.0; module API 1.7.0 → 1.8.0

@@ -24,8 +24,16 @@ checkbox. Choice renders a radio group. There is no pip or star control.
 Bonus and penalty dice cancel one for one. Tens 0 plus units 0 is 100 before
 that choice. The shared formula language cannot express that inside `min` or
 `max`, because each die mention is a new roll and there is no conditional.
-Percentile checks therefore use `checks/roll`, which rolls the dice and posts
-the corrected total. Opposed checks stay outside this UI.
+A net of zero therefore uses `/api/actors/:id/roll`. Core posts the evaluated
+`1d100`, and the player shell animates recorded faces when 3D dice are on.
+A typed constant posts no dice. A nonzero pool uses `checks/roll`, which rolls
+the tens dice and the shared units die, selects the percentile, and attaches
+those recorded rolls so the faces animate. A typed pool result attaches none.
+Core has no module call that both evaluates the `00+0` selection and shows
+that percentile as the native roll total. Native totals take display
+precedence, so the selected result and grade stay in the card flavor. The
+actor-roll label is fixed before the roll and cannot include that live grade.
+Opposed checks stay outside this UI.
 
 Damage and gain rolls still use `/api/actors/:id/roll`. The context-revision
 header, actor speaker, and roll visibility stay. No cache or settings panel

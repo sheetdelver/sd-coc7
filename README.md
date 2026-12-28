@@ -1,47 +1,44 @@
 # SheetDelver — Call of Cthulhu 7th Edition
 
-Pre-release. This module is a work in progress and is not ready for play.
+An experimental investigator dossier for [SheetDelver](https://sheetdelver.com),
+using the community CoC7 system in Foundry VTT. This module is pre-release;
+public-release acceptance is tracked in the [readiness audit](docs/audits/2026-12-28-investigator-readiness.md).
 
-## Status
+## Investigator scope
 
-The dossier sheet shows characteristics, skill totals, percentile grades,
-derived resources, luck, Sanity, weapons, and wounds. Opposed rolls, chases,
-spells, and creation are still placeholders.
+- Characteristics, skills, resources, possessions and backstory.
+- Regular, hard and extreme checks; up to two bonus/penalty dice; one graded
+  chat result with recorded percentile dice, manual input and roll visibility.
+- Owner edits, basic damage after armor, Sanity loss and condition flags.
+- Skill development: check, any gain, mastery Sanity and mark removal in one action.
+- Manual roll grading, pushed-result grading and eligible Luck spending.
 
-## Features
+Creation, opposed/combined rolls, chases, spell automation, optional Pulp/talent
+workflows and scene combat automation are deferred. Weapon checks and damage
+rolls do not automatically resolve targets, consume ammunition or apply damage.
+See [usage and boundaries](docs/architecture.md).
 
-- Investigator dossier for characteristics, skills, and percentile checks.
-- Derived resources, luck, Sanity, weapons, and wounds.
-- Creation, opposed rolls, chases, and spells are still placeholders.
+## Requirements and installation
 
-## Requirements
+Use **SheetDelver v0.27.0 or later** and community **CoC7 9.2 or later**.
+The manifest retains its Core ≥0.25.0 floor, with module API ≥1.9, UI API ≥3.10
+and roll API ≥1.0; v0.27.0 is the first published Core satisfying all of these.
+Local acceptance is against Foundry 14.371 / CoC7 9.2; Foundry 13 is not live-verified.
+No module release has been published.
 
-Requires **SheetDelver Core 0.25.0 or later**. No module release has been published.
+Development checkouts belong in `data/local/modules/coc7`. Enable the integration
+explicitly in Admin after discovery/rescan. Managed packages belong in the configured
+`modules/` directory, separately from development sources. The integration ID is
+`coc7`; native system matching uses `info.json`'s `CoC7` declaration. No offline
+world import or native compendium distribution is required.
 
-Install the checkout as `data/modules/coc7`. The folder name must match the
-manifest id `coc7`. Core rejects a folder named `sd-coc7` with:
-`manifest-error: Manifest ID must match its module directory. Manifest ID "coc7" does not match directory "sd-coc7"`.
-
-See the [changelog](CHANGELOG.md), [module architecture](docs/architecture.md),
-[decision record](docs/adr/0001-coc7-scaffold.md), and [working agreement](AGENTS.md).
+[Contributing and validation](docs/CONTRIBUTING.md) · [Release procedure](docs/RELEASING.md) ·
+[Changelog](CHANGELOG.md) · [Architecture](docs/architecture.md) · [Working agreement](AGENTS.md)
 
 ## Third-party notice
 
-This module works with the community CoC7 system for Foundry VTT. It is
-unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
-SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
-non-commercial, open-source fan project. It avoids a fan-use sign-off by not
-using copyrighted material. It does not include Paizo text or code from the
-community Foundry system. See the [handoff](HANDOFF.md).
-
-## Release tooling
-
-No release is authorized. This repository’s `npm run release:tag` command is the
-future release entry point. See [module release instructions](docs/RELEASING.md).
-
-The unreleased system-contract update targets Core 0.25.0; see [adoption notes](docs/adr/0003-system-contract-adoption.md) and [roll input](docs/adr/0004-shared-roll-input-pilot.md).
-
-The isolated [shared roll pilot](docs/adr/0004-shared-roll-input-pilot.md) adds
-paper-themed difficulty and percentile options when the host supplies the new
-configured dialog. It preserves the older-host roller fallback. Its new authoring
-types need a supporting Core SDK build; publication is pending that Core release.
+Unofficial and not endorsed by Chaosium or the community Foundry system's authors.
+The module's original code is [MIT licensed](LICENSE). It bundles no rulebook text,
+native system code, compendium content or native artwork. Foundry and its native
+system remain separate installations with their own terms. This is not a statement
+of permission to redistribute their content.

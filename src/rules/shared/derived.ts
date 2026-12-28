@@ -28,15 +28,9 @@ export function movementRate(scores: readonly CharacteristicScore[], age: number
     const dex = characteristicValue(scores, 'dex');
     const siz = characteristicValue(scores, 'siz');
     if (str === null || dex === null || siz === null) return null;
-    let mov = str >= siz && dex >= siz ? 9 : str < siz && dex < siz ? 7 : 8;
-    if (age !== null) {
-        if (age >= 80) mov -= 5;
-        else if (age >= 70) mov -= 4;
-        else if (age >= 60) mov -= 3;
-        else if (age >= 50) mov -= 2;
-        else if (age >= 40) mov -= 1;
-    }
-    return Math.max(1, mov);
+    let mov = str > siz && dex > siz ? 9 : str < siz && dex < siz ? 7 : 8;
+    if (age !== null && age >= 40) mov -= Math.floor(age / 10) - 3;
+    return Math.max(0, mov);
 }
 
 /** Build and damage bonus from Strength plus Size. Reimplemented bands, not copied tables of prose. */

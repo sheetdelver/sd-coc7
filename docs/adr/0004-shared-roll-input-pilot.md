@@ -3,6 +3,14 @@
 **Status:** Implemented — isolated acceptance complete; unreleased pilot
 **Date:** 2026-12-08
 
+## Current disposition — December 27, 2026
+
+The pilot was reconciled into `cursor/coc7-rules-coverage`; Core 0.25.0 published
+its optional contracts. [ADR-0005](0005-structured-roll-results.md) now supersedes
+the split percentile transport, stacked native totals, radio fields and current
+compatibility requirements described below. The original decision and evidence
+remain historical; the old toolchain blocker was resolved before this adoption.
+
 ## Decision
 
 Adopt Core ADR-0082's optional `ConfiguredRollDialog` through the public SDK.
@@ -54,13 +62,9 @@ Runtime minima are now **Core 0.24.0 → 0.25.0** and **ui-extension-api 3.6.0 �
 The optional component and token types are Core's **SDK 3.10 / UI 3.8**, published in v0.25.0.
 `info.json` records those floors. CI and release pins are `v0.25.0`.
 
-Source compilation of the pilot needs the new SDK type exports. Existing CI and
-release workflows still pin published Core `v0.24.0`, whose types do not include
-them. This branch is therefore **not ready for publication with that toolchain**.
-After Core publishes ADR-0082, select that published build toolchain, rerun the
-module checks, and reconcile this branch into the owner's rules branch. Do not
-raise runtime floors just to obtain optional authoring types, or invent a future
-tag. Publication and that reconciliation require their own approval.
+The original `v0.24.0` compilation blocker was resolved when the pilot adopted
+published Core `v0.25.0` and joined the owner's rules branch. ADR-0005 records
+the subsequent toolchain and API requirements; no publication is implied here.
 
 ## Verification — completed December 9, 2026
 

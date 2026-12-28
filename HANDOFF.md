@@ -1,150 +1,114 @@
-# Handoff
+# Investigator module handoff — December 28, 2026
 
-Tracked repository handoff for the pre-release investigator module. Replace
-the current-task section when the owner selects the next task.
-Do not treat this file as a second copy of the decision record.
+## Selected scope and authority
 
-## Current task — December 9, 2026
+The owner selected finishing the investigator scope and aligning module tooling
+before reconsidering other features. Work remains on `cursor/coc7-rules-coverage`,
+based on `58df53c`. The owner authorized committing this checkpoint, including
+structured-roll adoption, investigator readiness and CI browser checks, and will
+test it next. No push, PR, merge, release, visibility or catalog update is authorized.
+Preserve the owner's existing work. `main` still has the separately
+recorded six-file agreement until the owner authorizes merging implementation.
 
-`feat/shared-roll-input-pilot` was brought onto `cursor/coc7-rules-coverage` by
-cherry-pick and then extended. That example branch was not modified. Core
-minimum is now >=0.25.0 and UI API >=3.8.0 <4.0.0 (old floors were >=0.24.0 and
-UI >=3.6.0). Module API stays >=1.8.0 and roll API stays >=1.0.0. CI and release
-pins are published Core `v0.25.0`. The configured dialog asks for difficulty and
-0–2 bonus and penalty tens dice as radio choices. They cancel one for one.
-Tens 0 plus units 0 is 100 before that choice. A net of zero uses Core's actor
-roll so `1d100` can animate when 3D dice are on. A nonzero pool rolls the tens
-and units dice on `checks/roll`, keeps the corrected percentile, and attaches
-those recorded faces. A typed result does not throw dice. The bonus or penalty
-card keeps the selected total and grade in the flavor, because Core displays
-native roll totals ahead of a card summary. Hit points, Sanity, Luck, and
-magic points can be edited. Opposed and combined rolls are still not
-implemented.
-No release is authorized.
+Active decision: [ADR-0006](docs/adr/0006-investigator-readiness.md).
+Active audit: [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md).
+The original December 1 audit is historical evidence, not a task queue.
 
-## Historical rules/scaffold facts
+## Verified implementation
 
-- Repository: https://github.com/sheetdelver/sd-coc7
-- The first remote commit is `a178a9e50e7fe0d220822329686265820ff650b5`
-  (`Initial commit`, README stub only). It was already on `main` when this
-  scaffold started. It was not rewritten.
-- `main` is limited to `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`,
-  `CHANGELOG.md`, and `HANDOFF.md`.
-- Rules coverage branch: `cursor/coc7-rules-coverage`, cut from scaffold
-  `e9befdd9dbfe1a2d3598c477797a69ab2599b617`. `main` is still only the six
-  agreement files.
-- Layout patterns only, inspected read-only: `sd-shadowdark`, `sd-morkborg`,
-  and `sd-dnd5e`. They are not a ranking. Core reference: `sheetdelver` at
-  `v0.22.4` (`4589b831c66de36a69dbea5a0c128375edde5603`).
-- Native reference inspected read-only: Miskatonic Investigative Society
-  `CoC7-FoundryVTT` `develop` at
-  `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799`, system version 9.2, Foundry
-  compatibility minimum 13 and verified 14. Nothing from that tree was copied.
-- No copyrighted game text or Foundry system code was copied. This module
-  works with the community CoC7 system for Foundry VTT. It is unofficial:
-  unaffiliated with, not official for, and not endorsed by Chaosium.
-  SheetDelver is free, open-source (MIT), and never paid or commercial: a
-  free, non-commercial, open-source fan project. It avoids a fan-use sign-off
-  by not using copyrighted material. Paizo community use (2024-08-22) is
-  non-commercial, with community-use attribution and limits on stored mechanics
-  text.
-- Player data stays in the logged-in session. The module does not add a public
-  store or a module-owned cache of user content.
-- Skill value, fumble line, and halved damage bonus now follow the community
-  system. The base string is not added to the adjustment buckets. A fumble
-  starts at 96 when the difficulty's success line is below 50, otherwise at
-  100. A halved damage bonus keeps the dice count and halves the face or the
-  flat number.
-- No pull request, release, tag, or settings change is authorized.
-- Build-first ranking is closed in ADR-0001: build the investigator module
-  first. The first playable slice is a read-only investigator of stored values
-  plus one regular percentile check.
-  Pathfinder 2e stays a non-playable scaffold. This is not a legal opinion.
-- Checks against Core `v0.22.4` passed on this branch before its commit:
-  `npm run test:release` (49 passed), `npm run module:check -- coc7`,
-  `src/tests/prepared-actor.test.ts`, `src/tests/presentation.test.ts`, and
-  `npm run module:package` for version 0.0.1. There is no separate module lint
-  script. Passing checks are not native or operator acceptance.
+[ADR-0005](docs/adr/0005-structured-roll-results.md) implements one graded
+percentile chat result with original recorded dice and 0–2 bonus/penalty markers.
+Zero pairs map to 100 before selection. Manual results animate no dice; non-GM
+blind HTTP responses disclose no outcome. Existing local Foundry 14 percentile
+acceptance is retained with its native-version limitations.
 
-## User report
+ADR-0006 adds owner-bound investigator intents with stale-draft checks and awaited
+writes. Skill marks/development use the SDK embedded Item API, never a partial
+parent item collection. Development checks, applies gain and clears marks in one
+user action; mastery Sanity is a second acknowledged write with explicit partial
+failure handling. There is no automatic retry or cross-document transaction.
 
-The owner asked for an empty-repository bootstrap, then changed the plan: the
-`main` tree may contain only the six files above, and the scaffold, audit, and
-ADR belong on a branch. The owner confirmed the repository had been empty and
-approved the initial `main` commit. A stub commit was already present, so the
-six-file commit is a second commit on `main`, not a rewritten root commit.
+Sanity thresholds no longer cap loss; wound rounding and existing-major-wound
+behavior are corrected. Manual Luck grading stays bound to its own target/model
+and cannot spend on Sanity, Luck, fumbles or pushed results. Narrow skill rows wrap.
+Stored condition flags are editable; native effect/icon creation and expiration
+are not automated by the module.
 
-## Unknowns
+Core owns lifecycle/authorization/shared UI. No Core application code, production
+configuration, sibling module or native system implementation was changed.
 
-- Whether a usable first version should cover investigators only.
-- Whether the owner will merge `cursor/coc7-rules-coverage`.
+## Versions and tooling
 
-## Current reconciliation
+Module version 0.0.1 and experimental status remain unchanged. Relative to the
+prior adoption baseline: module API **1.8→1.9**, UI API **3.8→3.10**, authoring
+SDK **3.10→3.12**. App minimum 0.25.0 and roll API 1.0 remain unchanged.
+CI/release toolchain **v0.25.0→v0.27.0** (the temporary 01efaf6c pin is superseded).
+Core v0.27.0 is published and is the first release satisfying these combined floors.
+Module publication is separate and unperformed; do not lower requirements.
 
-On December 3 the owner authorized local branch reconciliation after Core 0.24.0.
-The local adoption commit 4e2be6b is combined with upstream ca99742 and b261672
-on cursor/coc7-rules-coverage. The upstream dossier implementation is preserved;
-compatibility assertions retain the new Core/API floors. This is not module
-completion or permission to merge to main, publish, or retire the working branch.
+`npm run check:source` typechecks this module and runs all source test files using
+Core's installed toolchain. CI's contract check already typechecks, so it uses
+`--tests-only` afterward. `npm run test:release` is dependency-free and uses fixtures.
+All eight release/reuse/publication helper and test files match Shadowdark/Mörk Borg.
+No new runtime npm dependency or module version authority was added.
 
-## Permissions
+## Verification and cleanup
 
-- This handoff does not authorize a merge, a pull request, a force-push, a
-  release, a tag, or a change to repository settings or visibility.
-- Do not write to any repository other than `sheetdelver/sd-coc7`.
-- Retain existing commit authorship and co-author trailers; reconciliation does
-  not rewrite the user’s or another agent’s commits.
+- Seven source suites, module TypeScript, contract/scoped-CSS checks and three
+  entry bundles pass. A runtime archive was built and its members inspected.
+- 49 standalone release-tool tests pass. Early sandbox loopback restrictions were
+  resolved by running the fixture tests with local test-server permissions.
+- Four actual dossier/shared-dialog browser cases pass (320/1440, light/dark).
+  Captures inspected, including corrected narrow skill rows. No embedded README
+  screenshots changed; new captures are test artifacts, not published assets.
+- Local Foundry 14.371 / CoC7 9.2: owner-prepared disposable Dennis Baldwin, ordinary
+  passwordless ptest. Vitals, harm, flags, stale rejection, marks and development
+  pass. The first live trial caught unsafe parent-item replacement; the final route
+  uses embedded updates and preserves 43 siblings. That failed approach is removed.
+- Final native browser readback confirms Dennis's original system values and all
+  43 item IDs/content, ignoring write timestamps. Temporary skill and one test
+  development message deleted. No other investigator was changed.
+- Owned browsers closed, ptest logged out, task review manager stopped. Ports
+  8100/8101 are no longer retained by this task; user Foundry 30000 remains running.
+  No password was used or set. The owner enabled investigator-wizard permission;
+  this task neither changed that permission nor used the wizard.
 
-## Local trial — reconciled for Core 0.24.0
+Mastery/partial-save fault cases are deterministic route tests, not forced live
+draws. Native Foundry 13 and remote CI remain unverified. Cross-client writes can
+race after the final snapshot check; no compare-and-swap guarantee is claimed.
 
-Core 0.24.0 is published. This branch requires Core >=0.24.0 and module API
->=1.8.0; UI >=3.6.0 and roll API >=1.0.0 are unchanged (ADR-0003).
-Native matching is explicitly CoC7 >=9.2; the integration ID stays coc7.
-Existing experimental rules and user configuration are preserved.
+## Documentation disposition
 
-Core takes the integration ID from info.json, not the checkout directory name.
-Keep development sources in the configured local/modules root and managed
-installations in modules. Admin rescan refreshes discovery; Forget removes an
-absent local record without deleting files or migration history. Enabling remains
-an explicit Admin choice. The older mandatory rename/restart instructions are
-superseded. Do not bypass asset path confinement with an external symlink.
+Updated README, architecture, new CONTRIBUTING, changelog, AGENTS, this handoff,
+ADR-0002 supersession, ADR-0005 published-toolchain addendum, ADR-0006 and its audit.
+The data-model reference retains its field evidence; unsupported legal assurances
+were removed. RELEASING procedure remains correct; its stale module count and
+Node.js spacing were corrected during the tooling parity review.
 
-## Dossier styling
+Core MODULE_AUTHORING, MODULE_MANIFEST, API, UI, CONTRIBUTING, architecture and
+published contract constants were checked. Adoption adds no Core exports; no
+additional Core guide change is needed for module-owned intents. The earlier Core
+release wording corrections were committed by the owner in d03226a1. Relative file links in all 12 changed Markdown guides, Core ADR metadata and
+whitespace checks passed at final closeout. The CI tests-only runner also passed
+all seven suites. Listener inspection confirmed only Foundry on port 30000;
+ports 8100/8101 are stopped. Keep public
+readiness limits explicit; a private repository becoming public is an owner action.
 
-The user's latest dossier changes use Tailwind utility classes in module TSX.
-Local development scans those sources; packaging compiles the module stylesheet.
-`module/ui.tsx` no longer declares `assets/styles.css`, and the presentation test
-checks that omission. The older asset-route troubleshooting described the earlier
-explicit stylesheet implementation, not the current dossier. Keep the real local
-checkout and the `sdk-module--coc7` sheet scope. No CSS redesign or runtime behavior
-change was added during contract reconciliation.
+## Remaining decisions
 
-Hit points and magic points follow the community system's
-`prepareBaseData` in `coc7/models/actor/global-system.js`. An unset current
-becomes the maximum only when the stored current and stored maximum were
-already equal, including both empty. A blank current next to a stored
-maximum stays blank.
+Follow-up tooling comparison confirmed all eight shared helper/test files match
+D&D5e, Shadowdark, Mörk Borg and Core's module scaffold. The active audit contains
+the command/workflow matrix. The owner then selected CI browser automation:
+full validation now runs the four-case fixture with isolated Playwright 1.56.1
+and Chromium on Ubuntu 24.04. Local execution with that pinned browser passes;
+workflow YAML, reuse guards, ordering and evidence retention checks pass.
+A disposable negative fixture confirmed nonzero failure, failed JSON and screenshot
+output. Documentation links and whitespace checks pass. Screenshots/results are
+separate 14-day artifacts. Remote repository
+permissions/settings, the updated Actions run and actual publication remain unverified.
 
-The sheet uses the SDK `PageHeader` for the dashboard link, then groups the
-dossier into Investigator, Skills, Combat, Gear, and Backstory. Type a d100
-on Combat. Check asks the host to roll `1d100`. An owner can spend luck,
-apply Sanity loss, apply one hit of damage, and toggle conditions. Opposed
-rolls, chases, spells, books, gear, and creation stay marked as placeholders.
-
-## Next steps
-
-1. The owner can try `cursor/coc7-rules-coverage` with the local trial above.
-2. Do not add copyrighted game text. The module avoids a fan-use sign-off by
-   not using that material.
-3. Opposed rolls, combined rolls, chases, spells, books, and creation remain
-   placeholders in [ADR-0002](docs/adr/0002-rules-coverage.md).
-4. Do not merge or open a pull request unless the owner asks.
-5. The owner still needs to decide whether these leftover `coc7` names should
-   change. They were left in place: repository `sheetdelver/sd-coc7`; module id
-   `coc7`; native system id `CoC7`; branches `cursor/coc7-rules-coverage` and
-   `cursor/coc7-scaffold-934f`; files `docs/coc7-foundry-data-model.md`,
-   `docs/audits/2026-12-01-coc7-foundry.md`, `docs/adr/0001-coc7-scaffold.md`,
-   and `.github/workflows/ci-coc7.yaml`; CSS scope `.sdk-module--coc7`; upstream
-   URL `https://github.com/Miskatonic-Investigative-Society/CoC7-FoundryVTT`.
-   The rules also match the community flag id `i.skill.cthulhu-mythos` when a
-   player's own actor already has it. That flag is not bundled sample data.
+Owner UI acceptance, remote CI, then a separately authorized
+module release/publication and official catalog inclusion. Retain experimental
+status during evaluation. Creation, opposed/combined rolls, chases, spell automation,
+Pulp/talent workflows and native status-effect lifecycle remain deferred. These are
+not reopened by older ADR checklists. D&D and Core's other parked work remain separate.

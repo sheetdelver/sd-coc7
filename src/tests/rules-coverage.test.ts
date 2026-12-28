@@ -63,7 +63,7 @@ assert.equal(luck.ok && luck.spent === 10 && luck.remaining === 5 && luck.grade.
 assert.equal(spendLuck(gradePercentile(50, 60, 'regular', true), 15, true).ok, false);
 
 const loss = applySanityLoss(40, 2, 5, 10);
-assert.deepEqual(loss.ok && { san: loss.san, applied: loss.applied, dailyLoss: loss.dailyLoss, capped: loss.capped }, { san: 37, applied: 3, dailyLoss: 5, capped: true });
+assert.deepEqual(loss.ok && { san: loss.san, applied: loss.applied, dailyLoss: loss.dailyLoss, thresholdReached: loss.thresholdReached }, { san: 30, applied: 10, dailyLoss: 12, thresholdReached: true });
 const sanityGrade = gradeSanity(40, 20);
 assert.equal(sanityGrade.ok && sanityGrade.success, true);
 

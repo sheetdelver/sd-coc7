@@ -5,8 +5,9 @@ file is present. Read [module architecture](docs/architecture.md) for technical
 context. Do not inherit another module's active audit. This module is
 pre-release and experimental.
 
-The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active
-audit is [the Foundry system audit](docs/audits/2026-12-01-coc7-foundry.md).
+The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active audit is [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md),
+owned by [ADR-0006](docs/adr/0006-investigator-readiness.md). The December 1 native
+audit remains historical reference.
 `main` holds the repository agreement. Implementation stays on the authorized
 feature branch named in the handoff.
 
@@ -52,7 +53,7 @@ Do not treat those strings as interchangeable.
 ## Standalone release tooling
 
 Use the module-local `npm run release:tag -- [version] --dry-run` and
-`npm run test:release` once the scaffold is in the checkout; see
+`npm run test:release`; see
 [release instructions](docs/RELEASING.md). `info.json` remains the only version
 authority. The npm manifest has no version or dependencies. Tag pushes validate;
 a separately confirmed workflow dispatch publishes only after exact-tag
@@ -104,28 +105,17 @@ Core checkout is needed to run the helper.
 
 ## System constraints
 
-Keep the pre-release and experimental designations. SheetDelver is free,
-open-source (MIT), and never paid or commercial. This module is a free,
-non-commercial, open-source fan project, unaffiliated with and not endorsed by
-Chaosium or Paizo. Do not copy Chaosium text into this repository. Do not copy
-the Miskatonic Investigative Society Foundry system, its compendium documents,
-or its artwork. Placeholder copy must be original. Game mechanics, when
-implemented, are reimplemented from stated rules with a recorded source, not
-transcribed from that codebase. Paizo community use (2024-08-22) is
-non-commercial: community-use attribution applies, and stored mechanics text
-stays inside that policy's limits.
+Keep the pre-release and experimental designations until the owner accepts a
+release. The module's original code is MIT licensed. It is unofficial and not
+endorsed by Chaosium or the community Foundry system's authors. Do not copy
+rulebook prose, native system code, compendium documents or artwork. Record
+versioned behavior references for independent implementations; reference inspection
+is not permission to redistribute native content. Do not make legal sign-off claims.
 
-This module works with the community CoC7 system for Foundry VTT. It is
-unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
-SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
-non-commercial, open-source fan project. It avoids a fan-use sign-off by not
-using copyrighted material. The native system audited for the scaffold is
-community system 9.2, commit `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` on
-`develop` (https://github.com/Miskatonic-Investigative-Society/CoC7-FoundryVTT).
-That audit is evidence. It is not permission to port the system.
-
-Do not publish a release that adds copyrighted game text, a trademarked catalog
-description, or book skill lists.
+The original native reference was community CoC7 9.2 commit
+`7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` on develop. The readiness audit also
+inspects installed CoC7 9.2 / Foundry 14.371. Preserve qualifications and do not
+claim untested native versions or optional rules are supported.
 
 The inherited platform initiative default is not a rule of this percentile
 system. Do not
@@ -134,17 +124,17 @@ or an unavailable state.
 
 ## Verification commands
 
-From a Core checkout at the pinned release, with this repository at
+From a Core checkout at the pinned toolchain, with this repository at
 `data/local/modules/coc7` (or the isolated CI data root):
 
 ```sh
+npm run check:source
 npm run test:release
-npm run module:check -- coc7
-for test in data/local/modules/coc7/src/tests/*.test.ts; do npx tsx "$test"; done
 ```
 
-`test:release` runs in this repository and does not need Core. The other
-commands run from Core. Root TypeScript excludes module source; the module
+`test:release` runs in this repository and does not need Core. `check:source`
+also runs here, using the Core toolchain. Run `module:check -- coc7` and
+`module:package -- coc7` from Core with isolated data; see docs/CONTRIBUTING.md. Root TypeScript excludes module source; the module
 `tsconfig.json` is the typecheck project. The workflow is
 `.github/workflows/ci-coc7.yaml`. Its pinned host ref is the toolchain to use.
 Tools may run from Core, but module work does not authorize changing Core files.
@@ -153,15 +143,35 @@ Tools may run from Core, but module work does not authorize changing Core files.
 
 [ADR-0003](docs/adr/0003-system-contract-adoption.md) owns this coordinated adoption. Minimum Core
 0.22.3 → 0.24.0, then 0.24.0 → 0.25.0; module API 1.7.0 → 1.8.0; UI API 3.6.0 → 3.8.0;
-roll API 1.0 unchanged. CI/release toolchains target published Core 0.25.0.
+roll API 1.0 unchanged. Those published baseline toolchains are superseded by ADR-0005 below.
 Do not lower requirements to run on an older host or pre-bump module versions.
 Core must publish first. Preserve historical decisions and unrelated module work.
 
 ## Shared roll pilot
 
-[ADR-0004](docs/adr/0004-shared-roll-input-pilot.md) is an isolated optional SDK
-adoption. Runtime requirements are unchanged; authoring needs SDK3.10/UI3.8 types.
-CI remains pinned to published Core0.24.0 until a supporting Core release exists.
-Do not publish the pilot with that old build toolchain or raise floors by inference.
-The browser fixture is development-only and does not contact Foundry. Its host
-imports are test harness wiring, not module runtime dependencies.
+[ADR-0004](docs/adr/0004-shared-roll-input-pilot.md) introduced optional configured
+roll input and paper tokens. [ADR-0005](docs/adr/0005-structured-roll-results.md)
+now requires module API **1.8→1.9**, UI API **3.8→3.10**, and authoring SDK
+**3.10→3.12**. Application minimum 0.25.0, roll API 1.0 and module version 0.0.1
+are unchanged. CI/release now pin published Core `v0.27.0`, the first release
+providing those contracts. Core publication is complete; module publication is separate. Do not lower the declared API floors to load this code on an older host.
+
+Browser fixtures are development-only and contact no Foundry service. Their Core
+component/evaluator imports are test harness wiring, never module runtime imports.
+Run `scripts/structured-check.fixture.ts` through Core's tsx loader to produce a
+message JSON for Core's structured-roll browser test. The dossier browser fixture
+is `scripts/shared-roll.browser.mjs`; full module CI runs it with isolated
+Playwright 1.56.1/Chromium on Ubuntu 24.04. Its optional output-directory argument
+collects screenshots/results; `CHROME` is an explicit local browser override.
+Keep these test dependencies out of runtime packages. See ADR-0005 for what they prove and the
+completed local Foundry 14 acceptance and untested boundaries. No existing screenshot embeds were added or changed.
+
+## Investigator readiness
+
+ADR-0006 finishes the selected investigator scope; deferred creation, opposed/combined
+rolls, chases and spell automation remain deferred. Update docs/CONTRIBUTING.md,
+README, architecture, active audit and handoff alongside changes. Public Core guides
+are checked for contract effects; no new Core exports are introduced by this work.
+Record live mutation acceptance separately from isolated fixtures. Git writes,
+visibility changes and releases require their own scoped owner authorization;
+record current task authority in the handoff.

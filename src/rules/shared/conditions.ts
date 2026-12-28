@@ -37,14 +37,16 @@ export interface WoundResult {
     majorWound: boolean;
     unconscious: boolean;
     dying: boolean;
+    dead: boolean;
 }
 
 /** One hit. A major wound is at least half of maximum hit points. Zero hit points is unconscious. */
-export function applyDamage(current: number | null, maximum: number | null, damage: number): WoundResult | { ok: false; reason: string } {
+export function applyDamage(current: number | null, maximum: number | null, damage: number, existingMajorWound = false): WoundResult | { ok: false; reason: string } {
     if (current === null) return { ok: false, reason: 'Current hit points are not stored.' };
-    if (!Number.isInteger(damage) || damage < 0) return { ok: false, reason: 'Damage is a whole number of zero or more.' };
+    if (maximum === null || maximum <= 0) return { ok: false, reason: 'Maximum hit points are not stored.' };
+    if (!Number.isSafeInteger(damage) || damage < 0) return { ok: false, reason: 'Damage is a whole number of zero or more.' };
     const hp = Math.max(0, current - damage);
-    const majorWound = maximum !== null && maximum > 0 && damage >= Math.floor(maximum / 2) && damage > 0;
+    const majorWound = maximum !== null && maximum > 0 && damage >= Math.ceil(maximum / 2) && damage > 0;
     const unconscious = hp === 0 && damage > 0;
-    return { ok: true, hp, majorWound, unconscious, dying: unconscious && majorWound };
+    return { ok: true, hp, majorWound, unconscious, dying: unconscious && (majorWound || existingMajorWound), dead: damage >= maximum };
 }

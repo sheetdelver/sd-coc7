@@ -1,6 +1,6 @@
 # Module releases
 
-Run the release helper **inside this module repository**. It requires Node.js22,
+Run the release helper **inside this module repository**. It requires Node.js 22,
 Git and an authenticated GitHub CLI (`gh`); it needs no npm installation or local
 Core checkout. `info.json` remains the only module version authority. The small
 `package.json` supplies commands and deliberately has no version/dependencies.
@@ -51,6 +51,13 @@ The publication run is titled `Release <tag>` in Actions, independently of the
 `chore(release): prepare <tag>` commit message shown by validation.
 
 ## Validate once, publish those files
+
+Full CoC7 validation includes the investigator/shared-dialog browser fixture in
+light and dark appearances at narrow and desktop widths. CI installs its pinned
+Playwright tooling separately from application dependencies. Browser failures fail
+validation; diagnostic screenshots/results are retained for 14 days in a separate
+artifact, never included in the runtime release archive. See
+[contributing](CONTRIBUTING.md) for the local equivalent.
 
 Main and tag pushes at one commit share a concurrency group. Exact-commit reuse
 skips installation, tests and packaging. A new release-preparation commit can
@@ -126,7 +133,7 @@ commits can reuse it. The manual release workflow must exist on GitHub's default
 branch. Old wrappers publish immediately on a tag push and are rejected by the
 helper. Existing release tags are immutable and keep their original workflows.
 
-The standalone release/publication helpers and tests are identical across the three maintained modules and the
+The standalone release/publication helpers and tests are identical across the maintained modules and the
 `module:init` scaffold. Workflow filenames use the module ID; tested Core refs
 remain module-specific. Run the dependency-free release-tool regressions with:
 

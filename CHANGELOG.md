@@ -6,6 +6,26 @@ is authorized.
 
 ## Unreleased
 
+- Graded percentile chat results
+- Recorded tens/units presentation
+- Bonus/penalty marker controls
+- Blind check response privacy
+- Module API **1.8→1.9**, UI API **3.8→3.10**, authoring SDK **3.10→3.12**.
+  Core minimum 0.25.0, roll API 1.0 and module version 0.0.1 remain unchanged.
+  Validated toolchain: `v0.25.0` → published `v0.27.0`. Core publication is complete;
+  module publication remains separate.
+- Confirmed investigator resource updates
+- Unified skill development operation
+- Correct Sanity and wound thresholds
+- Bound manual Luck grading
+- Published toolchain source checks
+- Automated investigator browser checks
+
+### Earlier unreleased checkpoints (historical)
+
+Current behavior supersedes older transport, controls and setup notes below; see
+ADR-0005 and ADR-0006.
+
 - Optional configured percentile dialog
 - Paper-themed shared roll controls
 - Core 0.24.0 → 0.25.0; UI API 3.6.0 → 3.8.0. Module API 1.8.0 and roll API 1.0.0 are unchanged.
@@ -18,7 +38,7 @@ is authorized.
 - Core 0.22.3 → 0.24.0; module API 1.7.0 → 1.8.0
 
 - Open the repository for an investigator module.
-- Record that the module avoids a fan-use sign-off by not using copyrighted material.
+- Record original-code and content boundaries.
 - Add the experimental scaffold and placeholder sheet.
 - Add investigator characteristics, skill totals, and percentile checks.
 - Add derived resources, pushed rolls, luck, Sanity, weapons, and wounds.

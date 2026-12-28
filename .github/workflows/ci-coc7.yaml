@@ -22,9 +22,10 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
-      CI_CORE_REF: 'v0.25.0'
+      # Published SDK 3.12 / module API 1.9 / UI API 3.10 toolchain.
+      CI_CORE_REF: 'v0.27.0'
       SHEET_DELVER_DATA: ${{ github.workspace }}/sheet-delver-core/.module-ci-data
     defaults:
       run:
@@ -34,7 +35,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: sheetdelver/sheetdelver
-          ref: 'v0.25.0'
+          ref: 'v0.27.0'
           path: sheet-delver-core
           persist-credentials: false
 
@@ -79,12 +80,33 @@ jobs:
         if: steps.reuse.outputs.reused != 'true'
         run: npm run module:check -- 'coc7'
 
-      - name: Run module regression tests
+      - name: Test module sources (contract check already typechecks)
         if: steps.reuse.outputs.reused != 'true'
+        run: SD_CORE_ROOT="$PWD" node .module-ci-data/local/modules/coc7/scripts/check-source.mjs --tests-only
+
+      - name: Install isolated browser test tooling
+        if: steps.reuse.outputs.reused != 'true'
+        timeout-minutes: 10
         run: |
-          for test in .module-ci-data/local/modules/coc7/src/tests/*.test.ts; do
-            npx tsx "$test"
-          done
+          npm install --prefix "$RUNNER_TEMP/coc7-browser-tools" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/coc7-browser-tools/node_modules/playwright/cli.js" install --with-deps chromium
+
+      - name: Verify investigator sheet and shared roll dialogs
+        if: steps.reuse.outputs.reused != 'true'
+        timeout-minutes: 10
+        run: |
+          SD_CORE_ROOT="$PWD" \
+            SD_PLAYWRIGHT_MODULE="$RUNNER_TEMP/coc7-browser-tools/node_modules/playwright/index.mjs" \
+            node .module-ci-data/local/modules/coc7/scripts/shared-roll.browser.mjs "$RUNNER_TEMP/coc7-browser-results"
+
+      - name: Retain browser verification evidence
+        if: always() && steps.reuse.outputs.reused != 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: coc7-browser-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coc7-browser-results/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Verify distributable package
         if: steps.reuse.outputs.reused != 'true' || steps.reuse.outputs.package == 'true'

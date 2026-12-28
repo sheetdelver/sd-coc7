@@ -18,11 +18,12 @@ export type LuckSpend = {
  */
 export function spendLuck(grade: PercentileGrade, luck: number | null, allow: boolean): LuckSpend {
     if (!grade.ok) return { ok: false, reason: grade.reason };
+    if (grade.degree === 'fumble') return { ok: false, reason: 'Luck cannot change a fumble.' };
     if (!allow) return { ok: false, reason: 'Luck cannot change this roll.' };
     if (grade.pushed) return { ok: false, reason: 'Luck is not spent on a pushed roll.' };
     if (luck === null || !Number.isInteger(luck) || luck < 0) return { ok: false, reason: 'Luck is not a stored whole number.' };
     if (grade.success) return { ok: true, spent: 0, remaining: luck, adjustedRoll: grade.roll, grade };
-    const goal = Math.max(grade.target, 1);
+    const goal = Math.min(grade.roll, Math.max(grade.target, 1));
     const needed = grade.roll - goal;
     if (needed > luck) return { ok: false, reason: `This needs ${needed} luck and only ${luck} is stored.` };
     const adjustedRoll = grade.roll - needed;

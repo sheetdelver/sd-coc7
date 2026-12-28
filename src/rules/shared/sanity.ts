@@ -39,30 +39,22 @@ export type SanityLoss = {
     san: number;
     dailyLoss: number;
     applied: number;
-    capped: boolean;
+    thresholdReached: boolean;
+    singleLossCheck: boolean;
 } | {
     ok: false;
     reason: string;
 };
 
-/**
- * Apply a whole-number Sanity loss. A daily limit above zero caps the loss
- * at the room left today. A limit of zero means no cap is stored.
- */
+/** Apply actual loss; the daily threshold signals insanity, never immunity to further loss. */
 export function applySanityLoss(current: number | null, dailyLoss: number | null, dailyLimit: number | null, amount: number): SanityLoss {
-    if (current === null) return { ok: false, reason: 'Current Sanity is not stored.' };
-    if (!Number.isInteger(amount) || amount < 0) return { ok: false, reason: 'Sanity loss is a whole number of zero or more.' };
+    if (current === null || !Number.isInteger(current) || current < 0) return { ok: false, reason: 'Current Sanity is not stored.' };
+    if (!Number.isSafeInteger(amount) || amount < 0) return { ok: false, reason: 'Sanity loss is a whole number of zero or more.' };
     const spent = dailyLoss ?? 0;
-    const limit = dailyLimit ?? 0;
-    const room = limit > 0 ? Math.max(0, limit - spent) : amount;
-    const applied = Math.min(amount, room);
-    return {
-        ok: true,
-        san: Math.max(0, current - applied),
-        dailyLoss: spent + applied,
-        applied,
-        capped: limit > 0 && applied < amount,
-    };
+    const applied = Math.min(amount, current);
+    return { ok: true, san: current - applied, dailyLoss: spent + applied, applied,
+        thresholdReached: applied > 0 && dailyLimit !== null && dailyLimit > 0 && spent + applied >= dailyLimit,
+        singleLossCheck: applied >= 5 };
 }
 
 export function readSanityAuto(system: unknown): boolean | null {

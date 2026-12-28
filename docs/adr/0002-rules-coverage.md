@@ -5,6 +5,16 @@
 
 ---
 
+## Current disposition — December 28, 2026
+
+This is the historical first implementation. [ADR-0005](0005-structured-roll-results.md)
+supersedes its roll transport/presentation. [ADR-0006](0006-investigator-readiness.md)
+corrects investigator writes, Sanity/development/wound boundaries and current docs.
+The daily Sanity limit is a threshold, not a loss cap. Shared dialogs now support
+explicit 0–2 markers. Identity comes from the manifest; the current dossier uses
+compiled Tailwind styles. Follow architecture/CONTRIBUTING for current setup rather
+than older closeout instructions below. Deferred workflows stay deferred.
+
 ## Plan
 
 Build the investigator rules in `src/rules`, then show each result on the
@@ -15,8 +25,7 @@ No Chaosium text and no Foundry system code are copied.
 This module works with the community CoC7 system for Foundry VTT. It is
 unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
 SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
-non-commercial, open-source fan project. It avoids a fan-use sign-off by not
-using copyrighted material. Existing modules supplied the `src/rules` layout
+non-commercial, open-source fan project. No native code, compendium content or rulebook prose is bundled. Existing modules supplied the `src/rules` layout
 only. The build-first decision in ADR-0001 is unchanged.
 
 ## Milestones

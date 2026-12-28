@@ -6,12 +6,10 @@ export function checkFields(difficulty: Difficulty, kind: 'percentile' | 'damage
     return [
         { kind: 'select', id: 'difficulty', label: 'Difficulty', defaultValue: difficulty,
             options: ['regular', 'hard', 'extreme'].map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) })) },
-        { kind: 'choice', id: 'bonus', label: 'Bonus dice', defaultValue: '0',
-            help: 'The lower tens digit is kept. Penalty dice cancel these one for one.',
-            options: [{ value: '0', label: '0' }, { value: '1', label: '1' }, { value: '2', label: '2' }] },
-        { kind: 'choice', id: 'penalty', label: 'Penalty dice', defaultValue: '0',
-            help: 'The higher tens digit is kept.',
-            options: [{ value: '0', label: '0' }, { value: '1', label: '1' }, { value: '2', label: '2' }] },
+        { kind: 'markers', id: 'bonus', label: 'Bonus dice', defaultValue: 0, max: 2,
+            help: 'The lowest percentile result is kept. Penalty dice cancel these one for one.' },
+        { kind: 'markers', id: 'penalty', label: 'Penalty dice', defaultValue: 0, max: 2,
+            help: 'The highest percentile result is kept.' },
     ];
 }
 

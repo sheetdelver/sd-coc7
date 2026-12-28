@@ -9,8 +9,7 @@ verified 14). SheetDelver mapping uses Core `v0.22.4` (`4589b831`) and
 here. This note describes the community CoC7 system for Foundry VTT. The module
 is unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
 SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
-non-commercial, open-source fan project. It avoids a fan-use sign-off by not
-using copyrighted material.
+non-commercial, open-source fan project. No native code, compendium content or rulebook prose is bundled.
 
 There is no `template.json`. Actor and item shapes are Foundry `TypeDataModel`
 classes under `coc7/models`. `static/system.json` `documentTypes` names the

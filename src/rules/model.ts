@@ -31,6 +31,8 @@ export interface DamageBonus extends TrackedNumber {
 
 export interface InvestigatorModel {
     schema: 1;
+    luckRecovery?: { enabled: boolean | null; pulp: boolean | null };
+    development: { phase: boolean | null; marking: boolean | null };
     name: string;
     type: string;
     occupation: string | null;

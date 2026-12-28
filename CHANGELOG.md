@@ -11,15 +11,28 @@ is authorized.
 - Bonus/penalty marker controls
 - Blind check response privacy
 - Module API **1.8→1.9**, UI API **3.8→3.10**, authoring SDK **3.10→3.12**.
-  Core minimum 0.25.0, roll API 1.0 and module version 0.0.1 remain unchanged.
-  Validated toolchain: `v0.25.0` → published `v0.27.0`. Core publication is complete;
-  module publication remains separate.
+  Core minimum **0.25.0→0.27.1** for native setting identity/version fixes;
+  roll API 1.0 and module version 0.0.1 remain unchanged.
+  Toolchain baseline `v0.25.0` → published `v0.27.1` (follow-up pin `v0.27.0` → `v0.27.1`).
+  Supporting Core publication is complete; module publication remains separate.
 - Confirmed investigator resource updates
 - Unified skill development operation
 - Correct Sanity and wound thresholds
 - Bound manual Luck grading
 - Published toolchain source checks
 - Automated investigator browser checks
+- Quiet saves, shared roll feedback
+- Automatic locked skill stars
+- Separate Keeper-gated development
+- Readable responsive skill rows
+- Phase-only development navigation
+- Larger investigator card controls
+- Exact weapon skill links
+- Malfunction Luck spending guard
+- Native Luck edit maximum
+- Retired obsolete percentile helpers
+- Targeted Keeper recovery rounds
+- Resumable recovery dice steps
 
 ### Earlier unreleased checkpoints (historical)
 

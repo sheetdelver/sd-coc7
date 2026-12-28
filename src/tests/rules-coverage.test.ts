@@ -9,7 +9,7 @@ import { applySanityLoss, gradeSanity } from '../rules/shared/sanity';
 import { damageLine, halfBonus, weaponMalfunction } from '../rules/shared/weapons';
 import { applyDamage } from '../rules/shared/conditions';
 import { evaluateInvestigator } from '../rules/evaluate';
-import { attachesRecordedDice, manualPercentileFormula, netTensDice, percentileFace, percentileFormula, selectPercentile, usesActorPercentileRoll } from '../rules/shared/percentile-pool';
+import { manualPercentileFormula, netTensDice, selectPercentile } from '../rules/shared/percentile-pool';
 import { rollableDamage } from '../rules/shared/percentile-pool';
 import { gradeImprovement } from '../rules/shared/development';
 import { nextVital } from '../rules/shared/vitals';
@@ -130,9 +130,6 @@ assert.equal(over.resources.mp.value.value, 4);
 assert.equal(model.resources.damageBonus.formula, '+1d4');
 assert.equal(model.weapons[0].skillTotal, 55);
 assert.equal(model.resources.san.max.value, 99);
-assert.equal(percentileFormula('normal'), '1d100');
-assert.equal(percentileFormula('bonus'), 'min((1d10-1)*10,(1d10-1)*10)+(1d10-1)');
-assert.equal(percentileFormula('penalty'), 'max((1d10-1)*10,(1d10-1)*10)+(1d10-1)');
 assert.equal(netTensDice(2, 1), 1);
 assert.equal(netTensDice(2, 2), 0);
 assert.equal(nextVital(6, 12, 13), 12);
@@ -142,8 +139,6 @@ const gained = gradeImprovement(40, 55);
 const held = gradeImprovement(40, 40);
 assert.equal(gained.ok && gained.improved, true);
 assert.equal(held.ok && held.improved, false);
-assert.equal(percentileFace(0), 100);
-assert.equal(percentileFace(25), 25);
 assert.equal(selectPercentile([0, 40], 0, 'low'), 40);
 assert.equal(selectPercentile([0, 40], 0, 'high'), 100);
 assert.equal(selectPercentile([0, 0], 0, 'low'), 100);
@@ -154,11 +149,6 @@ assert.equal(selectPercentile([0, 20, 40], 0, 'low'), 20);
 assert.equal(selectPercentile([0, 20, 40], 0, 'high'), 100);
 assert.equal(selectPercentile([0, 20, 40], 5, 'low'), 5);
 assert.equal(selectPercentile([0, 20, 40], 5, 'high'), 45);
-assert.equal(usesActorPercentileRoll(0), true);
-assert.equal(usesActorPercentileRoll(1), false);
-assert.equal(usesActorPercentileRoll(-2), false);
-assert.equal(attachesRecordedDice(false), true);
-assert.equal(attachesRecordedDice(true), false);
 assert.equal(manualPercentileFormula(40), '40');
 assert.equal(manualPercentileFormula(0), null);
 assert.equal(rollableDamage('1d6+1d4'), '1d6+1d4');
@@ -187,3 +177,18 @@ const entry = process.argv[1];
 if (entry && fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(entry)) {
     // Assertions above already ran at import. This branch keeps the file a script.
 }
+
+
+// Explicit weapon links must not depend on item ordering or duplicate names.
+const linkedSkill = (id: string, total: number) => ({ _id: id, type: 'skill', name: 'Firearms', system: { adjustments: { base: total } } });
+const linkedWeapon = (id?: string) => ({ _id: 'test-gun', type: 'weapon', system: { skill: { main: { id, name: 'Firearms' } } } });
+for (const items of [[linkedSkill('other', 20), linkedSkill('exact', 80)], [linkedSkill('exact', 80), linkedSkill('other', 20)]]) {
+    const weapon = evaluateInvestigator({ type: 'character', items: [...items, linkedWeapon('exact')] }).weapons[0];
+    assert.equal(weapon.skillTotal, 80);
+    assert.equal(weapon.skillId, 'exact');
+}
+assert.equal(evaluateInvestigator({ items: [linkedSkill('other', 20), linkedWeapon('missing')] }).weapons[0].skillTotal, null, 'stale IDs cannot select a same-name substitute');
+assert.equal(evaluateInvestigator({ items: [linkedSkill('a', 20), linkedSkill('b', 80), linkedWeapon()] }).weapons[0].skillTotal, null, 'ambiguous legacy names stay unavailable');
+const legacyWeapon = evaluateInvestigator({ items: [linkedSkill('a', 20), linkedWeapon()] }).weapons[0];
+assert.equal(legacyWeapon.skillTotal, 20);
+assert.equal(legacyWeapon.skillId, null, 'name-only legacy reads never authorize automatic skill writes');

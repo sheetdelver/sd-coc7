@@ -1,4 +1,7 @@
-/** Write a current vital. A stored maximum caps hit points, magic, and Sanity. Luck has no maximum. */
+/** Native investigator Luck cannot exceed 99. Keep source reads unchanged. */
+export const LUCK_MAXIMUM = 99;
+
+/** Write a current vital, capped by its resource maximum. */
 export function nextVital(current: number | null, maximum: number | null, proposal: number): number | null {
     if (!Number.isInteger(proposal)) return null;
     const raised = Math.max(0, proposal);

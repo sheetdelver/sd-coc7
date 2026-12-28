@@ -1,3 +1,4 @@
+import { luckRecoverySettings } from './shared/luck-recovery';
 import { readCharacteristics } from './shared/characteristics';
 import { readConditions } from './shared/conditions';
 import { readResources } from './shared/derived';
@@ -7,9 +8,11 @@ import { readCreditBands, readMoney, readPossessions } from './shared/possession
 import { readWeapons } from './shared/weapons';
 import type { InvestigatorModel } from './model';
 import { asRecord, finiteNumber, text } from './shared/source';
+import type { ModuleWorldSnapshot } from '@sheet-delver/sdk';
+import { developmentSettings } from './shared/world-settings';
 
 /** Read one immutable actor source. Does not write derived numbers back onto it. */
-export function evaluateInvestigator(actor: unknown): InvestigatorModel {
+export function evaluateInvestigator(actor: unknown, world?: Readonly<ModuleWorldSnapshot>): InvestigatorModel {
     const record = actor && typeof actor === 'object' ? actor as Record<string, unknown> : {};
     const scores = readCharacteristics(record.system);
     const skills = readSkills(record.items);
@@ -21,6 +24,8 @@ export function evaluateInvestigator(actor: unknown): InvestigatorModel {
     const infos = asRecord(asRecord(record.system)?.infos);
     return {
         schema: 1,
+        luckRecovery: luckRecoverySettings(world),
+        development: developmentSettings(world),
         name: text(record.name) ?? 'Investigator',
         type: typeof record.type === 'string' ? record.type : 'character',
         occupation: text(infos?.occupation),

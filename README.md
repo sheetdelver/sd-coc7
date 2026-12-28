@@ -10,19 +10,25 @@ public-release acceptance is tracked in the [readiness audit](docs/audits/2026-1
 - Regular, hard and extreme checks; up to two bonus/penalty dice; one graded
   chat result with recorded percentile dice, manual input and roll visibility.
 - Owner edits, basic damage after armor, Sanity loss and condition flags.
-- Skill development: check, any gain, mastery Sanity and mark removal in one action.
+- Automatic skill stars on eligible successes, with locked manual corrections.
+- Keeper-gated development: check, gain, mastery Sanity and mark removal in one action.
 - Manual roll grading, pushed-result grading and eligible Luck spending.
+- Keeper-controlled optional Luck recovery with saved, guided dice steps.
 
 Creation, opposed/combined rolls, chases, spell automation, optional Pulp/talent
-workflows and scene combat automation are deferred. Weapon checks and damage
+workflows and scene combat automation are deferred. Standard Luck recovery requires the native Recoverable Luck points option and a
+**GM Tools → Keeper tools** round opened in SheetDelver. Choose Everyone or one investigator. Their sheets show only the recovery
+steps while a round applies to them. Development Phase and optional-rule switches stay in Foundry.
+Pulp/custom recovery remains in Foundry. Weapon checks and damage
 rolls do not automatically resolve targets, consume ammunition or apply damage.
 See [usage and boundaries](docs/architecture.md).
 
 ## Requirements and installation
 
-Use **SheetDelver v0.27.0 or later** and community **CoC7 9.2 or later**.
-The manifest retains its Core ≥0.25.0 floor, with module API ≥1.9, UI API ≥3.10
-and roll API ≥1.0; v0.27.0 is the first published Core satisfying all of these.
+Use **SheetDelver v0.27.1 or later** and community **CoC7 9.2 or later**.
+Core 0.27.1 supplies the native system-ID/version fixes required by the development
+phase and skill-mark settings. Module API ≥1.9, UI API ≥3.10 and roll API ≥1.0
+remain unchanged.
 Local acceptance is against Foundry 14.371 / CoC7 9.2; Foundry 13 is not live-verified.
 No module release has been published.
 

@@ -8,6 +8,8 @@ const info = infoJson as ModuleInfo;
 const uiManifest: UIModuleManifest = {
     info,
     sheet: () => import('../src/ui/Sheet'),
+    tools: { keeper: () => import('../src/ui/KeeperTools') },
+    dashboardActions: [{ id: 'keeper', label: 'Keeper tools', description: 'Open Luck recovery for everyone or one investigator.', section: 'gm', kind: 'tool', toolId: 'keeper' }],
 };
 
 export default uiManifest;

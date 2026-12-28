@@ -27,7 +27,7 @@ export class Coc7Adapter extends BaseSystemAdapter {
         context: Readonly<ActorPreparationContext>,
     ): PreparedActorData {
         const prepared = super.prepareActorData(actor, context);
-        prepared.derived = { ...prepared.derived, rules: evaluateInvestigator(actor) };
+        prepared.derived = { ...prepared.derived, rules: evaluateInvestigator(actor, context.world) };
         return prepared;
     }
 
@@ -36,18 +36,8 @@ export class Coc7Adapter extends BaseSystemAdapter {
         if (!rules) return null;
         const pool = tensCount(options);
         const manual = manualPercentileFormula(options?.manualValue);
-        if (type === 'improvement') {
-            const row = rules.skills.find((entry) => entry.id === key);
-            if (!row || row.total === null) return null;
-            return { formula: manual ?? '1d100', label: `${row.name} improvement`, isAutomated: false };
-        }
-        if (type === 'gain') {
-            const row = rules.skills.find((entry) => entry.id === key);
-            const typed = typeof options?.manualValue === 'number' && Number.isInteger(options.manualValue) && options.manualValue >= 1 && options.manualValue <= 10
-                ? String(options.manualValue) : null;
-            if (!row) return null;
-            return { formula: typed ?? '1d10', label: `${row.name} gain`, isAutomated: false };
-        }
+        // Development belongs to the phase-gated action, never a generic roll shortcut.
+        if (type === 'improvement' || type === 'gain') return null;
         if (type === 'damage') {
             const weapon = rules.weapons.find((entry) => entry.id === key);
             const line = rollableDamage(damageLine(weapon?.damage.normal ?? null, weapon?.damageBonus ?? 'none', rules.resources.damageBonus.formula));

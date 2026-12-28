@@ -9,7 +9,7 @@
     "server": "module/server"
   },
   "compatibility": {
-    "coreVersion": ">=0.25.0",
+    "coreVersion": ">=0.27.1",
     "apiContracts": {
       "module-api": ">=1.9.0 <2.0.0",
       "ui-extension-api": ">=3.10.0 <4.0.0",
@@ -32,5 +32,67 @@
         "minimumVersion": "9.2"
       }
     ]
-  }
+  },
+  "worldSettings": [
+    {
+      "key": "CoC7.developmentEnabled",
+      "scope": "world",
+      "systemVersion": ">=9.2",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": {
+        "value": false,
+        "source": "CoC7 9.2 native world-setting registration: developmentEnabled",
+        "systemVersion": ">=9.2"
+      },
+      "affectsPreparation": true,
+      "exposure": "authenticated"
+    },
+    {
+      "key": "CoC7.xpEnabled",
+      "scope": "world",
+      "systemVersion": ">=9.2",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": {
+        "value": true,
+        "source": "CoC7 9.2 native world-setting registration: xpEnabled",
+        "systemVersion": ">=9.2"
+      },
+      "affectsPreparation": true,
+      "exposure": "authenticated"
+    },
+    {
+      "key": "CoC7.developmentRollForLuck",
+      "scope": "world",
+      "systemVersion": ">=9.2",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": {
+        "value": false,
+        "source": "CoC7 9.2 native world-setting registration: developmentRollForLuck",
+        "systemVersion": ">=9.2"
+      },
+      "affectsPreparation": true,
+      "exposure": "authenticated"
+    },
+    {
+      "key": "CoC7.pulpRuleDevelopmentRollLuck",
+      "scope": "world",
+      "systemVersion": ">=9.2",
+      "schema": {
+        "type": "boolean"
+      },
+      "default": {
+        "value": false,
+        "source": "CoC7 9.2 native world-setting registration: pulpRuleDevelopmentRollLuck",
+        "systemVersion": ">=9.2"
+      },
+      "affectsPreparation": true,
+      "exposure": "authenticated"
+    }
+  ]
 }

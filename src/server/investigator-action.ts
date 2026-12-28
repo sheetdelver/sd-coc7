@@ -1,21 +1,28 @@
+import { withInvestigatorWorld } from './investigator-queue';
 import { error, json, type ModuleServerRequest } from '@sheet-delver/sdk/server';
 import type { RollResult } from '@sheet-delver/sdk/server';
 import { evaluateInvestigator } from '../rules/evaluate';
 import { actionState, type InvestigatorAction } from '../rules/shared/actions';
-import { nextVital, VITALS } from '../rules/shared/vitals';
+import { nextVital, VITALS, LUCK_MAXIMUM } from '../rules/shared/vitals';
 import { applyDamage } from '../rules/shared/conditions';
 import { applySanityLoss } from '../rules/shared/sanity';
 import { gradeImprovement } from '../rules/shared/development';
 import { gradePercentile } from '../rules/shared/checks';
 import { checkTarget } from '../rules/shared/targets';
+import { weaponMalfunction } from '../rules/shared/weapons';
 import { spendLuck } from '../rules/shared/luck';
 import { checkDice } from './check-dice';
+import { developmentSettings } from '../rules/shared/world-settings';
 
 const owner = { minOwnership: 'owner' as const };
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 
 /** Caller-owned updates; dedicated embedded-item writes preserve siblings. No retries. */
-export async function investigatorAction(request: ModuleServerRequest) {
+export function investigatorAction(request: ModuleServerRequest) {
+    return withInvestigatorWorld(request, () => performInvestigatorAction(request));
+}
+
+async function performInvestigatorAction(request: ModuleServerRequest) {
     if (request.method !== 'POST') return error('validation', 'Actions require POST.');
     const body = await request.json<{ actorId?: unknown; expected?: unknown; action?: InvestigatorAction }>().catch(() => ({} as { actorId?: unknown; expected?: unknown; action?: InvestigatorAction }));
     if (!body || typeof body !== 'object' || typeof body.actorId !== 'string' || !body.actorId || !body.action || typeof body.action !== 'object') return error('validation', 'Invalid investigator action.');
@@ -27,6 +34,14 @@ export async function investigatorAction(request: ModuleServerRequest) {
     const baseline = JSON.stringify(actionState(model));
     if (JSON.stringify(body.expected) !== baseline) return error('conflict', 'The investigator changed. Refresh and try again.');
     const action = body.action;
+    const world = request.runtime.world?.snapshot();
+    const settings = developmentSettings(world);
+    if (action.kind === 'develop' && settings.phase !== true) {
+        return error('validation', settings.phase === false ? 'The Keeper has not opened the development phase.' : 'Development phase settings are unavailable.');
+    }
+    if (action.kind === 'mark' && settings.marking !== true && !request.getAccessContext().isGM) {
+        return error('permission_denied', settings.marking === false ? 'Skill marking is disabled by the Keeper.' : 'Skill marking settings are unavailable.');
+    }
     const updates: Record<string, unknown> = {};
     let itemUpdate: { id: string; updates: Record<string, unknown> } | undefined;
     let message = 'Saved.';
@@ -41,7 +56,7 @@ export async function investigatorAction(request: ModuleServerRequest) {
         case 'vital': {
             const vital = VITALS.find(entry => entry.id === action.key);
             if (!vital || !whole(action.value)) return error('validation', 'Invalid resource value.');
-            const pool = action.key === 'luck' ? { value: model.resources.luck, max: { value: null } } : model.resources[action.key];
+            const pool = action.key === 'luck' ? { value: model.resources.luck, max: { value: LUCK_MAXIMUM } } : model.resources[action.key];
             const value = nextVital(pool.value.value, pool.max.value, action.value);
             if (value === null) return error('validation', 'Resource maximum unavailable.');
             updates[vital.path] = value;
@@ -80,6 +95,10 @@ export async function investigatorAction(request: ModuleServerRequest) {
         }
         case 'luck': {
             if (!['skill', 'characteristic', 'weapon'].includes(action.type) || !['regular', 'hard', 'extreme'].includes(action.difficulty) || action.pushed !== false) return error('validation', 'Luck cannot change this check.');
+            if (action.type === 'weapon') {
+                const weapon = model.weapons.find(row => row.id === action.key);
+                if (weapon && weaponMalfunction(action.roll, weapon.malfunction)) return error('validation', 'Luck cannot change a weapon malfunction.');
+            }
             const target = checkTarget(model, action.type, action.key);
             if (!target) return error('validation', 'Check unavailable.');
             const result = spendLuck(gradePercentile(target.value, action.roll, action.difficulty), model.resources.luck.value, true);
@@ -112,6 +131,7 @@ export async function investigatorAction(request: ModuleServerRequest) {
     // Revalidate after asynchronous rolls. Core also rejects retired contexts and lost ownership.
     const current = await request.runtime.documents.get('Actor', actorId, owner);
     if (!current || JSON.stringify(actionState(evaluateInvestigator(current))) !== baseline) return error('conflict', 'The investigator changed. No changes saved.');
+    if ((action.kind === 'develop' || action.kind === 'mark') && world) request.runtime.world!.assertRevision(world.identity.contextRevision);
     let partial = false;
     if (itemUpdate) {
         await request.runtime.documents.items.update({ type: 'Actor', id: actorId }, itemUpdate.id, itemUpdate.updates, owner);

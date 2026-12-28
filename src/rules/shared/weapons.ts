@@ -5,6 +5,7 @@ export interface WeaponScore {
     id: string;
     name: string;
     skillName: string | null;
+    skillId: string | null;
     skillTotal: number | null;
     malfunction: number | null;
     ammo: number | null;
@@ -64,7 +65,11 @@ export function readWeapons(items: unknown, skills: readonly SkillScore[], bonus
         const skill = asRecord(asRecord(system?.skill)?.main);
         const skillId = text(skill?.id);
         const skillName = text(skill?.name);
-        const matched = skills.find((entry) => entry.id === skillId || entry.name === skillName) ?? null;
+        // An explicit link is authoritative, including when stale. Legacy name-only
+        // documents can be read only when the name identifies one skill.
+        const named = skillId === null ? skills.filter(entry => entry.name === skillName) : [];
+        const matched = skillId !== null ? skills.find(entry => entry.id === skillId) ?? null
+            : named.length === 1 ? named[0] : null;
         const properties = asRecord(system?.properties);
         const mode = properties?.addb === true ? 'full' : properties?.ahdb === true ? 'half' : 'none';
         const range = asRecord(system?.range);
@@ -76,6 +81,7 @@ export function readWeapons(items: unknown, skills: readonly SkillScore[], bonus
             id: text(record._id) ?? text(record.name) ?? 'weapon',
             name: text(record.name) ?? 'Weapon',
             skillName: matched?.name ?? skillName,
+            skillId: skillId !== null ? matched?.id ?? null : null,
             skillTotal: matched?.total ?? null,
             malfunction: finiteNumber(system?.malfunction),
             ammo: finiteNumber(system?.ammo),

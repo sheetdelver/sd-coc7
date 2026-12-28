@@ -3,6 +3,7 @@ import { createMockModuleRuntime } from '@sheet-delver/sdk/testing';
 import type { ChatCard } from '@sheet-delver/sdk';
 import type { ModuleServerRequest, ChatPostOptions, RollResult } from '@sheet-delver/sdk/server';
 import { rollCheck } from '../server/check-roll';
+import { worldFixture } from './fixtures/world';
 
 const actor = { _id: 'investigator', name: 'Fixture Investigator', type: 'character',
     system: { characteristics: { str: { value: 60 } } },
@@ -16,7 +17,9 @@ function draw(formula: string, faces: number, values: number[]): RollResult {
             results: values.map(result => ({ result, active: true })) }] })] };
 }
 function fixture(overrides: Record<string, unknown> = {}, isGM = false) {
-    const runtime = createMockModuleRuntime({ moduleId: 'coc7', documents: { Actor: { investigator: actor } } });
+    const runtime = createMockModuleRuntime({ moduleId: 'coc7', world: worldFixture(), documents: { Actor: { investigator: actor } } });
+    const marks: unknown[] = [];
+    runtime.documents.items.update = async (parent, id, updates, options) => { marks.push({ parent, id, updates, options }); return {}; };
     const posts: { card: ChatCard; options?: ChatPostOptions }[] = [];
     const evaluations: string[] = [];
     const result = { current: draw('1d100', 100, [45]) };
@@ -30,11 +33,14 @@ function fixture(overrides: Record<string, unknown> = {}, isGM = false) {
     const request: ModuleServerRequest = { method: 'POST', url: '/checks/roll', headers: {},
         json: async <T>() => ({ ...body, ...overrides }) as T, runtime,
         getAccessContext: () => ({ userId: 'player', role: isGM ? 4 : 1, isGM, moduleId: 'coc7' }) };
-    return { request, runtime, posts, evaluations, result };
+    return { request, runtime, posts, evaluations, result, marks };
 }
 
 const normal = fixture();
-assert.equal((await rollCheck(normal.request)).status, 200);
+const normalResponse = await rollCheck(normal.request);
+assert.equal(normalResponse.status, 200);
+assert.equal((await normalResponse.json() as { total: number }).total, normal.posts[0].card.result?.total,
+    'HTTP feedback and the posted card share the same evaluated total');
 assert.equal(normal.posts[0].card.result?.total, 45, 'one computed total must accompany the recorded dice');
 assert.equal(normal.posts[0].card.result?.outcome?.label, 'Regular success');
 assert.deepEqual(normal.evaluations, ['1d100']);
@@ -149,17 +155,58 @@ const retired = fixture(); let attempts = 0;
 retired.runtime.chat.card = async () => { attempts++; throw Error('World context changed'); };
 await assert.rejects(rollCheck(retired.request), /World context changed/);
 assert.equal(attempts, 1); assert.equal(retired.evaluations.length, 1);
-for (const value of [35, 45]) {
-    const development = fixture({ type: 'improvement', key: 'practice', bonus: 2 });
-    development.result.current = draw('1d100', 100, [value]);
-    const response = await (await rollCheck(development.request)).json() as { improved: boolean };
-    assert.equal(response.improved, value > 40);
-    assert.deepEqual(development.evaluations, ['1d100'], 'development does not use bonus dice or success ladder');
-    assert.equal(development.posts[0].card.result?.outcome?.label, value > 40 ? 'Improves' : 'Does not improve');
-}
+const development = fixture({ type: 'improvement', key: 'practice' });
+assert.equal((await rollCheck(development.request)).status, 400, 'generic checks cannot bypass the development phase');
+assert.deepEqual(development.evaluations, []);
 const spoofed = fixture({ total: 1, target: 999, grade: 'critical', isGM: true, rollMode: 'blindroll' });
 assert.deepEqual(await (await rollCheck(spoofed.request)).json(), { ok: true, hidden: true });
 assert.equal(spoofed.posts[0].card.result?.total, 45);
 assert.equal(spoofed.posts[0].card.result?.outcome?.label, 'Regular success');
 assert.deepEqual(actor, originalActor, 'check evaluation does not mutate the Actor');
 console.log('CoC7 structured check route: PASS (grades, pools, manual, visibility, failures)');
+
+for (const [roll, difficulty, mode, expected] of [
+    [20, 'regular', 'publicroll', 1], [20, 'hard', 'gmroll', 1], [30, 'hard', 'publicroll', 0],
+    [90, 'regular', 'publicroll', 0], [20, 'regular', 'blindroll', 0],
+] as const) {
+    const test = fixture({ type: 'skill', key: 'practice', difficulty, rollMode: mode });
+    test.result.current = draw('1d100', 100, [roll]);
+    assert.equal((await rollCheck(test.request)).status, 200);
+    assert.equal(test.marks.length, expected);
+    if (expected) assert.deepEqual(test.marks[0], { parent: { type: 'Actor', id: 'investigator' }, id: 'practice',
+        updates: { 'system.flags.developement': true }, options: { minOwnership: 'owner' } });
+    assert.equal(test.posts.length, 1); assert.equal(test.evaluations.length, 1);
+}
+for (const scenario of ['disabled', 'unknown', 'unowned', 'already-marked', 'noxpgain', 'write-failure', 'phase-change']) {
+    const test = fixture({ type: 'skill', key: 'practice', manual: 20 });
+    if (scenario === 'disabled') test.runtime.world = createMockModuleRuntime({ world: worldFixture(false, false) }).world;
+    if (scenario === 'unknown') test.runtime.world = undefined;
+    const read = test.runtime.documents.get;
+    test.runtime.documents.get = async (...args) => {
+        if (scenario === 'unowned' && args[2]?.minOwnership === 'owner') return null;
+        const source = await read(...args) as typeof actor;
+        if (scenario === 'already-marked' || scenario === 'noxpgain') Object.assign(source.items[0].system,
+            scenario === 'already-marked' ? { flags: { developement: true } } : { properties: { noxpgain: true } });
+        return source;
+    };
+    if (scenario === 'write-failure') test.runtime.documents.items.update = async () => { throw Error('write failed'); };
+    if (scenario === 'phase-change') test.runtime.world!.assertRevision = () => { throw Error('World context changed'); };
+    const result = await (await rollCheck(test.request)).json() as { ok: boolean; developmentMark: string };
+    assert.equal(result.ok, true, scenario);
+    assert.equal(result.developmentMark, ['write-failure', 'phase-change'].includes(scenario) ? 'warning' : 'unchanged');
+    assert.deepEqual(test.marks, []);
+    assert.equal(test.posts.length, 1, 'marking failure does not repeat or discard the roll');
+}
+for (const exactId of [true, false]) {
+    const test = fixture({ type: 'weapon', key: 'weapon', manual: 20 });
+    const read = test.runtime.documents.get;
+    test.runtime.documents.get = async (...args) => {
+        const source = await read(...args) as Record<string, unknown>;
+        source.items = [...source.items as unknown[], { _id: 'weapon', type: 'weapon', name: 'Fixture weapon',
+            system: { skill: { main: { id: exactId ? 'practice' : 'absent', name: 'Fixture skill' } } } }];
+        return source;
+    };
+    assert.equal((await rollCheck(test.request)).status, exactId ? 200 : 400);
+    assert.equal(test.posts.length, exactId ? 1 : 0, 'stale weapon link cannot roll against a name substitute');
+    assert.equal(test.marks.length, exactId ? 1 : 0, 'automatic weapon marking requires an exact linked Skill ID');
+}

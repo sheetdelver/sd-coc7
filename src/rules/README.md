@@ -2,9 +2,9 @@
 
 `evaluateInvestigator` reads one immutable actor source and returns
 `InvestigatorModel`. The adapter publishes that model on `derived.rules`.
-The sheet formats the model and calls the same pure functions to grade a
-percentile, spend luck, push, apply Sanity loss, or apply damage. It does not
-keep a second copy of the arithmetic.
+The sheet formats the model and submits caller-bound commands. The server and
+manual calculator reuse pure rules for grading, Luck and harm; authoritative writes
+remain on the server. There is no second copy of the arithmetic in the UI.
 
 Field paths follow [the data-model note](../../docs/coc7-foundry-data-model.md).
 The arithmetic is a fresh implementation. It does not copy Foundry system code
@@ -27,14 +27,34 @@ or Chaosium text.
    receive a calculated hit-point maximum.
 5. A failed check can be pushed when the skill is pushable, including a regular
    result that missed a harder difficulty. A fumble cannot be pushed. Luck can lower
-   a roll that was not pushed and is not a luck roll. Sanity loss honors a
-   stored daily limit above zero. Weapon damage text appends a full damage bonus
+   an eligible non-fumble result, excluding pushed, Luck, Sanity and malfunction
+   results. Luck edits cap at 99. Daily Sanity loss is an insanity threshold, not a
+   cap on further loss; only actual lost Sanity increments the daily total. Weapon
+   damage text appends a full damage bonus
    or a halved one: die faces and positive numbers round down, negative numbers
    round up, and the dice count stays. One hit can mark a major wound,
    unconsciousness, or dying.
+6. Resolve an explicit weapon skill ID before any name lookup. A stale ID stays
+   unavailable. Legacy name-only matching requires a unique name and cannot mark
+   a skill automatically. Roll score and marking cannot refer to different skills.
+7. Development is a separate Keeper-enabled phase. Only eligible starred skills
+   appear; a check above the skill or at least 95 grants 1d10, then clears the star
+   on either outcome. Crossing 90 grants the separately saved mastery Sanity reward.
+8. Optional standard Luck recovery requires the native option and a Keeper-opened
+   round, independent of skill development. Roll d100 above current Luck to qualify
+   (no 95+ exception), then add 1d10 up to 99. Failure also consumes the attempt.
+   Pulp and custom recovery formulas remain unsupported.
 
-This module works with the community CoC7 system for Foundry VTT. It is
-unofficial: unaffiliated with, not official for, and not endorsed by Chaosium.
-SheetDelver is free, open-source (MIT), and never paid or commercial: a free,
-non-commercial, open-source fan project. It avoids a fan-use sign-off by not
-using copyrighted material.
+See [architecture and supported limits](../../docs/architecture.md) for optional
+rules, native effects, advanced combat and save boundaries. The source-derived model
+does not reproduce the native browser preparation runtime.
+
+This module works with the community CoC7 system for Foundry VTT. It is unofficial
+and not endorsed by Chaosium or the community system's authors. The module's
+original code is MIT licensed; native software and content remain separate
+installations with their own terms. See the [third-party notice](../../README.md#third-party-notice).
+
+Keeper recovery grants may target Everyone or one investigator. Individual grants
+leave others unchanged; closing an individual grant does not revive a shared one.
+Everyone transitions supersede prior individual grants. A new round is permission
+for a new attempt, never a reset of the investigator's Luck or an automatic retry.

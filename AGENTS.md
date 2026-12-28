@@ -5,8 +5,9 @@ file is present. Read [module architecture](docs/architecture.md) for technical
 context. Do not inherit another module's active audit. This module is
 pre-release and experimental.
 
-The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active audit is [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md),
-owned by [ADR-0006](docs/adr/0006-investigator-readiness.md). The December 1 native
+The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active audit is [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md).
+Investigator readiness is owned by [ADR-0006](docs/adr/0006-investigator-readiness.md);
+the selected Luck recovery follow-up is [ADR-0007](docs/adr/0007-luck-recovery-rounds.md). The December 1 native
 audit remains historical reference.
 `main` holds the repository agreement. Implementation stays on the authorized
 feature branch named in the handoff.
@@ -152,9 +153,9 @@ Core must publish first. Preserve historical decisions and unrelated module work
 [ADR-0004](docs/adr/0004-shared-roll-input-pilot.md) introduced optional configured
 roll input and paper tokens. [ADR-0005](docs/adr/0005-structured-roll-results.md)
 now requires module API **1.8→1.9**, UI API **3.8→3.10**, and authoring SDK
-**3.10→3.12**. Application minimum 0.25.0, roll API 1.0 and module version 0.0.1
-are unchanged. CI/release now pin published Core `v0.27.0`, the first release
-providing those contracts. Core publication is complete; module publication is separate. Do not lower the declared API floors to load this code on an older host.
+**3.10→3.12**. Core v0.27.0 first provided those contracts; the native-setting
+follow-up requires application minimum **0.25.0→0.27.1** and CI/release pin
+**v0.27.0→v0.27.1**. Roll API 1.0 and module version 0.0.1 remain unchanged. Core publication is complete; module publication is separate. Do not lower the declared API floors to load this code on an older host.
 
 Browser fixtures are development-only and contact no Foundry service. Their Core
 component/evaluator imports are test harness wiring, never module runtime imports.
@@ -175,3 +176,24 @@ are checked for contract effects; no new Core exports are introduced by this wor
 Record live mutation acceptance separately from isolated fixtures. Git writes,
 visibility changes and releases require their own scoped owner authorization;
 record current task authority in the handoff.
+
+## Native setting follow-up
+
+The current investigator branch declares exact `CoC7` world settings and requires
+published Core **0.27.1** for native-ID/version handling. Both CI/release workflows
+pin **v0.27.1**; SDK 3.12, module API 1.9, UI API 3.10 and roll API 1.0 are unchanged.
+Older Core releases reject these declarations. Keep the manifest application floor,
+workflow pins, changelog and guides aligned; do not weaken contracts to pass CI.
+Released-host fixture checks are distinct from live phase acceptance. Keep native
+settings minimum-only and validate actual values; dated reference evidence is not
+an admission expiry.
+
+## Luck recovery rounds
+
+ADR-0007 selects standard optional recovery, independent of Development Phase.
+Keep the native option/Pulp gates, Keeper-only round controls and caller ownership
+checks. Durable pending states prevent replay; matching Actor receipts reconcile
+lost acknowledgements. Never replace a pending step with a new random roll or infer
+a new opportunity from page reload, phase changes or elapsed time. Keepers open rounds for everyone or one investigator; no reset command or
+maintenance workflow is exposed. A new grant never undoes a previous gain. Keep UI/player steps simple and document single
+Core-process concurrency limits. No new SDK/API floor or version is required.

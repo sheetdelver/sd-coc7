@@ -2,12 +2,12 @@ import type { ModuleServerRequest } from '@sheet-delver/sdk/server';
 import type { ChatCardResult, RecordedDieAppearance } from '@sheet-delver/sdk';
 import { error, json } from '@sheet-delver/sdk/server';
 import { evaluateInvestigator } from '../rules/evaluate';
-import type { Difficulty, PercentileGrade } from '../rules/model';
+import type { Difficulty } from '../rules/model';
 import { gradePercentile } from '../rules/shared/checks';
-import { gradeImprovement } from '../rules/shared/development';
 import { describePool, digitFromFace, netTensDice, pairValue, selectPercentile } from '../rules/shared/percentile-pool';
 import { checkTarget } from '../rules/shared/targets';
 import { checkDice } from './check-dice';
+import { automaticSkillMark } from './automatic-skill-mark';
 
 interface CheckBody {
     actorId?: unknown;
@@ -54,8 +54,8 @@ export async function rollCheck(request: ModuleServerRequest) {
     if (!actor) return error('not_found', 'Actor not found');
     const rules = evaluateInvestigator(actor);
     const target = checkTarget(rules, type, key);
-    if (!target) return error('validation', 'That check is not available.');
-    const net = target.upward ? 0 : netTensDice(bonus, penalty);
+    if (!target || target.upward) return error('validation', 'That check is not available. Use the development phase for skill improvement.');
+    const net = netTensDice(bonus, penalty);
     let total = typeof body.manual === 'number' ? body.manual : null;
     let recorded: string[] | undefined;
     let diceAppearance: RecordedDieAppearance[] | undefined;
@@ -79,29 +79,13 @@ export async function rollCheck(request: ModuleServerRequest) {
                 kind: dieIndex === 0 ? 'percentile-units' : 'percentile-tens', zeroFace: 1 }));
         }
     }
-    let outcome: string;
-    let success: boolean;
-    let degree: string;
-    let grade: PercentileGrade | undefined;
-    let improved: boolean | undefined;
-    if (target.upward) {
-        const graded = gradeImprovement(target.value, total);
-        if (!graded.ok) return error('validation', graded.reason);
-        success = graded.improved;
-        improved = graded.improved;
-        degree = success ? 'improves' : 'does not improve';
-        outcome = success ? 'Improves' : 'Does not improve';
-    } else {
-        const graded = gradePercentile(target.value, total, difficulty);
-        if (!graded.ok) return error('validation', graded.reason);
-        success = graded.success;
-        grade = graded;
-        degree = graded.degree;
-        const name = graded.degree[0].toUpperCase() + graded.degree.slice(1);
-        outcome = graded.success ? `${name} success` : graded.degree === 'failure' || graded.degree === 'fumble'
-            ? name : `${name} — below ${difficulty} difficulty`;
-    }
-    const flavor = `${target.upward ? 'Development' : difficulty} · target ${target.value} · ${describePool(net)}`;
+    const graded = gradePercentile(target.value, total, difficulty);
+    if (!graded.ok) return error('validation', graded.reason);
+    const { success, degree } = graded;
+    const name = degree[0].toUpperCase() + degree.slice(1);
+    const outcome = success ? `${name} success` : degree === 'failure' || degree === 'fumble'
+        ? name : `${name} — below ${difficulty} difficulty`;
+    const flavor = `${difficulty} · target ${target.value} · ${describePool(net)}`;
     const speaker = { actor: actorId, alias: typeof actor.name === 'string' ? actor.name : target.label };
     await request.runtime.chat.card({
         title: target.label,
@@ -114,5 +98,7 @@ export async function rollCheck(request: ModuleServerRequest) {
     }, { rollMode, speaker });
     // Chat visibility is enforced by Core. Do not leak a blind result through this separate response.
     if (rollMode === 'blindroll' && !request.getAccessContext().isGM) return json({ ok: true, hidden: true });
-    return json({ ok: true, total, degree, passed: success, target: target.value, grade, improved });
+    const developmentMark = success && rollMode !== 'blindroll'
+        ? await automaticSkillMark(request, actorId, rules, type, key) : 'unchanged';
+    return json({ ok: true, total, degree, passed: success, target: target.value, grade: graded, developmentMark });
 }

@@ -5,9 +5,6 @@ export type TensPool = 'normal' | 'bonus' | 'penalty';
 /** `coc7/apps/dice-pool.js` maxDiceBonus and maxDicePenalty. */
 export const MAX_TENS_DICE = 2;
 
-const TENS = '(1d10-1)*10';
-const UNITS = '(1d10-1)';
-
 function clampCount(value: number): number {
     if (!Number.isInteger(value)) return 0;
     return Math.max(-MAX_TENS_DICE, Math.min(MAX_TENS_DICE, value));
@@ -20,22 +17,6 @@ function clampCount(value: number): number {
 export function netTensDice(bonus: number, penalty: number): number {
     const clean = (value: number) => Number.isInteger(value) ? Math.max(0, Math.min(MAX_TENS_DICE, value)) : 0;
     return clampCount(clean(bonus) - clean(penalty));
-}
-
-/**
- * A normal check is one tens die plus one units die, written as `1d100`
- * because that is the same 1–100 range. Each extra tens die is kept with
- * `min` (bonus, lower result) or `max` (penalty, higher result), then the
- * one units die is added. A tens face of 10 is stored as 0. Units 0–9 come
- * from `1d10-1`. A string pool means one die; a number is the signed count.
- */
-export function percentileFormula(pool: TensPool | number): string {
-    const count = clampCount(typeof pool === 'number' ? pool : pool === 'bonus' ? 1 : pool === 'penalty' ? -1 : 0);
-    if (count === 0) return '1d100';
-    let chosen = TENS;
-    const op = count > 0 ? 'min' : 'max';
-    for (let extra = 0; extra < Math.abs(count); extra += 1) chosen = `${op}(${chosen},${TENS})`;
-    return `${chosen}+${UNITS}`;
 }
 
 export function poolForAdvantage(mode: unknown): TensPool {
@@ -67,33 +48,10 @@ export function digitFromFace(face: number): number | null {
     return face - 1;
 }
 
-/**
- * The shared roller has no conditional. A raw tens-plus-units total of 0 is the
- * 100 result when that arithmetic was used. Selection above does not need this.
- */
-export function percentileFace(total: number): number {
-    return total === 0 ? 100 : total;
-}
-
 /** A typed percentile, posted as a constant so the roller does not throw dice. */
 export function manualPercentileFormula(value: unknown): string | null {
     if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 100) return null;
     return String(value);
-}
-
-/**
- * A net of zero is one `1d100`, or a typed constant. Core's actor roll posts
- * that evaluated roll, and the player shell animates recorded faces.
- * A nonzero pool cannot use that formula, because `min` and `max` see tens 0
- * plus units 0 as 0.
- */
-export function usesActorPercentileRoll(net: number): boolean {
-    return clampCount(net) === 0;
-}
-
-/** A typed result is a constant. Core draws no dice for a constant roll. */
-export function attachesRecordedDice(manual: boolean): boolean {
-    return !manual;
 }
 
 export function describePool(net: number): string {

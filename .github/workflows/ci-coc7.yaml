@@ -24,8 +24,8 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     env:
-      # Published SDK 3.12 / module API 1.9 / UI API 3.10 toolchain.
-      CI_CORE_REF: 'v0.27.0'
+      # Published SDK 3.12 / module API 1.9 / UI API 3.10; native setting fixes in 0.27.1.
+      CI_CORE_REF: 'v0.27.1'
       SHEET_DELVER_DATA: ${{ github.workspace }}/sheet-delver-core/.module-ci-data
     defaults:
       run:
@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: sheetdelver/sheetdelver
-          ref: 'v0.27.0'
+          ref: 'v0.27.1'
           path: sheet-delver-core
           persist-credentials: false
 

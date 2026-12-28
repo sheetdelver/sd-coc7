@@ -19,21 +19,32 @@ import React,{useState} from 'react';import {createRoot} from 'react-dom/client'
 import {SDKContext,SDKComponentsContext} from './src/shared/sdk/react';
 import ConfiguredRollDialog from './src/client/ui/components/ConfiguredRollDialog';
 import RollDialog from './src/client/ui/components/RollDialog';
+import {ConfirmationModal} from './src/client/ui/components/ConfirmationModal';
+import PageHeader from './src/client/ui/components/PageHeader';
+import KeeperTools from ${JSON.stringify(path.join(moduleRoot, 'src/ui/KeeperTools'))};
 import {InvestigatorSheet} from ${JSON.stringify(path.join(moduleRoot, 'src/ui/InvestigatorSheet'))};
 import {evaluateInvestigator} from ${JSON.stringify(path.join(moduleRoot, 'src/rules/evaluate'))};
-const model=evaluateInvestigator({type:'character',system:{characteristics:{str:{value:60}},attribs:{hp:{value:10,max:13,auto:false},san:{value:40,max:99,auto:false,dailyLoss:2,dailyLimit:5},lck:{value:20}}},items:[{_id:'practice',type:'skill',name:'Practice',system:{adjustments:{base:40,experience:0},flags:{developement:true}}}]});
-window.requests=[];window.notifications=[];window.fail=false;window.pending=false;
-window.refreshes=[];const sdk={documents:{refresh:async(type,id)=>window.refreshes.push(id)},addNotification:(...args)=>window.notifications.push(args),fetchWithAuth:async(url,options)=>{
+import {worldFixture} from ${JSON.stringify(path.join(moduleRoot, 'src/tests/fixtures/world'))};
+const model=evaluateInvestigator({type:'character',system:{characteristics:{str:{value:60}},attribs:{hp:{value:10,max:13,auto:false},san:{value:40,max:99,auto:false,dailyLoss:2,dailyLimit:5},lck:{value:20}}},items:[{_id:'practice',type:'skill',name:'Practice',system:{adjustments:{base:40,experience:0},flags:{developement:true}}},{_id:'firearms',type:'skill',name:'Firearms',system:{adjustments:{base:80,experience:0}}},{_id:'gun',type:'weapon',name:'Test gun',system:{skill:{main:{id:'firearms'}},malfunction:90}}]},worldFixture());
+window.requests=[];window.notifications=[];window.fail=false;window.pending=false;window.actionReply={};
+window.recovery={enabled:true,reason:null,roundReason:null,keeper:false,round:null,attempt:null,contextRevision:1,investigators:[{id:'second',name:'Pilot investigator'}],total:1,page:1};
+window.refreshes=[];const sdk={worldId:'fixture',isConnected:true,navigate:()=>{},documents:{refresh:async(type,id)=>window.refreshes.push(id)},addNotification:(...args)=>window.notifications.push(args),fetchWithAuth:async(url,options)=>{
  window.requests.push({url,...options,body:JSON.parse(options.body)});
  if(window.pending)await new Promise(resolve=>window.resolve=resolve);
  if(window.fail)throw Error('private backend diagnostic');
- if(url.endsWith('/investigator/action'))return {ok:true,json:async()=>({ok:true,message:'Saved action.'})};
+ if(url.endsWith('/luck/recovery')||url.endsWith('/luck/keeper')){const b=JSON.parse(options.body);const r=window.recovery;
+ if(b.action==='open'){r.round={id:'round',revision:'open-'+Math.random(),open:true};r.attempt=null;}
+ if(b.action==='check')r.attempt={id:'attempt',roundId:'round',phase:'ready',startingLuck:40,check:b.manual??65};
+ if(b.action==='recover')r.attempt={...r.attempt,phase:'complete',gain:b.manual??7,before:40,after:47};
+ if(b.action==='close')r.round={...r.round,open:false,revision:'closed'};
+ return {ok:true,json:async()=>structuredClone(r)};}
+ if(url.endsWith('/investigator/action'))return {ok:true,json:async()=>({ok:true,message:'Saved action.',...window.actionReply})};
  return {ok:true,json:async()=>JSON.parse(options.body).rollMode==='blindroll'?{ok:true,hidden:true}:{ok:true,total:25,grade:{ok:true,roll:25,difficulty:'hard',degree:'extreme',success:true,target:75,full:150,half:75,fifth:30,pushed:false}}};
 }};
 function Legacy(props){window.closeRoll=props.onClose;return <RollDialog {...props}/>;}
-function App(){const[actor,setActor]=useState('first'),[legacy,setLegacy]=useState(false);window.actor=setActor;window.legacy=setLegacy;
-return <SDKContext.Provider value={sdk}><SDKComponentsContext.Provider value={{RollDialog:Legacy,...(legacy?{}:{ConfiguredRollDialog})}}>
-<InvestigatorSheet actorId={actor} worldRevision={1} name="Pilot investigator" portrait="" isOwner={true} notes={[]} model={model} onUpdate={async()=>{}}/>
+function App(){const[actor,setActor]=useState('first'),[legacy,setLegacy]=useState(false),[phase,setPhase]=useState(true),[owner,setOwner]=useState(true),[luck,setLuck]=useState(20),[recovery,setRecovery]=useState(false),[keeper,setKeeper]=useState(false),[tools,setTools]=useState(false);window.tools=setTools;window.recoveryEnabled=setRecovery;window.keeper=(v)=>{window.recovery.keeper=v;setKeeper(v)};sdk.currentUser={id:'fixture',role:keeper?4:1,isGM:keeper};window.luck=setLuck;window.actor=setActor;window.legacy=setLegacy;window.phase=setPhase;window.owner=setOwner;
+return <SDKContext.Provider value={sdk}><SDKComponentsContext.Provider value={{PageHeader,ConfirmationModal,RollDialog:Legacy,...(legacy?{}:{ConfiguredRollDialog})}}>
+{tools?<KeeperTools/>:<InvestigatorSheet actorId={actor} worldRevision={1} name="Pilot investigator" portrait="" isOwner={owner} notes={[]} model={{...model,luckRecovery:{enabled:recovery,pulp:false},resources:{...model.resources,luck:{...model.resources.luck,value:luck}},development:{...model.development,phase}}} onUpdate={async()=>{}}/>}
 </SDKComponentsContext.Provider></SDKContext.Provider>}
 createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);
 `;
@@ -41,7 +52,7 @@ const bundle = await build({ stdin: { contents: source, resolveDir: core, loader
     platform: 'browser', format: 'iife', jsx: 'automatic', nodePaths: [path.join(core, 'node_modules')],
     tsconfig: path.join(core, 'tsconfig.json'),
     alias: { '@sheet-delver/sdk/react': path.join(core, 'src/shared/sdk/entry-react.ts'), '@sheet-delver/sdk': path.join(core, 'src/shared/sdk/index.ts') } });
-const css = await postcss([tailwind({ base: core })]).process(fs.readFileSync(path.join(core, 'src/app/globals.css'), 'utf8'), { from: path.join(core, 'src/app/globals.css') });
+const css = await postcss([tailwind({ base: core })]).process(`@source ${JSON.stringify(path.join(moduleRoot, 'src'))};\n` + fs.readFileSync(path.join(core, 'src/app/globals.css'), 'utf8'), { from: path.join(core, 'src/app/globals.css') });
 const { chromium } = await import(process.env.SD_PLAYWRIGHT_MODULE || 'playwright');
 // CI uses the Chromium revision installed by the pinned Playwright package.
 // Local reviewers can explicitly select a browser with CHROME.
@@ -56,6 +67,21 @@ try {
             return route.fulfill({ contentType: 'text/html', body: `<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css.css}</style></head><body data-sd-appearance="${appearance}"><div id="root"></div><script>${bundle.outputFiles[0].text}</script></body></html>` });
         });
         await page.goto('http://127.0.0.1:31998/');
+        const characteristics = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Characteristics', exact: true }) });
+        await characteristics.getByText('Constitution', { exact: true }).waitFor();
+        assert.equal(await characteristics.getByText('CON', { exact: true }).count(), 0);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'investigator cards fit viewport');
+        await page.screenshot({ path: path.join(output, `investigator-${appearance}-${width}.png`), fullPage: true });
+        const luckInput = page.getByLabel('Luck', { exact: true });
+        await page.evaluate(() => window.luck(99));
+        await page.waitForFunction(() => document.querySelector('input[aria-label="Luck"]')?.value === '99');
+        assert.equal(await luckInput.locator('..').getByRole('button', { name: '+', exact: true }).isDisabled(), true);
+        await page.evaluate(() => window.luck(98));
+        await page.waitForFunction(() => document.querySelector('input[aria-label="Luck"]')?.value === '98');
+        await luckInput.fill('120'); await luckInput.blur();
+        await page.waitForFunction(() => window.requests.at(-1)?.body.action.value === 99);
+        await page.waitForFunction(() => !document.querySelector('fieldset')?.disabled);
+        await page.evaluate(() => { window.luck(20); window.requests=[]; window.refreshes=[]; });
         const open = async () => page.getByRole('button', { name: 'Check', exact: true }).first().click();
         await open(); const dialog = page.getByRole('dialog'); await dialog.waitFor();
         assert.equal(await dialog.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(244, 234, 216)');
@@ -84,7 +110,7 @@ try {
         assert.deepEqual(request.body, { actorId: 'first', type: 'characteristic', key: 'str', difficulty: 'hard', bonus: 1, penalty: 0, rollMode: 'blindroll', manual: 25 });
         await page.evaluate(() => { window.pending = false; window.resolve(); });
         await dialog.waitFor({ state: 'detached' });
-        assert.deepEqual(await page.evaluate(() => window.notifications), [['Check sent to the GM.', 'info']]);
+        assert.deepEqual(await page.evaluate(() => window.notifications), [], 'blind checks do not create a second module toast');
         await open();
         assert.equal(await dialog.getByLabel('Difficulty', { exact: true }).inputValue(), 'hard');
         assert.equal(await dialog.getByLabel('Enter result manually', { exact: true }).isChecked(), false);
@@ -132,11 +158,14 @@ try {
         const normal = await page.evaluate(() => window.requests.at(-1));
         assert.equal(normal.url, '/api/modules/coc7/checks/roll', 'normal checks also use authoritative grading');
         assert.equal(normal.body.bonus, 0); assert.equal(normal.body.penalty, 0);
-        assert.equal(await page.evaluate(() => window.notifications.at(-1)[0].includes('extreme')), true,
+        assert.equal(await page.getByText('extreme, success (25)', { exact: true }).count(), 1,
             'sheet uses the returned grade instead of regrading its older actor snapshot');
+        assert.equal(await page.evaluate(() => window.notifications.some(([, type]) => type === 'success' || type === 'info')), false,
+            'Core owns roll-result presentation; module emits no duplicate success/info cards');
         // Owner mutations lock duplicates, await acknowledgement, and contain failures.
         await page.evaluate(() => { window.pending = true; });
         const priorActions = await page.evaluate(() => window.requests.length);
+        const priorNotices = await page.evaluate(() => window.notifications.length);
         const hp = page.getByLabel('Hit points', { exact: true });
         await hp.locator('..').getByRole('button', { name: '+', exact: true }).click();
         await page.waitForFunction(n => window.requests.length === n + 1, priorActions);
@@ -149,6 +178,18 @@ try {
         await page.waitForFunction(() => window.refreshes.length > 0);
         await page.waitForFunction(() => !document.querySelector('fieldset')?.disabled);
         assert.equal(await hp.isDisabled(), false);
+        assert.equal(await page.evaluate(() => window.notifications.length), priorNotices, 'HP tick saves silently');
+        const sanity = page.getByLabel('Sanity', { exact: true });
+        await sanity.locator('..').getByRole('button', { name: '-', exact: true }).click();
+        await page.waitForFunction(() => window.refreshes.length === 2);
+        await page.waitForFunction(() => !document.querySelector('fieldset')?.disabled);
+        assert.equal(await page.evaluate(() => window.notifications.length), priorNotices, 'Sanity tick saves silently');
+        await page.evaluate(() => window.actionReply = { partial: true, message: 'Partial save needs attention.' });
+        await hp.locator('..').getByRole('button', { name: '+', exact: true }).click();
+        await page.waitForFunction(() => window.notifications.at(-1)?.[0] === 'Partial save needs attention.');
+        assert.equal(await page.evaluate(() => window.notifications.at(-1)[1]), 'warning', 'partial saves remain visible');
+        await page.waitForFunction(() => !document.querySelector('fieldset')?.disabled);
+        await page.evaluate(() => window.actionReply = {});
         await page.evaluate(() => window.fail = true);
         await hp.locator('..').getByRole('button', { name: '+', exact: true }).click();
         await page.waitForFunction(() => window.notifications.at(-1)?.[1] === 'error');
@@ -156,12 +197,49 @@ try {
         await page.evaluate(() => window.fail = false);
         await page.getByRole('button', { name: 'Skills', exact: true }).click();
         assert.equal(await page.getByRole('button', { name: 'Gain', exact: true }).count(), 0);
+        assert.equal(await page.getByRole('button', { name: 'Develop', exact: true }).count(), 0, 'ordinary skills cannot develop');
+        const star = page.getByRole('button', { name: 'Practice: marked for development', exact: true });
+        assert.equal(await star.isDisabled(), true);
+        await page.getByRole('button', { name: 'Unlock skill marks', exact: true }).click();
+        assert.equal(await star.isDisabled(), false);
+        const beforeMark = await page.evaluate(() => window.requests.length);
+        await star.click();
+        await page.waitForFunction(n => window.requests.length === n + 1, beforeMark);
+        assert.equal((await page.evaluate(() => window.requests.at(-1))).body.action.kind, 'mark');
+        await page.waitForFunction(() => !document.querySelector('fieldset')?.disabled);
+        await page.getByRole('button', { name: 'Development', exact: true }).click();
+        await page.evaluate(() => window.phase(false));
+        await page.getByRole('button', { name: 'Unlock skill marks', exact: true }).waitFor();
+        assert.equal(await page.getByRole('button', { name: 'Development', exact: true }).count(), 0);
+        assert.equal(await page.getByRole('button', { name: 'Develop', exact: true }).count(), 0);
+        await page.evaluate(() => window.phase(null));
+        assert.equal(await page.getByRole('button', { name: 'Development', exact: true }).count(), 0);
+        assert.equal(await page.getByRole('button', { name: 'Develop', exact: true }).count(), 0);
+        await page.evaluate(() => { window.phase(true); window.owner(false); });
+        await page.getByRole('button', { name: 'Development', exact: true }).click();
+        assert.equal(await page.getByRole('button', { name: 'Develop', exact: true }).isDisabled(), true);
+        await page.evaluate(() => window.owner(true));
+        await page.getByRole('button', { name: 'Develop', exact: true }).click();
+        await dialog.waitFor();
+        await page.evaluate(() => window.phase(false));
+        await dialog.waitFor({ state: 'detached' });
+        assert.equal(await page.getByRole('button', { name: 'Development', exact: true }).count(), 0);
+        await page.evaluate(() => window.phase(true));
+        await page.getByRole('button', { name: 'Development', exact: true }).click();
         await page.getByRole('button', { name: 'Develop', exact: true }).click();
         assert.equal(await dialog.getByLabel('Enter result manually', { exact: true }).count(), 0);
         await dialog.getByLabel('Roll mode', { exact: true }).selectOption('selfroll');
         await dialog.getByRole('button', { name: 'Roll', exact: true }).click();
         await dialog.waitFor({ state: 'detached' });
         assert.equal((await page.evaluate(() => window.requests.at(-1))).body.action.kind, 'develop');
+        assert.equal(await page.evaluate(() => window.notifications.some(([, type]) => type === 'success' || type === 'info')), false,
+            'development relies on its shared chat card too');
+        await page.screenshot({ path: path.join(output, `development-${appearance}-${width}.png`), fullPage: true });
+        await page.getByRole('button', { name: 'Skills', exact: true }).click();
+        assert.equal(await star.isDisabled(), true, 'leaving Skills relocks manual marks');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'skills fit the viewport');
+        if (width < 640) assert.ok(await page.locator('dl dt').evaluateAll(labels => labels.every(label => label.scrollWidth <= label.clientWidth)),
+            'mobile skill difficulty labels do not overlap');
         await page.screenshot({ path: path.join(output, `skills-${appearance}-${width}.png`), fullPage: true });
         await page.getByRole('button', { name: 'Combat', exact: true }).click();
         await page.getByRole('combobox', { name: /^Score/ }).selectOption('sanity');
@@ -170,7 +248,99 @@ try {
         assert.equal(await page.getByRole('button', { name: 'Spend luck', exact: true }).isDisabled(), true);
         await page.getByRole('combobox', { name: /^Score/ }).selectOption('characteristic:str');
         assert.equal(await page.getByRole('button', { name: 'Spend luck', exact: true }).isDisabled(), true, 'changing target retires the manual grade');
+        await page.getByRole('combobox', { name: /^Score/ }).selectOption('weapon:gun');
+        await page.getByRole('combobox', { name: 'Difficulty', exact: true }).selectOption('regular');
+        await page.getByLabel('d100', { exact: true }).fill('95');
+        await page.getByRole('button', { name: 'Grade', exact: true }).click();
+        assert.equal(await page.getByRole('button', { name: 'Spend luck', exact: true }).isDisabled(), true, 'malfunction cannot spend Luck');
+        await page.getByLabel('d100', { exact: true }).fill('89');
+        await page.getByRole('button', { name: 'Grade', exact: true }).click();
+        assert.equal(await page.getByRole('button', { name: 'Spend luck', exact: true }).isEnabled(), true, 'ordinary failure remains eligible');
         await page.screenshot({ path: path.join(output, `combat-${appearance}-${width}.png`), fullPage: true });
+        await page.evaluate(() => { window.recoveryEnabled(true); window.phase(false); });
+        await page.waitForFunction(() => window.requests.some(r => r.url.endsWith('/luck/recovery') && r.body.action === 'status'));
+        assert.equal(await page.getByRole('button', { name: 'Luck recovery', exact: true }).count(), 0, 'players cannot see a closed recovery round');
+        await page.evaluate(() => window.tools(true));
+        await page.getByText('Keeper access is required.', { exact: true }).waitFor();
+        assert.equal(await page.getByRole('button', { name: 'Open recovery', exact: true }).count(), 0);
+        await page.evaluate(() => window.keeper(true));
+        await page.getByRole('heading', { name: 'Keeper tools', exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Open recovery', exact: true }).click();
+        await page.getByRole('button', { name: 'Open round', exact: true }).click();
+        await page.getByText('Recovery is open for everyone.', { exact: true }).waitFor();
+        const opened = await page.evaluate(() => window.requests.find(r => r.url.endsWith('/luck/keeper') && r.body.action==='open'));
+        assert.equal(opened.body.actorId, undefined, 'opening a world round needs no selected investigator');
+        assert.equal(opened.body.contextRevision, 1);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Keeper tools fit viewport');
+        await page.screenshot({ path: path.join(output, `luck-keeper-${appearance}-${width}.png`), fullPage: true });
+        await page.evaluate(() => { window.keeper(false); window.tools(false); });
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).click();
+        await page.getByRole('button', { name: 'Roll recovery check', exact: true }).waitFor();
+        await page.getByText('Keeper controls', { exact: true }).waitFor({ state: 'hidden' });
+        await page.getByRole('button', { name: 'Roll recovery check', exact: true }).click();
+        let recoveryDialog = page.getByRole('dialog');
+        await recoveryDialog.getByLabel('Roll mode', { exact: true }).selectOption('selfroll');
+        await recoveryDialog.getByLabel('Enter result manually', { exact: true }).check();
+        await recoveryDialog.getByLabel('Physical dice result', { exact: true }).fill('65');
+        await recoveryDialog.getByRole('button', { name: 'Send result', exact: true }).click();
+        await page.getByRole('button', { name: 'Roll recovery amount', exact: true }).waitFor();
+        await page.screenshot({ path: path.join(output, `luck-ready-${appearance}-${width}.png`), fullPage: true });
+        assert.equal(await page.getByLabel('Difficulty', { exact: true }).count(), 0, 'recovery has no normal difficulty controls');
+        // Unmount/remount resumes the qualifying check, rather than allowing another d100.
+        await page.getByRole('button', { name: 'Skills', exact: true }).click();
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).click();
+        await page.getByRole('button', { name: 'Roll recovery amount', exact: true }).click();
+        recoveryDialog = page.getByRole('dialog');
+        await recoveryDialog.getByLabel('Roll mode', { exact: true }).selectOption('selfroll');
+        await recoveryDialog.getByLabel('Enter result manually', { exact: true }).check();
+        await recoveryDialog.getByLabel('Physical dice result', { exact: true }).fill('7');
+        await recoveryDialog.getByRole('button', { name: 'Send result', exact: true }).click();
+        await page.getByText('Recovery complete. Recovered 7 Luck · 47 / 99.', { exact: true }).waitFor();
+        assert.equal(await page.getByRole('button', { name: 'Roll recovery check', exact: true }).count(), 0);
+        const recoveryRequests = await page.evaluate(() => window.requests.filter(r => r.url.endsWith('/luck/recovery') && ['check','recover'].includes(r.body.action)).map(r => r.body));
+        assert.deepEqual(recoveryRequests.map(r => [r.action,r.manual,r.rollMode]), [['check',65,'selfroll'],['recover',7,'selfroll']]);
+        await page.screenshot({ path: path.join(output, `luck-recovery-${appearance}-${width}.png`), fullPage: true });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'recovery fits viewport');
+        await page.evaluate(() => window.keeper(true));
+        assert.equal(await page.getByRole('button', { name: 'Open recovery', exact: true }).count(), 0);
+        assert.equal(await page.getByRole('button', { name: 'Reset this investigator', exact: true }).count(), 0, 'GM sheet has no management controls either');
+        await page.evaluate(() => window.tools(true));
+        assert.equal(await page.getByRole('heading', { name: 'Review an investigator', exact: true }).count(), 0);
+        await page.getByLabel('Recovery for', { exact: true }).selectOption('second');
+        await page.getByText('Recovery is open for Pilot investigator.', { exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Open another round', exact: true }).click();
+        await page.getByRole('alertdialog', { name: 'Open recovery for Pilot investigator?' }).waitFor();
+        await page.getByRole('button', { name: 'Open round', exact: true }).click();
+        await page.getByRole('dialog').waitFor({ state: 'hidden' });
+        await page.getByRole('alertdialog').waitFor({ state: 'hidden' });
+        const personal = await page.evaluate(() => window.requests.filter(r => r.url.endsWith('/luck/keeper') && r.body.action==='open').at(-1));
+        assert.equal(personal.body.actorId, 'second', 'personal recovery grants target the selected investigator');
+        assert.equal(await page.getByRole('button', { name: /reset/i }).count(), 0);
+        await page.screenshot({ path: path.join(output, `luck-personal-${appearance}-${width}.png`), fullPage: true });
+        await page.getByRole('button', { name: 'Close recovery', exact: true }).click();
+        await page.getByRole('button', { name: 'Close round', exact: true }).click();
+        await page.getByText('Recovery is closed for Pilot investigator.', { exact: true }).waitFor();
+        await page.getByLabel('Recovery for', { exact: true }).selectOption('');
+        await page.getByText('No round is open for everyone.', { exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Open recovery', exact: true }).click();
+        await page.getByRole('button', { name: 'Open round', exact: true }).click();
+        await page.getByText('Recovery is open for everyone.', { exact: true }).waitFor();
+        await page.evaluate(() => { window.tools(false); window.keeper(false); });
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).click();
+        await page.getByRole('button', { name: 'Roll recovery check', exact: true }).click();
+        await page.getByRole('dialog').waitFor();
+        const beforeClose = await page.evaluate(() => window.requests.filter(r => r.url.endsWith('/luck/recovery') && r.body.action !== 'status').length);
+        await page.evaluate(() => { window.recovery.round.open=false; window.dispatchEvent(new Event('focus')); });
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).waitFor({ state: 'hidden' });
+        await page.getByRole('dialog').waitFor({ state: 'hidden' });
+        assert.equal(await page.evaluate(() => window.requests.filter(r => r.url.endsWith('/luck/recovery') && r.body.action !== 'status').length), beforeClose, 'closing a round dismisses an unsubmitted roll without mutation');
+        // Discover a newly opened round from another tab without reloading the sheet.
+        await page.evaluate(() => { window.recovery.round={id:'next',revision:'next',open:true}; window.recovery.attempt=null; window.dispatchEvent(new Event('focus')); });
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).waitFor();
+        await page.evaluate(() => window.recoveryEnabled(false));
+        await page.getByRole('button', { name: 'Luck recovery', exact: true }).waitFor({ state: 'hidden' });
         assert.deepEqual(errors, []);
         await page.close();
     }

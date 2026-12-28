@@ -1,15 +1,18 @@
 # Contributing to the investigator module
 
 Read [AGENTS.md](../AGENTS.md), [architecture](architecture.md) and the active
-[readiness ADR](adr/0006-investigator-readiness.md). This is an independent module,
+[recovery ADR](adr/0007-luck-recovery-rounds.md). This is an independent module,
 not Core. Keep runtime imports on public SDK entry points; test harnesses alone
 may import a pinned Core implementation to verify interoperability.
 
 ## Toolchain and checks
 
-Use Node 22.12+ and Core **v0.27.0** with `npm ci` completed. The authoring contracts
-are SDK 3.12, module API 1.9, UI API 3.10 and roll API 1.0. These are already
-published. Do not lower floors to make an older host load the module.
+Use Node 22.12+ and published Core **v0.27.1** with `npm ci` completed. The authoring
+contracts are SDK 3.12, module API 1.9, UI API 3.10 and roll API 1.0. Core 0.27.1
+also corrects exact `CoC7` setting namespaces and native `9.2` version handling;
+these are required by phase/mark behavior. CI and release verification pin that
+same published tag. Do not lower the application floor or API requirements to
+load the module on an older host.
 
 From the module directory in a Core development checkout:
 
@@ -43,7 +46,22 @@ components in an intercepted local browser fixture. Set `SD_CORE_ROOT` and, if
 needed, `SD_PLAYWRIGHT_MODULE` to an installed test-only Playwright module. It covers
 light/dark host appearances, 320/1440 widths, markers, manual/visibility payloads,
 failed and retired requests, mutation pending states and development entry points.
-Browsers close on completion. Generated captures remain outside the repository.
+It also verifies silent HP/Sanity saves, absence of duplicate roll-result toasts,
+and retained failed/partial-save notifications. Skill coverage includes locked
+manual stars, tab relocking, closed/unknown development phases, non-owner controls,
+and mobile label containment. Luck regressions cover a disabled increment at 99,
+typed over-limit values, and malfunction versus ordinary-failure spending. The fixture explicitly scans module Tailwind sources,
+just as the host's generated source registration does; inspect captures as well as
+assertions. Server regressions cover native marking settings, success/failure/blind
+privacy, exact weapon skill IDs (including duplicate names, stale links and reordered
+items), Luck caps/malfunction rejection, owner checks, failed marking and context retirement.
+Recovery coverage also verifies the dashboard Keeper tool, actor-independent
+open/close, direct non-Keeper rejection, individual-round selection, the two manual dice steps,
+resumption after tab changes and completed-state controls. Players do not see
+closed rounds; tests also discover opening/closing from other tabs and retire an
+unsubmitted dialog when a round closes. The server suite tests
+concurrent requests, durable restart states, receipt reconciliation, failures and
+ordinary Luck edits competing with recovery. Browsers close on completion. Generated captures remain outside the repository.
 An optional first argument selects the output directory. The fixture uses
 Playwright's installed Chromium by default; set `CHROME` only to deliberately
 use another local executable. CI installs Playwright **1.56.1** and its Chromium
@@ -61,6 +79,11 @@ For live saves, use only an approved local Foundry world and a disposable invest
 owned by the test player. Keep Core's full-GM service account separate. Verify native
 readback, untouched sibling items, stale request rejection, ownership and cleanup.
 Never change existing investigators or grant permissions just to make a test pass.
+For phase checks, capture and restore native development/marking settings. Core uses
+its GM account, so simultaneous native Keeper changes require a separate available
+Keeper session. If the approved sandbox has only one available GM, stop the task-owned
+review server before using it and log out before restarting. Record such a test as
+phase-gate acceptance across a restart, not continuous live setting propagation.
 
 ## Documentation and distribution
 
@@ -78,3 +101,17 @@ the workflow, fixture or other source require full validation. The dependency-fr
 the maintained module workflow: exact-tag validation, verified artifacts, separate
 publication confirmation. See [RELEASING.md](RELEASING.md); release, public visibility,
 official catalog inclusion and Git writes require separate owner decisions.
+
+For native Luck recovery acceptance, use a disposable owner investigator with
+standard rules. Record/restore `developmentRollForLuck`, `pulpRuleDevelopmentRollLuck`
+and starting Luck/receipt flags. From dashboard GM Tools → Keeper tools, test Keeper open without selecting an
+investigator, player check/amount (including a
+physical result), reload between steps, completed retry and Keeper individual grants/close.
+Do not enable Pulp merely to pass a standard-rules test. Fixture success does not
+establish native receipt persistence or uninterrupted setting propagation.
+
+For scoped recovery, verify that opening a personal round leaves another
+investigator's progress unchanged, personal closure cannot revive a previous
+shared round, and closing Everyone closes individual rounds too. Old round requests
+must be rejected after a new grant. Existing Luck gains must never be reversed.
+The server suite covers these independently of browser fixtures.

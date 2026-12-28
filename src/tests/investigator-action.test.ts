@@ -4,6 +4,7 @@ import type { ModuleServerRequest } from '@sheet-delver/sdk/server';
 import { investigatorAction } from '../server/investigator-action';
 import { evaluateInvestigator } from '../rules/evaluate';
 import { actionState } from '../rules/shared/actions';
+import { worldFixture } from './fixtures/world';
 
 const source = { _id: 'ada', name: 'Ada', type: 'character', system: {
     characteristics: { str: { value: 50 } },
@@ -12,7 +13,7 @@ const source = { _id: 'ada', name: 'Ada', type: 'character', system: {
 }, items: [{ _id: 'skill', name: 'Practice', type: 'skill', system: { adjustments: { base: 88, experience: 0 }, flags: { developement: true } } }] };
 function fixture(action: Record<string, unknown>, dice = [95, 5, 8]) {
     const actor = structuredClone(source);
-    const runtime = createMockModuleRuntime({ moduleId: 'coc7' });
+    const runtime = createMockModuleRuntime({ moduleId: 'coc7', world: worldFixture() });
     const calls: { reads: unknown[]; writes: Record<string, unknown>[]; itemWrites: unknown[]; rolls: string[]; chats: unknown[] } = { reads: [], writes: [], itemWrites: [], rolls: [], chats: [] };
     runtime.documents.get = async (_type, _id, opts) => { calls.reads.push(opts); return actor; };
     runtime.documents.patch = async (_type, _id, updates, opts) => { assert.equal(opts?.minOwnership, 'owner'); calls.writes.push(updates); return actor; };
@@ -94,3 +95,40 @@ assert.equal(partialResponse.ok, true);
 assert.equal(partialResponse.partial, true);
 assert.match(partialResponse.message, /development saved/);
 assert.equal(partial.calls.itemWrites.length, 1, 'committed development is never replayed');
+
+for (const phase of [false, null]) {
+    const test = fixture({ kind: 'develop', key: 'skill', rollMode: 'publicroll' });
+    const world = worldFixture(false);
+    if (phase === null) world.settings = {};
+    test.runtime.world = createMockModuleRuntime({ world }).world;
+    assert.equal((await investigatorAction(test.request)).status, 400);
+    assert.deepEqual(test.calls.rolls, [], 'closed or unknown phase never rolls or writes');
+    assert.deepEqual(test.calls.itemWrites, []);
+}
+for (const isGM of [false, true]) {
+    const test = fixture({ kind: 'mark', key: 'skill', value: false });
+    test.runtime.world = createMockModuleRuntime({ world: worldFixture(false, false) }).world;
+    test.request.getAccessContext = () => ({ userId: 'player', role: isGM ? 4 : 1, isGM, moduleId: 'coc7' });
+    assert.equal((await investigatorAction(test.request)).status, isGM ? 200 : 403, 'manual Keeper override retains owner-bound writes');
+    assert.equal(test.calls.itemWrites.length, isGM ? 1 : 0);
+}
+const changedPhase = fixture({ kind: 'develop', key: 'skill', rollMode: 'publicroll' });
+changedPhase.runtime.world!.assertRevision = () => { throw Error('World context changed'); };
+await assert.rejects(investigatorAction(changedPhase.request), /World context changed/);
+assert.deepEqual(changedPhase.calls.itemWrites, [], 'phase changes during rolls prevent mutation');
+
+
+// Luck corrections share native setLuck's maximum without modifying source reads.
+for (const [value, saved] of [[98, 98], [99, 99], [100, 99], [120, 99]]) {
+    const test = fixture({ kind: 'vital', key: 'luck', value });
+    assert.equal((await investigatorAction(test.request)).status, 200);
+    assert.deepEqual(test.calls.writes, [{ 'system.attribs.lck.value': saved }]);
+}
+for (const [roll, malfunction, expected] of [[95, 90, 400], [90, 90, 400], [89, 90, 200], [100, 90, 400]]) {
+    const test = fixture({ kind: 'luck', type: 'weapon', key: 'gun', roll, difficulty: 'regular', pushed: false });
+    test.actor.items[0].system.adjustments.base = 80;
+    test.actor.items.push({ _id: 'gun', name: 'Test gun', type: 'weapon', system: { skill: { main: { id: 'skill' } }, malfunction } } as unknown as (typeof source.items)[number]);
+    test.body.expected = actionState(evaluateInvestigator(test.actor));
+    assert.equal((await investigatorAction(test.request)).status, expected);
+    assert.deepEqual(test.calls.writes, expected === 200 ? [{ 'system.attribs.lck.value': 11 }] : [], 'malfunctions/fumbles cannot consume Luck');
+}

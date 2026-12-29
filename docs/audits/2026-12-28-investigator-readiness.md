@@ -1,6 +1,23 @@
 # Investigator readiness audit — 2026-12-28
 
-Active scope: [ADR-0006](../adr/0006-investigator-readiness.md).
+## Current status — December 29, 2026
+
+The selected investigator scope and Luck recovery follow-up are implemented under
+[ADR-0006](../adr/0006-investigator-readiness.md) and
+[ADR-0007](../adr/0007-luck-recovery-rounds.md). The owner accepted the final UI.
+[PR #1](https://github.com/sheetdelver/sd-coc7/pull/1), commit `a5ed545`, passed
+[remote CI](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871), including
+49 helper tests, contract/source checks, four browser cases and packaging on Core
+v0.27.1. The final documentation update still needs validation on its pushed head.
+
+The repository is private and unreleased. Use the
+[first-publication checklist](../PUBLICATION.md) for remaining publication steps.
+Native recovery failure/receipt testing and uninterrupted phase propagation
+remain unverified. Separate Foundry 13 verification is not a release requirement,
+per the owner. Deferred rules below remain outside the selected scope. Earlier sections preserve dated evidence and superseded iterations; their
+older toolchain pins and pending-CI statements are not current requirements.
+
+Initial scope: [ADR-0006](../adr/0006-investigator-readiness.md).
 Native reference: installed community CoC7 9.2, Foundry 14.371; read-only inspection
 of native damage, Sanity, movement and skill-development behavior. No native code,
 compendium prose or artwork is copied. This is interoperability evidence, not

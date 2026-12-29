@@ -52,7 +52,7 @@ does not reproduce the native browser preparation runtime.
 This module works with the community CoC7 system for Foundry VTT. It is unofficial
 and not endorsed by Chaosium or the community system's authors. The module's
 original code is MIT licensed; native software and content remain separate
-installations with their own terms. See the [third-party notice](../../README.md#third-party-notice).
+installations with their own terms. See the [third-party notice](../../README.md#license-and-attribution).
 
 Keeper recovery grants may target Everyone or one investigator. Individual grants
 leave others unchanged; closing an individual grant does not revive a shared one.

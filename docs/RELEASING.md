@@ -1,5 +1,9 @@
 # Module releases
 
+For the initial public release, complete the separate
+[first-publication checklist](PUBLICATION.md), including catalog coordination.
+This guide describes the version-neutral release procedure.
+
 Run the release helper **inside this module repository**. It requires Node.js 22,
 Git and an authenticated GitHub CLI (`gh`); it needs no npm installation or local
 Core checkout. `info.json` remains the only module version authority. The small
@@ -23,7 +27,7 @@ npm run release:tag -- 0.9.6 --dry-run
 npm run release:tag -- 0.9.6
 ```
 
-The version above is illustrative for this shared guide; use your module's actual
+The version above is illustrative; use your module's actual
 numbered release. The helper:
 
 1. Checks the independent Git repository, `main`, clean implementation, numbered
@@ -43,6 +47,10 @@ numbered release. The helper:
    module-owned publisher uses the validated archive, checksum and manifest;
    release history is generated from the existing Core tool bundled by CI.
    GitHub-generated release notes remain unchanged.
+
+The current publisher creates a normal GitHub Release, not a GitHub prerelease.
+The module may still be experimental. GitHub prerelease publication would need a
+separately reviewed publishing/catalog path; the helper has no prerelease switch.
 
 Both prompts default to No. The release workflow also checks exact tag validation
 when started manually through GitHub; dispatching it at a branch fails. Neither

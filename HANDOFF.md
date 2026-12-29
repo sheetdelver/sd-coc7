@@ -1,115 +1,93 @@
-# CoC7 handoff — December 28, 2026
+# CoC7 handoff — December 29, 2026
 
-## Scope and authority
+## Verified repository state
 
-Work remains on authorized `cursor/coc7-rules-coverage`, following checkpoint
-`5e5f3a2`. The owner verified the final recipient workflow and authorized a local
-commit of the investigator-readiness follow-ups, IR-10 and IR-11, plus PR preparation.
-Push, remote PR creation, merge, release, visibility and catalog changes remain
-separate operations without current authorization. Preserve unrelated changes and experimental status. Core
-is clean; no Core feature/branch work is selected.
+Implementation is on `cursor/coc7-rules-coverage`, pushed at `a5ed545`.
+[PR #1](https://github.com/sheetdelver/sd-coc7/pull/1) is open against `main`.
+[Validate Module](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871)
+passed on that exact commit: 49 release-helper tests, contract/type/source checks,
+four isolated browser cases and distributable packaging. Documentation cleanup
+follows that checkpoint and is not covered by that earlier run.
 
-Active decision: [ADR-0007](docs/adr/0007-luck-recovery-rounds.md).
-Active audit: [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md).
-ADR-0006 retains earlier readiness evidence. Historical reports are not task queues.
+Remote visibility is PRIVATE and no releases exist, verified December 29.
+Module version remains 0.0.1 and experimental. No merge, visibility change,
+catalog update or release has been performed. The owner authorized committing and pushing the documentation cleanup to the
+existing PR. Merge, visibility, catalog and release operations remain separate. Core and sibling modules are unchanged.
 
-## Final selected recovery workflow
+## Scope and current behavior
 
-The owner rejected the investigator review/reset panel. Dashboard **GM Tools →
-Keeper tools** now has **Recovery for: Everyone / investigator**, with open/close
-controls. Everyone grants one new opportunity to each eligible investigator;
-a personal grant affects only that investigator and all their owners. Individual
-closure cannot revive a previous shared grant. Everyone operations supersede
-individual grants; Close all recovery closes both. Another explicit round grants
-another attempt without reversing Luck or replaying an interrupted operation.
-No reset command or maintenance panel remains. Experimental reset audit records
-remain inert in storage; no deletion/migration is performed.
+[ADR-0006](docs/adr/0006-investigator-readiness.md) owns investigator readiness;
+[ADR-0007](docs/adr/0007-luck-recovery-rounds.md) owns optional Luck recovery.
+The active [readiness audit](docs/audits/2026-12-28-investigator-readiness.md)
+preserves acceptance, findings and dated implementation history.
 
-Sheets contain only player d100 → qualifying 1d10 steps, shown while an applicable
-round is open. Generated and physical results are supported. One sheet observer
-refreshes status on entry/focus and every 15 seconds while visible. Closing a round
-hides its tab and dismisses an unsubmitted dialog. Completed/failed attempts cannot
-be repeated in the same round. Pending states and Actor receipts prevent replay.
-The Keeper route is server-authorized; selected investigators require ownership.
-World/round revisions fence writes. Module investigator mutations share a process
-queue; other Core instances and native edits are outside that lock.
+- Percentile checks evaluate once and share graded chat/recorded dice with Core.
+- Routine edits are quiet; failed and partial writes remain visible.
+- Eligible successful skills star automatically; manual corrections start locked.
+  Development is visible only during the native Keeper-controlled phase.
+- Exact weapon skill links, malfunction Luck restrictions and the 99 Luck cap
+  are enforced. Missing links do not substitute same-name skills.
+- Dashboard GM Tools → Keeper tools opens recovery for Everyone or one investigator.
+  Individual grants preserve others' progress; Everyone transitions supersede them.
+  Sheets show only applicable player steps. No review/reset workflow is supported.
+- Standard optional recovery requires the native setting, rejects Pulp/custom
+  formulas, and uses one d100 check then a qualifying 1d10 gain. Pending states,
+  receipts and revision checks prevent automatic replay. Coordination is limited
+  to one Core process; native edits/other instances are not transaction-locked.
+- Development Phase, skill marking and optional-rule switches remain in Foundry.
 
-Native Recoverable Luck points must be enabled, Pulp recovery must be false, and
-custom investigator formulas remain unsupported. The owner explicitly agreed
-Development Phase, skill marking and optional-rule switches stay in Foundry.
-Core's native world-setting SDK remains read-only. No Core contract change needed.
+The [usage guide](docs/USAGE.md) explains player/Keeper behavior;
+[architecture](docs/architecture.md) records exact limits and ownership.
 
-## Other completed implementation and acceptance
+## Acceptance and unknowns
 
-- Percentile checks evaluate once, grade the same result and animate recorded dice;
-  zero pairs become 100 before pool selection. Blind privacy remains enforced.
-- Routine saves are quiet; Core owns successful roll popups. Errors/partial saves
-  remain visible. The old screenshot's exact mismatched totals were not traced.
-- Development appears only during the native phase. Eligible successful checks
-  star exact skills; manual corrections are locked by default. Full characteristic
-  names, larger values and responsive skill layout are implemented.
-- IR-10: exact weapon skill IDs govern scores/marks; stale links cannot fall back
-  to names. Legacy name-only matches must be unique and cannot auto-mark. Luck
-  cannot buy off malfunction; manual edits cap at 99 without changing data on read.
-- Native earlier phase acceptance on Core 0.27.1 / Foundry 14.371 / CoC7 9.2 verified
-  disabled rejection, development gain/mark clearing/repeat rejection, manual-star
-  locks and success/failure/blind marking. Original Actor/items/settings restored;
-  temporary skills/messages removed. No passwords/permissions changed. It used a
-  review-server restart, so continuous connected-client propagation is unverified.
-- Owner accepted enlarged text, stars/status and phase presentation. Native IR-10
-  operator acceptance and IR-11 receipt/round acceptance remain separate.
+Owner-reported acceptance covers typography, stars/status, phase presentation and
+final Everyone/individual recovery controls. Earlier local native tests on Core
+0.27.1 / Foundry 14.371 / CoC7 9.2 verified resource saves, sibling-preserving skill
+updates, phase rejection/development/mark clearing and success/failure/blind marks.
+Test Actor/items/settings were restored and temporary documents removed.
 
-Native toolbar finding: logged in as GM in the approved local world, observed
-zero scenes and `canvas.ready === false`; Foundry 14.371 ignored toolbar clicks
-before reaching CoC7's registered Keeper group. No native data/settings changed.
-GM logged out, owned browser closed, user-started world retained. Owner subsequently
-confirmed viewing a scene makes the tentacle work. This is a verified operator
-workaround, not an upstream fix.
+The phase check used a review-server restart: uninterrupted native setting
+propagation remains unverified. Detailed native recovery failure injection and
+receipt persistence are covered by isolated tests, not established live. User confirmed that viewing a scene restored the native CoC7
+Keeper toolbar in the tested Foundry 14 setup; this is a workaround, not a fix.
+No task-owned browser or server was retained; do not stop user services by inference.
+
+Creation, opposed/combined rolls, chases, spell automation, Pulp/talents, native
+prepared-effect parity and advanced scene/weapon workflows remain deferred.
 
 ## Requirements and publication
 
-Published Core 0.27.1 commit `2b04c5dc988a450eca8899519e132e95e8558d4f` supplies the
-native namespace/version corrections. Module minimum **0.25.0 → 0.27.1**; baseline
-CI pin **v0.25.0 → v0.27.1** (follow-up **v0.27.0 → v0.27.1**). Native CoC7 >=9.2.
-Structured-roll adoption: module API **1.8 → 1.9**, UI **3.8 → 3.10**, authoring
-SDK **3.10 → 3.12**. Roll API 1.0 and module version 0.0.1 remain unchanged.
-IR-10/IR-11 introduce no further floor/version change. Core is published; module
-publication/public catalog readiness remains the owner's separate decision.
+Native CoC7 >=9.2. Compared with the pre-structured-roll baseline: Core minimum
+**0.25.0 → 0.27.1**, module API **1.8 → 1.9**, UI **3.8 → 3.10**, authoring SDK
+**3.10 → 3.12**; roll API **1.0 unchanged**. CI/release pin **v0.25.0 → v0.27.1**.
+Core is already published. These documentation changes introduce no further floor,
+module version or contract change. The first module release version is undecided.
 
-## Final verification and evidence
+Follow [PUBLICATION.md](docs/PUBLICATION.md): review/commit/push docs, validate the
+final PR head, approve visibility and squash merge, select release version, publish
+validated assets, then activate the prepared catalog entry. Catalog preparation
+can precede release, but its install link needs published assets. Keep RELEASING
+version-neutral and let the helper update info.json during authorized release work.
 
-TypeScript and all eight source suites pass. Scope regressions cover personal
-isolation, preserving another Actor's progress, personal close without fallback,
-Close all with no prior shared round, superseding grants, stale requests, restart,
-permissions and unsupported formulas, alongside prior receipt/concurrency cases.
-Four isolated browser cases pass (light/dark, 320/1440) with actual Core components;
-recipient selection, targeted payloads, no reset UI, shared/player flows and modal
-closure are checked. A fixture initially expected dialog instead of Core's actual
-alertdialog role; corrected. Captures inspected. These are synthetic tests, not
-new native round acceptance. No task browser/server retained; user services untouched.
+## Documentation closeout
 
-- `/tmp/coc7-target-source.log`: typing + eight suites.
-- `/tmp/coc7-target-browser`: four browser cases and captures.
-- `/tmp/coc7-target-package.log`, `/tmp/coc7-target-package-8k5qs03u`: contract,
-  scoped CSS, three entry bundles, package. Archive inspected; SHA256
-  `0f4660856ba147da4b3a0f47e27e5592a6c8adb88e0dbb64790608ed4bb8d98f`.
-- Previous `/tmp/coc7-keeper-*` and `/tmp/coc7-ir11-*` demonstrate superseded reset
-  placement, not current UI. Earlier `/tmp/coc7-ir9-*` phase evidence and
-  `/tmp/coc7-ir10-*` correctness evidence remain historical supporting artifacts.
-- Unchanged release helper previously passed 49 cases; not rerun for these UI changes.
+Updated README, USAGE, PUBLICATION, CHANGELOG, CONTRIBUTING, RELEASING, architecture,
+AGENTS, current ADR summaries, active audit and this handoff. Removed obsolete
+unreleased implementation notes from the changelog; the ADRs retain that history.
+CLAUDE continues to import AGENTS. The native data-model reference is explicitly
+dated and points to current guidance; its attribution now matches README. The
+rules reference link follows the renamed attribution heading; rule content is unchanged. Core MODULE_AUTHORING, MODULE_MANIFEST,
+API, UI and architecture need no edits for this documentation-only task; runtime
+and SDK contracts are unchanged. Core distribution code and MODULE_MANIFEST were
+checked for catalog/release behavior. No screenshots are embedded in README; earlier
+captures remain test evidence, not public release illustrations.
 
-## Documentation and remaining work
+Local Markdown file/heading links and whitespace checks passed on December 29.
+Runtime tests were not repeated for documentation-only edits. The published-head
+CI above does not replace final-head CI after documentation changes. Local transient
+logs and process details belong only in `temp/AGENT-HANDOFF.md`.
 
-Updated README, architecture, CONTRIBUTING, rules README, CHANGELOG, AGENTS,
-ADR-0007, active audit and both handoffs to describe recipient-scoped rounds.
-CLAUDE imports AGENTS; RELEASING and native data-model reference remain applicable.
-Core MODULE_AUTHORING/MODULE_MANIFEST/API/UI/architecture contracts are unaffected;
-existing dashboard and shared-component contracts suffice. Relative links and
-whitespace checked. No embedded screenshots changed; reviewed captures are local
-test artifacts. No known public documentation gap for these changes.
-
-Owner visual verification of the final recipient flow is accepted. Detailed native
-IR-11 receipt/failure acceptance remains unperformed. Next: owner push/PR and remote
-CI; publication remains separate. The local PR draft is `temp/PR-DRAFT.md`. Creation, opposed/combined rolls,
-chases, spells, Pulp/talents, native prepared-effect parity and advanced scene/weapon
-work remain deferred. Foundry 13 and uninterrupted phase propagation are unverified.
+Owner clarification: separate Foundry 13 verification is not a release requirement.
+Public requirements describe supported dependencies; historical test records retain
+the versions actually exercised without creating another acceptance gate.

@@ -4,6 +4,10 @@ The authoritative manifest is `info.json`: integration ID `coc7`, native system
 `CoC7` ≥9.2, module version 0.0.1, experimental. Core ≥0.27.1 is required for exact native setting namespaces and multipart versions.
 Module API 1.9, UI API 3.10 and roll API 1.0 remain unchanged. CI pins v0.27.1. SDK 3.12 is the authoring baseline. No new SDK capability is introduced here.
 
+For player workflows, see [USAGE.md](USAGE.md). For publication status, see the
+[first-publication checklist](PUBLICATION.md). This document describes implementation
+and operational limits.
+
 ## Ownership
 
 Core owns source/prepared stores, authorization, world and session lifecycle,

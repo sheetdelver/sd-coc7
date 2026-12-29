@@ -9,8 +9,10 @@ The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active 
 Investigator readiness is owned by [ADR-0006](docs/adr/0006-investigator-readiness.md);
 the selected Luck recovery follow-up is [ADR-0007](docs/adr/0007-luck-recovery-rounds.md). The December 1 native
 audit remains historical reference.
-`main` holds the repository agreement. Implementation stays on the authorized
-feature branch named in the handoff.
+Before the first implementation merge, `main` holds the repository agreement.
+Implementation stays on the authorized feature branch named in the handoff.
+[PUBLICATION.md](docs/PUBLICATION.md) tracks the first-publication sequence; it does
+not authorize Git writes or publication.
 
 ## Scope and repository ownership
 
@@ -93,6 +95,10 @@ Core checkout is needed to run the helper.
   unknowns, permissions and next steps distinct.
 - `temp/AGENT-HANDOFF.md`: one replaceable local task snapshot, when present.
   `temp/` is ignored; a missing local handoff is not an error in a clean clone.
+- `README.md`: features, requirements and entry links; no implementation transcript.
+- `docs/USAGE.md`: player and Keeper workflows and visible limitations.
+- `docs/PUBLICATION.md`: dated first-release checklist; reconcile after publication.
+- `docs/RELEASING.md`: version-neutral procedure, not a next-version plan.
 - `docs/architecture.md`: technical behavior and supported boundaries.
 - `docs/adr/`: module decisions/plans; `docs/audits/`: durable findings/evidence.
   Number ADRs independently in this module, starting at 0001; identify Core

@@ -1,7 +1,23 @@
 # ADR-0007: Keeper-controlled Luck recovery rounds
 
-**Status:** Implemented — isolated verification passed; native acceptance and publication pending
+**Status:** Implemented — owner workflow acceptance and remote CI passed; native failure testing and publication pending
 **Date:** 2026-12-28
+
+## Current closeout — December 29, 2026
+
+The owner accepted the final investigator presentation and recipient-scoped Keeper
+workflow. Commit `a5ed545` in [PR #1](https://github.com/sheetdelver/sd-coc7/pull/1)
+passed [remote validation](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871):
+49 release-helper tests, contract/type/source checks, four isolated browser cases
+and distributable packaging. The final documentation cleanup needs checks on its
+own pushed head. Repository visibility remains private; no module release exists.
+
+Detailed native recovery failure/receipt tests and uninterrupted native phase
+propagation are not established by those checks. Separate Foundry 13 verification
+is not a release requirement, per the owner. Publication is tracked in
+[the first-publication checklist](../PUBLICATION.md). Earlier evidence below is
+chronological: statements that CI or operator review were pending describe those
+checkpoints, not the current state. Superseded reset controls are not supported UI.
 
 ## Context and scope
 

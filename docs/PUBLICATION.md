@@ -10,9 +10,11 @@ Both `cursor/coc7-rules-coverage` and the incorporated
 repository is now public and anonymous source access was verified. Historical
 tracked paths and common credential patterns were reviewed before visibility changed.
 
-The owner authorized release and catalog publication. **0.1.0** is the selected
-first experimental investigator release; tag validation/publication and catalog
-activation are pending. The helper owns the version update. No new native tests
+The owner authorized release and catalog publication. **0.1.1** is the selected
+first experimental investigator release. The immutable `v0.1.0` tag failed source
+validation because a presentation test hardcoded scaffold version 0.0.1; it was
+not published. The test now compares against `info.json`, and TypeScript/all eight
+source suites pass. Tag validation/publication and catalog activation are pending. The helper owns the version update. No new native tests
 are implied by publication. See the [readiness audit](audits/2026-12-28-investigator-readiness.md).
 
 The checklist below records the process used for this first publication. A catalog
@@ -70,5 +72,5 @@ The current helper publishes a normal GitHub Release; it does not request GitHub
 prerelease flag. An early experimental module can use that existing workflow and
 the catalog's `releases/latest` URL. If the owner instead wants a GitHub prerelease,
 plan the publisher/catalog behavior first: do not assume the current latest-release
-and stable release-history path will expose it. The selected 0.1.0 release uses the existing normal-release path; experimental
+and stable release-history path will expose it. The selected 0.1.1 release uses the existing normal-release path; experimental
 status remains in the module manifest.

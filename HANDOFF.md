@@ -8,7 +8,7 @@ feature branches were removed locally/remotely. Local `main` is current. The
 repository is PUBLIC and anonymous source access was verified. Final PR-head CI
 passed at `868632b` in run 52549351494.
 
-Release preparation selects **0.1.0**, retaining experimental status and existing
+Release preparation selects **0.1.1**, retaining experimental status and existing
 compatibility floors. The release helper will update `info.json`. Tag validation,
 publication and catalog deployment remain pending; follow PUBLICATION.md for progress.
 Core and sibling modules remain unchanged. The catalog has its own repository.
@@ -61,7 +61,7 @@ Native CoC7 >=9.2. Compared with the pre-structured-roll baseline: Core minimum
 **0.25.0 → 0.27.1**, module API **1.8 → 1.9**, UI **3.8 → 3.10**, authoring SDK
 **3.10 → 3.12**; roll API **1.0 unchanged**. CI/release pin **v0.25.0 → v0.27.1**.
 Core is already published. These documentation changes introduce no further floor,
-module version or contract change. The selected first module release is 0.1.0.
+module version or contract change. The selected first module release is 0.1.1.
 
 Follow [PUBLICATION.md](docs/PUBLICATION.md) and the version-neutral release helper.
 The catalog entry is prepared in the separate catalog repository and must be
@@ -88,3 +88,9 @@ logs and process details belong only in `temp/AGENT-HANDOFF.md`.
 Owner clarification: separate Foundry 13 verification is not a release requirement.
 Public requirements describe supported dependencies; historical test records retain
 the versions actually exercised without creating another acceptance gate.
+
+Release validation correction: v0.1.0 was tagged but never published; CI caught a
+presentation assertion fixed to scaffold 0.0.1. The assertion now compares the UI
+version with authoritative info.json. TypeScript and all eight source suites pass
+in an isolated copy. Preserve the failed tag; first publication proceeds as 0.1.1
+under the immutable-tag release procedure. No gameplay code changed.

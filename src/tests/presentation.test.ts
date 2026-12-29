@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import manifest from '../../module/ui';
+import info from '../../info.json';
 import Sheet, { portraitUrl } from '../ui/Sheet';
 
 assert.equal(manifest.info.id, 'coc7');
 assert.equal(manifest.info.title, 'Call of Cthulhu 7th Edition');
 assert.equal(manifest.info.experimental, true);
-assert.equal(manifest.info.version, '0.0.1');
+assert.equal(manifest.info.version, info.version);
 assert.equal(manifest.info.compatibility?.coreVersion, '>=0.27.1');
 assert.equal(manifest.info.compatibility?.apiContracts?.['module-api'], '>=1.9.0 <2.0.0');
 assert.equal(manifest.info.compatibility?.apiContracts?.['ui-extension-api'], '>=3.10.0 <4.0.0');

@@ -1,13 +1,18 @@
-# Call of Cthulhu 7th edition module working agreement
+# Investigator module working agreement
 
 Read this file, then `HANDOFF.md`, then `temp/AGENT-HANDOFF.md` when that local
-file is present. Read `docs/architecture.md` when it exists in the checkout.
-Do not inherit another module's active audit. This module is pre-release and
-experimental.
+file is present. Read [module architecture](docs/architecture.md) for technical
+context. Do not inherit another module's active audit. This module is
+pre-release and experimental.
 
-The scaffold decision is ADR-0001, `docs/adr/0001-coc7-scaffold.md`, when that
-file is in the checkout. `main` holds this agreement and the repository notes.
+The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active audit is [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md).
+Investigator readiness is owned by [ADR-0006](docs/adr/0006-investigator-readiness.md);
+the selected Luck recovery follow-up is [ADR-0007](docs/adr/0007-luck-recovery-rounds.md). The December 1 native
+audit remains historical reference.
+Before the first implementation merge, `main` holds the repository agreement.
 Implementation stays on the authorized feature branch named in the handoff.
+[PUBLICATION.md](docs/PUBLICATION.md) tracks the first-publication sequence; it does
+not authorize Git writes or publication.
 
 ## Scope and repository ownership
 
@@ -51,8 +56,8 @@ Do not treat those strings as interchangeable.
 ## Standalone release tooling
 
 Use the module-local `npm run release:tag -- [version] --dry-run` and
-`npm run test:release` once the scaffold is in the checkout; see
-`docs/RELEASING.md`. `info.json` remains the only version
+`npm run test:release`; see
+[release instructions](docs/RELEASING.md). `info.json` remains the only version
 authority. The npm manifest has no version or dependencies. Tag pushes validate;
 a separately confirmed workflow dispatch publishes only after exact-tag
 validation. Keep the helper, tests and workflow changes together. Do not run a
@@ -90,6 +95,10 @@ Core checkout is needed to run the helper.
   unknowns, permissions and next steps distinct.
 - `temp/AGENT-HANDOFF.md`: one replaceable local task snapshot, when present.
   `temp/` is ignored; a missing local handoff is not an error in a clean clone.
+- `README.md`: features, requirements and entry links; no implementation transcript.
+- `docs/USAGE.md`: player and Keeper workflows and visible limitations.
+- `docs/PUBLICATION.md`: dated first-release checklist; reconcile after publication.
+- `docs/RELEASING.md`: version-neutral procedure, not a next-version plan.
 - `docs/architecture.md`: technical behavior and supported boundaries.
 - `docs/adr/`: module decisions/plans; `docs/audits/`: durable findings/evidence.
   Number ADRs independently in this module, starting at 0001; identify Core
@@ -101,41 +110,96 @@ Core checkout is needed to run the helper.
   Record scope decisions once in the decision record and current authority in
   the handoff. Update documentation and tests with the implementation.
 
-## Call of Cthulhu constraints
+## System constraints
 
-Keep the pre-release and experimental designations. Do not copy Chaosium text
-into this repository. Do not copy the Miskatonic Investigative Society Foundry
-system, its compendium documents, or its artwork. Placeholder copy must be
-original. Game mechanics, when implemented, are reimplemented from stated rules
-with a recorded source, not transcribed from that codebase.
+Keep the pre-release and experimental designations until the owner accepts a
+release. The module's original code is MIT licensed. It is unofficial and not
+endorsed by Chaosium or the community Foundry system's authors. Do not copy
+rulebook prose, native system code, compendium documents or artwork. Record
+versioned behavior references for independent implementations; reference inspection
+is not permission to redistribute native content. Do not make legal sign-off claims.
 
-The native system audited for the scaffold is Call of Cthulhu 7th Edition for
-Foundry, version 9.2, commit `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` on
-`develop` (https://github.com/Miskatonic-Investigative-Society/CoC7-FoundryVTT).
-That audit is evidence. It is not permission to port the system.
+The original native reference was community CoC7 9.2 commit
+`7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799` on develop. The readiness audit also
+inspects installed CoC7 9.2 / Foundry 14.371. Preserve qualifications and do not
+claim untested native versions or optional rules are supported.
 
-No fan-material-policy acceptance is recorded. Do not publish a release, add
-Chaosium trademarks to a catalog description, or ship skill lists, occupations,
-or spell text until the owner records that decision.
-
-The inherited platform initiative default is not a Call of Cthulhu rule. Do not
+The inherited platform initiative default is not a rule of this percentile
+system. Do not
 expose initiative until this module replaces it with an explicit, sourced rule
 or an unavailable state.
 
 ## Verification commands
 
-From a Core checkout at the pinned release, with this repository at
+From a Core checkout at the pinned toolchain, with this repository at
 `data/local/modules/coc7` (or the isolated CI data root):
 
 ```sh
+npm run check:source
 npm run test:release
-npm run module:check -- coc7
-npx tsx data/local/modules/coc7/src/tests/prepared-actor.test.ts
-npx tsx data/local/modules/coc7/src/tests/presentation.test.ts
 ```
 
-`test:release` runs in this repository and does not need Core. The other
-commands run from Core. Root TypeScript excludes module source; the module
+`test:release` runs in this repository and does not need Core. `check:source`
+also runs here, using the Core toolchain. Run `module:check -- coc7` and
+`module:package -- coc7` from Core with isolated data; see docs/CONTRIBUTING.md. Root TypeScript excludes module source; the module
 `tsconfig.json` is the typecheck project. The workflow is
 `.github/workflows/ci-coc7.yaml`. Its pinned host ref is the toolchain to use.
 Tools may run from Core, but module work does not authorize changing Core files.
+
+## System contract adoption — December 2, 2026
+
+[ADR-0003](docs/adr/0003-system-contract-adoption.md) owns this coordinated adoption. Minimum Core
+0.22.3 → 0.24.0, then 0.24.0 → 0.25.0; module API 1.7.0 → 1.8.0; UI API 3.6.0 → 3.8.0;
+roll API 1.0 unchanged. Those published baseline toolchains are superseded by ADR-0005 below.
+Do not lower requirements to run on an older host or pre-bump module versions.
+Core must publish first. Preserve historical decisions and unrelated module work.
+
+## Shared roll pilot
+
+[ADR-0004](docs/adr/0004-shared-roll-input-pilot.md) introduced optional configured
+roll input and paper tokens. [ADR-0005](docs/adr/0005-structured-roll-results.md)
+now requires module API **1.8→1.9**, UI API **3.8→3.10**, and authoring SDK
+**3.10→3.12**. Core v0.27.0 first provided those contracts; the native-setting
+follow-up requires application minimum **0.25.0→0.27.1** and CI/release pin
+**v0.27.0→v0.27.1**. Roll API 1.0 and module version 0.0.1 remain unchanged. Core publication is complete; module publication is separate. Do not lower the declared API floors to load this code on an older host.
+
+Browser fixtures are development-only and contact no Foundry service. Their Core
+component/evaluator imports are test harness wiring, never module runtime imports.
+Run `scripts/structured-check.fixture.ts` through Core's tsx loader to produce a
+message JSON for Core's structured-roll browser test. The dossier browser fixture
+is `scripts/shared-roll.browser.mjs`; full module CI runs it with isolated
+Playwright 1.56.1/Chromium on Ubuntu 24.04. Its optional output-directory argument
+collects screenshots/results; `CHROME` is an explicit local browser override.
+Keep these test dependencies out of runtime packages. See ADR-0005 for what they prove and the
+completed local Foundry 14 acceptance and untested boundaries. No existing screenshot embeds were added or changed.
+
+## Investigator readiness
+
+ADR-0006 finishes the selected investigator scope; deferred creation, opposed/combined
+rolls, chases and spell automation remain deferred. Update docs/CONTRIBUTING.md,
+README, architecture, active audit and handoff alongside changes. Public Core guides
+are checked for contract effects; no new Core exports are introduced by this work.
+Record live mutation acceptance separately from isolated fixtures. Git writes,
+visibility changes and releases require their own scoped owner authorization;
+record current task authority in the handoff.
+
+## Native setting follow-up
+
+The current investigator branch declares exact `CoC7` world settings and requires
+published Core **0.27.1** for native-ID/version handling. Both CI/release workflows
+pin **v0.27.1**; SDK 3.12, module API 1.9, UI API 3.10 and roll API 1.0 are unchanged.
+Older Core releases reject these declarations. Keep the manifest application floor,
+workflow pins, changelog and guides aligned; do not weaken contracts to pass CI.
+Released-host fixture checks are distinct from live phase acceptance. Keep native
+settings minimum-only and validate actual values; dated reference evidence is not
+an admission expiry.
+
+## Luck recovery rounds
+
+ADR-0007 selects standard optional recovery, independent of Development Phase.
+Keep the native option/Pulp gates, Keeper-only round controls and caller ownership
+checks. Durable pending states prevent replay; matching Actor receipts reconcile
+lost acknowledgements. Never replace a pending step with a new random roll or infer
+a new opportunity from page reload, phase changes or elapsed time. Keepers open rounds for everyone or one investigator; no reset command or
+maintenance workflow is exposed. A new grant never undoes a previous gain. Keep UI/player steps simple and document single
+Core-process concurrency limits. No new SDK/API floor or version is required.

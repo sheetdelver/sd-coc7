@@ -1,31 +1,55 @@
 # SheetDelver — Call of Cthulhu 7th Edition
 
-Pre-release. This module is a work in progress and is not ready for play.
-
-## Status
-
-No investigator sheet, rolls, or keeper tools are implemented on `main`.
-This branch holds the project agreement, license, changelog, and handoff.
-The scaffold and the decision record are developed off `main`.
+An investigator sheet for [SheetDelver](https://sheetdelver.com), connected to the
+community CoC7 system in Foundry VTT. **Experimental; not yet released.**
 
 ## Features
 
-- Not available in this pre-release.
+- A paper-styled dossier for characteristics, skills, vitals, combat, gear and backstory.
+- Regular, Hard and Extreme percentile checks with up to two bonus/penalty dice,
+  physical dice entry, roll visibility and one graded chat result with recorded 3D dice.
+- Owned investigator edits, basic damage after armor, Sanity loss and condition flags.
+- Automatic skill stars on eligible successes and a separate Development tab,
+  available when the Keeper enables Development Phase in Foundry.
+- Optional Luck recovery rounds opened from dashboard **GM Tools → Keeper tools**,
+  for everyone or an individual investigator.
+
+Creation, opposed/combined rolls, chases, spell automation, Pulp/talent workflows
+and scene combat automation are outside this release's scope. Weapon rolls do not
+automatically resolve targets, consume ammunition or apply damage.
 
 ## Requirements
 
-A future build will require **SheetDelver Core 0.22.3 or later**.
-No module release has been published.
+| Component | Requirement |
+| --- | --- |
+| SheetDelver | 0.27.1 or later |
+| Community CoC7 system | 9.2 or later |
+| Foundry VTT | A version supported by the installed CoC7 system and SheetDelver |
 
-See the [changelog](CHANGELOG.md), [working agreement](AGENTS.md), and
-[handoff](HANDOFF.md).
+Module compatibility declarations are in [info.json](info.json).
 
-## Third-party notice
+## Getting started
 
-Call of Cthulhu is a trademark, and the game text is copyrighted by Chaosium Inc.
-This is an independent SheetDelver project. It is not affiliated with, endorsed
-by, or approved by Chaosium Inc. It does not include Chaosium text, and it does
-not include code from the Miskatonic Investigative Society Foundry system.
+Until a package is published, place a development checkout at
+`data/local/modules/coc7` in SheetDelver. Rescan sources in Admin and explicitly
+enable the integration. Start a CoC7 world in Foundry and sign in with a user who
+owns an investigator. Existing world data is read from Foundry; no offline import
+is needed. The integration ID is `coc7`; the native system ID is `CoC7`.
 
-Any later use of the game has to follow Chaosium's fan-material policy. That
-policy has not been accepted for this repository. See the handoff.
+Managed packages belong in the configured `modules/` directory, separate from
+local development sources. Public catalog installation is pending the first release.
+
+## Guides
+
+- [Player and Keeper guide](docs/USAGE.md)
+- [Contributing and checks](docs/CONTRIBUTING.md)
+- [Architecture and supported boundaries](docs/architecture.md)
+- [Changelog](CHANGELOG.md)
+- [Release procedure](docs/RELEASING.md) and [first-publication checklist](docs/PUBLICATION.md)
+
+## License and attribution
+
+This is an unofficial integration, not endorsed by Chaosium or the community
+Foundry system's authors. Its original code is [MIT licensed](LICENSE). It bundles
+no rulebook text, native system code, compendium content or native artwork.
+Foundry and its native system are separate installations with their own terms.

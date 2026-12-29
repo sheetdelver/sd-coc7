@@ -1,63 +1,93 @@
-# Handoff
+# CoC7 handoff — December 29, 2026
 
-Tracked repository handoff for the pre-release Call of Cthulhu 7th edition
-module. Replace the current-task section when the owner selects the next task.
-Do not treat this file as a second copy of the decision record.
+## Verified repository state
 
-## Verified facts
+Implementation is on `cursor/coc7-rules-coverage`, pushed at `a5ed545`.
+[PR #1](https://github.com/sheetdelver/sd-coc7/pull/1) is open against `main`.
+[Validate Module](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871)
+passed on that exact commit: 49 release-helper tests, contract/type/source checks,
+four isolated browser cases and distributable packaging. Documentation cleanup
+follows that checkpoint and is not covered by that earlier run.
 
-- Repository: https://github.com/sheetdelver/sd-coc7
-- The first remote commit is `a178a9e50e7fe0d220822329686265820ff650b5`
-  (`Initial commit`, README stub only). It was already on `main` when this
-  scaffold started. It was not rewritten.
-- `main` is limited to `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`,
-  `CHANGELOG.md`, and `HANDOFF.md`.
-- Authorized implementation branch: `cursor/coc7-scaffold-934f`, cut from the
-  `main` commit that adds these six files.
-- Pattern repositories inspected read-only: `sd-shadowdark`, `sd-morkborg`,
-  `sd-dnd5e`, and `sheetdelver` at Core `v0.22.4`
-  (`4589b831c66de36a69dbea5a0c128375edde5603`).
-- Native reference inspected read-only: Miskatonic Investigative Society
-  `CoC7-FoundryVTT` `develop` at
-  `7db9a7ac839e55dc819f0f3c90ac7dc4ea2c8799`, system version 9.2, Foundry
-  compatibility minimum 13 and verified 14. Nothing from that tree was copied.
-- No Chaosium text was copied. No fan-material-policy acceptance is recorded.
-- No pull request, release, tag, or settings change is authorized.
+Remote visibility is PRIVATE and no releases exist, verified December 29.
+Module version remains 0.0.1 and experimental. No merge, visibility change,
+catalog update or release has been performed. The owner authorized committing and pushing the documentation cleanup to the
+existing PR. Merge, visibility, catalog and release operations remain separate. Core and sibling modules are unchanged.
 
-## User report
+## Scope and current behavior
 
-The owner asked for an empty-repository bootstrap, then changed the plan: the
-`main` tree may contain only the six files above, and the scaffold, audit, and
-ADR belong on a branch. The owner confirmed the repository had been empty and
-approved the initial `main` commit. A stub commit was already present, so the
-six-file commit is a second commit on `main`, not a rewritten root commit.
+[ADR-0006](docs/adr/0006-investigator-readiness.md) owns investigator readiness;
+[ADR-0007](docs/adr/0007-luck-recovery-rounds.md) owns optional Luck recovery.
+The active [readiness audit](docs/audits/2026-12-28-investigator-readiness.md)
+preserves acceptance, findings and dated implementation history.
 
-## Unknowns
+- Percentile checks evaluate once and share graded chat/recorded dice with Core.
+- Routine edits are quiet; failed and partial writes remain visible.
+- Eligible successful skills star automatically; manual corrections start locked.
+  Development is visible only during the native Keeper-controlled phase.
+- Exact weapon skill links, malfunction Luck restrictions and the 99 Luck cap
+  are enforced. Missing links do not substitute same-name skills.
+- Dashboard GM Tools → Keeper tools opens recovery for Everyone or one investigator.
+  Individual grants preserve others' progress; Everyone transitions supersede them.
+  Sheets show only applicable player steps. No review/reset workflow is supported.
+- Standard optional recovery requires the native setting, rejects Pulp/custom
+  formulas, and uses one d100 check then a qualifying 1d10 gain. Pending states,
+  receipts and revision checks prevent automatic replay. Coordination is limited
+  to one Core process; native edits/other instances are not transaction-locked.
+- Development Phase, skill marking and optional-rule switches remain in Foundry.
 
-- Whether Chaosium's fan-material policy allows a SheetDelver module that is
-  distributed outside Foundry Virtual Tabletop.
-- Whether a usable first version should cover investigators only.
-- How this system should rank against Pathfinder 2nd edition. Pathfinder was
-  not audited here.
-- Whether the owner will merge `cursor/coc7-scaffold-934f`.
+The [usage guide](docs/USAGE.md) explains player/Keeper behavior;
+[architecture](docs/architecture.md) records exact limits and ownership.
 
-## Permissions
+## Acceptance and unknowns
 
-- This handoff does not authorize a merge, a pull request, a force-push, a
-  release, a tag, or a change to repository settings or visibility.
-- Do not write to any repository other than `sheetdelver/sd-coc7`.
-- Commits are authored and committed as
-  `juvinious <581120+juvinious@users.noreply.github.com>` with trailer
-  `Co-authored-by: Grok Bot <grok-bot@localhost>`.
+Owner-reported acceptance covers typography, stars/status, phase presentation and
+final Everyone/individual recovery controls. Earlier local native tests on Core
+0.27.1 / Foundry 14.371 / CoC7 9.2 verified resource saves, sibling-preserving skill
+updates, phase rejection/development/mark clearing and success/failure/blind marks.
+Test Actor/items/settings were restored and temporary documents removed.
 
-## Next steps
+The phase check used a review-server restart: uninterrupted native setting
+propagation remains unverified. Detailed native recovery failure injection and
+receipt persistence are covered by isolated tests, not established live. User confirmed that viewing a scene restored the native CoC7
+Keeper toolbar in the tested Foundry 14 setup; this is a workaround, not a fix.
+No task-owned browser or server was retained; do not stop user services by inference.
 
-1. Keep playable sheet work on `cursor/coc7-scaffold-934f` until the owner
-   selects a merge.
-2. Wait for the owner's fan-use decision before adding game text, trademarks,
-   or a catalog entry.
-3. Wait for the paired Pathfinder 2e audit before treating the build-first
-   note in ADR-0001 as a final ranking.
-4. A usable first version, if selected, is the milestone list in ADR-0001:
-   read-only investigator values that are already stored, then one regular
-   percentile check. Creation, chases, combat, and sanity automation stay out.
+Creation, opposed/combined rolls, chases, spell automation, Pulp/talents, native
+prepared-effect parity and advanced scene/weapon workflows remain deferred.
+
+## Requirements and publication
+
+Native CoC7 >=9.2. Compared with the pre-structured-roll baseline: Core minimum
+**0.25.0 → 0.27.1**, module API **1.8 → 1.9**, UI **3.8 → 3.10**, authoring SDK
+**3.10 → 3.12**; roll API **1.0 unchanged**. CI/release pin **v0.25.0 → v0.27.1**.
+Core is already published. These documentation changes introduce no further floor,
+module version or contract change. The first module release version is undecided.
+
+Follow [PUBLICATION.md](docs/PUBLICATION.md): review/commit/push docs, validate the
+final PR head, approve visibility and squash merge, select release version, publish
+validated assets, then activate the prepared catalog entry. Catalog preparation
+can precede release, but its install link needs published assets. Keep RELEASING
+version-neutral and let the helper update info.json during authorized release work.
+
+## Documentation closeout
+
+Updated README, USAGE, PUBLICATION, CHANGELOG, CONTRIBUTING, RELEASING, architecture,
+AGENTS, current ADR summaries, active audit and this handoff. Removed obsolete
+unreleased implementation notes from the changelog; the ADRs retain that history.
+CLAUDE continues to import AGENTS. The native data-model reference is explicitly
+dated and points to current guidance; its attribution now matches README. The
+rules reference link follows the renamed attribution heading; rule content is unchanged. Core MODULE_AUTHORING, MODULE_MANIFEST,
+API, UI and architecture need no edits for this documentation-only task; runtime
+and SDK contracts are unchanged. Core distribution code and MODULE_MANIFEST were
+checked for catalog/release behavior. No screenshots are embedded in README; earlier
+captures remain test evidence, not public release illustrations.
+
+Local Markdown file/heading links and whitespace checks passed on December 29.
+Runtime tests were not repeated for documentation-only edits. The published-head
+CI above does not replace final-head CI after documentation changes. Local transient
+logs and process details belong only in `temp/AGENT-HANDOFF.md`.
+
+Owner clarification: separate Foundry 13 verification is not a release requirement.
+Public requirements describe supported dependencies; historical test records retain
+the versions actually exercised without creating another acceptance gate.

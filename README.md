@@ -32,8 +32,7 @@ Module compatibility declarations are in [info.json](info.json).
 
 Published packages are available from [GitHub Releases](https://github.com/sheetdelver/sd-coc7/releases).
 Use SheetDelver Admin's public module installation flow with the repository URL
-`https://github.com/sheetdelver/sd-coc7`, or select CoC7 in the official catalog
-once listed. Explicitly enable the installed integration. Start a CoC7 world in
+`https://github.com/sheetdelver/sd-coc7`, or select CoC7 in the official catalog. Explicitly enable the installed integration. Start a CoC7 world in
 Foundry and sign in with a user who owns an investigator. Existing world data is
 read from Foundry; no offline import is needed.
 

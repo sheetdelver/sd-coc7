@@ -1,6 +1,6 @@
 # Investigator readiness audit — 2026-12-28
 
-## Current status — December 29, 2026
+## Completed selected scope — December 29, 2026
 
 The selected investigator scope and Luck recovery follow-up are implemented under
 [ADR-0006](../adr/0006-investigator-readiness.md) and
@@ -10,9 +10,13 @@ The selected investigator scope and Luck recovery follow-up are implemented unde
 49 helper tests, contract/source checks, four browser cases and packaging on Core
 v0.27.1. Final documentation head `868632b` also passed remote CI in run 52549351494.
 
-PR #1 was squash-merged as `b9a28be`, and the repository is public. First release
-0.1.0 and catalog publication are authorized and being prepared. Use the
-[first-publication checklist](../PUBLICATION.md) for remaining publication steps.
+PR #1 was squash-merged as `b9a28be`, and the repository is public. Experimental
+[0.1.1](https://github.com/sheetdelver/sd-coc7/releases/tag/v0.1.1) is published and
+listed in the official catalog. Exact-tag validation and publication passed; Core
+installed the public package in an isolated data directory, verified integrity and
+history, matched native CoC7 and retained disabled-by-default state. No Foundry
+connection was made. See [publication evidence](../PUBLICATION.md). The failed
+0.1.0 tag was retained without publication; its hardcoded version test is corrected.
 Native recovery failure/receipt testing and uninterrupted phase propagation
 remain unverified. Separate Foundry 13 verification is not a release requirement,
 per the owner. Deferred rules below remain outside the selected scope. Earlier sections preserve dated evidence and superseded iterations; their

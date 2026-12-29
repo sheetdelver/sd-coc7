@@ -10,17 +10,30 @@ Both `cursor/coc7-rules-coverage` and the incorporated
 repository is now public and anonymous source access was verified. Historical
 tracked paths and common credential patterns were reviewed before visibility changed.
 
-The owner authorized release and catalog publication. **0.1.1** is the selected
-first experimental investigator release. The immutable `v0.1.0` tag failed source
-validation because a presentation test hardcoded scaffold version 0.0.1; it was
-not published. The test now compares against `info.json`, and TypeScript/all eight
-source suites pass. Tag validation/publication and catalog activation are pending. The helper owns the version update. No new native tests
-are implied by publication. See the [readiness audit](audits/2026-12-28-investigator-readiness.md).
+**Published:** [CoC7 0.1.1](https://github.com/sheetdelver/sd-coc7/releases/tag/v0.1.1)
+at commit `7f03c81`, retaining experimental status. Exact-tag
+[validation](https://github.com/sheetdelver/sd-coc7/actions/runs/52551834774) and
+[publication](https://github.com/sheetdelver/sd-coc7/actions/runs/52552696359) passed.
+The public manifest, archive, checksum and release history were verified without
+authentication. Core's managed installer successfully installed the package in an
+isolated data directory, verified integrity/history and native `CoC7` matching,
+and left it disabled pending explicit enablement. No Foundry connection was used.
+
+[Catalog PR #1](https://github.com/sheetdelver/module-catalog/pull/1) was squash-merged
+as `94115c8` after validation; its source branch was deleted locally/remotely.
+The official catalog at `https://sheetdelver.com/module-catalog/catalog.json` now
+serves the CoC7 entry. This completes the first-publication sequence.
+
+The immutable `v0.1.0` tag failed validation because a presentation test hardcoded
+scaffold version 0.0.1. It has no GitHub Release or published package. The test was
+corrected to compare against `info.json`; 0.1.1 is the first actual publication.
+No new native gameplay acceptance is implied by these distribution checks. See the
+[readiness audit](audits/2026-12-28-investigator-readiness.md).
 
 The checklist below records the process used for this first publication. A catalog
 entry must not become active before its release assets are available.
 
-## Sequence
+## Completed publication procedure
 
 1. Review the documentation changes and commit/push them to PR #1. Require passing
    checks on that exact head. Before changing visibility, review the repository
@@ -30,7 +43,7 @@ entry must not become active before its release assets are available.
    access. Public visibility alone does not create an installable package.
 3. Prepare the official catalog entry below in the catalog's owning repository.
    It can be reviewed before release; publish it after its manifest and archive
-   are anonymously downloadable. The official catalog currently has no CoC7 entry.
+   are anonymously downloadable. The CoC7 entry is now published.
 4. Squash-merge PR #1 after checks pass, delete its source branch, verify the merge
    and branch removal, and update local `main`. Verify main CI. The manual release
    workflow must be present on the default branch before publication.
@@ -44,11 +57,11 @@ entry must not become active before its release assets are available.
 7. Update README release/install status, this checklist and the handoff with the
    published tag and catalog evidence. Preserve the documented untested boundaries.
 
-## Prepared catalog entry
+## Published catalog entry
 
 Core's official catalog is
 [`https://sheetdelver.com/module-catalog/catalog.json`](https://sheetdelver.com/module-catalog/catalog.json).
-Add this under its `modules` map; do not replace the full catalog:
+The following entry is present under its `modules` map:
 
 ```json
 "coc7": {

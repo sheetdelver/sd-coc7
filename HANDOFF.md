@@ -8,16 +8,21 @@ feature branches were removed locally/remotely. Local `main` is current. The
 repository is PUBLIC and anonymous source access was verified. Final PR-head CI
 passed at `868632b` in run 52549351494.
 
-Release preparation selects **0.1.1**, retaining experimental status and existing
-compatibility floors. The release helper will update `info.json`. Tag validation,
-publication and catalog deployment remain pending; follow PUBLICATION.md for progress.
-Core and sibling modules remain unchanged. The catalog has its own repository.
+Experimental **0.1.1** is published at `7f03c81`. Exact-tag validation run
+52551834774 and publication run 52552696359 passed. The public manifest, archive,
+checksum and history are available anonymously. Core's isolated managed install
+verified integrity/history, native CoC7 matching and disabled-by-default state.
+No Foundry service was contacted.
+
+Catalog PR #1 was squash-merged as `94115c8`; its branch was removed locally and
+remotely. The official public catalog serves the CoC7 entry. Core and sibling
+modules are unchanged. See PUBLICATION.md for durable links and sequence.
 
 ## Scope and current behavior
 
 [ADR-0006](docs/adr/0006-investigator-readiness.md) owns investigator readiness;
 [ADR-0007](docs/adr/0007-luck-recovery-rounds.md) owns optional Luck recovery.
-The active [readiness audit](docs/audits/2026-12-28-investigator-readiness.md)
+The completed [readiness audit](docs/audits/2026-12-28-investigator-readiness.md)
 preserves acceptance, findings and dated implementation history.
 
 - Percentile checks evaluate once and share graded chat/recorded dice with Core.
@@ -61,11 +66,11 @@ Native CoC7 >=9.2. Compared with the pre-structured-roll baseline: Core minimum
 **0.25.0 → 0.27.1**, module API **1.8 → 1.9**, UI **3.8 → 3.10**, authoring SDK
 **3.10 → 3.12**; roll API **1.0 unchanged**. CI/release pin **v0.25.0 → v0.27.1**.
 Core is already published. These documentation changes introduce no further floor,
-module version or contract change. The selected first module release is 0.1.1.
+contract change. Module version **0.0.1 → 0.1.1** for the first published release.
 
 Follow [PUBLICATION.md](docs/PUBLICATION.md) and the version-neutral release helper.
-The catalog entry is prepared in the separate catalog repository and must be
-activated only after the generated release manifest and archive are public.
+The catalog entry is deployed from its separate repository. No further feature
+work is selected; deferred scope remains deferred.
 
 ## Documentation closeout
 
@@ -81,8 +86,8 @@ checked for catalog/release behavior. No screenshots are embedded in README; ear
 captures remain test evidence, not public release illustrations.
 
 Local Markdown file/heading links and whitespace checks passed on December 29.
-Runtime tests were not repeated for documentation-only edits. The published-head
-CI above does not replace final-head CI after documentation changes. Local transient
+The release correction passed TypeScript/all eight source suites, and full release
+CI passed. Documentation-only closeout introduces no runtime or version change. Local transient
 logs and process details belong only in `temp/AGENT-HANDOFF.md`.
 
 Owner clarification: separate Foundry 13 verification is not a release requirement.
@@ -92,5 +97,5 @@ the versions actually exercised without creating another acceptance gate.
 Release validation correction: v0.1.0 was tagged but never published; CI caught a
 presentation assertion fixed to scaffold 0.0.1. The assertion now compares the UI
 version with authoritative info.json. TypeScript and all eight source suites pass
-in an isolated copy. Preserve the failed tag; first publication proceeds as 0.1.1
-under the immutable-tag release procedure. No gameplay code changed.
+in an isolated copy and release CI. Preserve the failed tag; first publication is
+0.1.1 under the immutable-tag release procedure. No gameplay code changed.

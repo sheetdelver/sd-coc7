@@ -5,7 +5,9 @@ file is present. Read [module architecture](docs/architecture.md) for technical
 context. Do not inherit another module's active audit. This module is experimental. The investigator implementation is merged; use the
 current handoff and release records for publication state.
 
-The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active audit is [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md).
+The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The latest completed audit is
+[investigator readiness](docs/audits/2026-12-28-investigator-readiness.md).
+The investigator scope is published as 0.1.1; no new implementation scope is selected.
 Investigator readiness is owned by [ADR-0006](docs/adr/0006-investigator-readiness.md);
 the selected Luck recovery follow-up is [ADR-0007](docs/adr/0007-luck-recovery-rounds.md). The December 1 native
 audit remains historical reference.
@@ -160,7 +162,9 @@ roll input and paper tokens. [ADR-0005](docs/adr/0005-structured-roll-results.md
 now requires module API **1.8→1.9**, UI API **3.8→3.10**, and authoring SDK
 **3.10→3.12**. Core v0.27.0 first provided those contracts; the native-setting
 follow-up requires application minimum **0.25.0→0.27.1** and CI/release pin
-**v0.27.0→v0.27.1**. Roll API 1.0 and module version 0.0.1 remain unchanged. Core publication is complete; module publication is separate. Do not lower the declared API floors to load this code on an older host.
+**v0.27.0→v0.27.1**. Roll API 1.0 remained unchanged; module version stayed 0.0.1
+during implementation. The first module publication is 0.1.1 (the failed 0.1.0 tag
+was never published). Supporting Core publication preceded it. Do not lower the declared API floors to load this code on an older host.
 
 Browser fixtures are development-only and contact no Foundry service. Their Core
 component/evaluator imports are test harness wiring, never module runtime imports.

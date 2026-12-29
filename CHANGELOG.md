@@ -1,9 +1,10 @@
 # Changelog
 
-No release has been published. The module remains experimental. Release preparation
-moves the selected notes into a numbered section; `info.json` owns the version.
+The module remains experimental. `info.json` owns the released module version.
 
 ## Unreleased
+
+## 0.1.0
 
 - Investigator dossier and resource edits
 - Graded, animated percentile checks
@@ -19,9 +20,9 @@ moves the selected notes into a numbered section; `info.json` owns the version.
 Compared with the pre-structured-roll baseline: Core minimum **0.25.0 → 0.27.1**,
 module API **1.8 → 1.9**, UI API **3.8 → 3.10**, authoring SDK **3.10 → 3.12**;
 roll API **1.0 unchanged**. CI/release toolchain **v0.25.0 → v0.27.1**.
-The native system requirement is **CoC7 >=9.2**. Module version remains **0.0.1**
-until release preparation. Supporting Core publication is complete; this module's
-first release is pending.
+The native system requirement is **CoC7 >=9.2**. Module version **0.0.1 → 0.1.0** for the first experimental release. Supporting
+Core publication precedes this module release; catalog activation follows its
+public release assets.
 
 Earlier unreleased approaches are superseded. Their decisions and evidence remain
 in [system contract adoption](docs/adr/0003-system-contract-adoption.md),

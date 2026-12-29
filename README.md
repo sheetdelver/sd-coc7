@@ -1,7 +1,7 @@
 # SheetDelver — Call of Cthulhu 7th Edition
 
 An investigator sheet for [SheetDelver](https://sheetdelver.com), connected to the
-community CoC7 system in Foundry VTT. **Experimental; not yet released.**
+community CoC7 system in Foundry VTT. **Experimental investigator support.**
 
 ## Features
 
@@ -30,14 +30,17 @@ Module compatibility declarations are in [info.json](info.json).
 
 ## Getting started
 
-Until a package is published, place a development checkout at
-`data/local/modules/coc7` in SheetDelver. Rescan sources in Admin and explicitly
-enable the integration. Start a CoC7 world in Foundry and sign in with a user who
-owns an investigator. Existing world data is read from Foundry; no offline import
-is needed. The integration ID is `coc7`; the native system ID is `CoC7`.
+Published packages are available from [GitHub Releases](https://github.com/sheetdelver/sd-coc7/releases).
+Use SheetDelver Admin's public module installation flow with the repository URL
+`https://github.com/sheetdelver/sd-coc7`, or select CoC7 in the official catalog
+once listed. Explicitly enable the installed integration. Start a CoC7 world in
+Foundry and sign in with a user who owns an investigator. Existing world data is
+read from Foundry; no offline import is needed.
 
-Managed packages belong in the configured `modules/` directory, separate from
-local development sources. Public catalog installation is pending the first release.
+For development, place a checkout at `data/local/modules/coc7`, rescan sources in
+Admin and enable it. Managed packages belong in the configured `modules/`
+directory, separate from local development sources. The integration ID is `coc7`;
+the native system ID is `CoC7`.
 
 ## Guides
 

@@ -1,16 +1,22 @@
 # First-publication checklist
 
-Status checked **2026-12-29**: this repository is private, no releases exist, and
-[PR #1](https://github.com/sheetdelver/sd-coc7/pull/1) is open against `main`.
-Implementation commit `a5ed545` passed
-[Validate Module](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871).
-Documentation cleanup follows that checkpoint and needs validation on its final head.
+## Publication progress — December 29, 2026
 
-This is a preparation checklist, not a record of publication. Version selection,
-visibility, merging, catalog writes and release execution remain owner decisions.
-Keep `experimental: true` for the initial investigator release. The supported scope
-is in the [README](../README.md); remaining verification limits are in the
-[readiness audit](audits/2026-12-28-investigator-readiness.md).
+[PR #1](https://github.com/sheetdelver/sd-coc7/pull/1) was squash-merged as
+`b9a28be`. Its final head `868632b` passed
+[Validate Module](https://github.com/sheetdelver/sd-coc7/actions/runs/52549351494).
+Both `cursor/coc7-rules-coverage` and the incorporated
+`feat/shared-roll-input-pilot` branch were removed locally and remotely. The
+repository is now public and anonymous source access was verified. Historical
+tracked paths and common credential patterns were reviewed before visibility changed.
+
+The owner authorized release and catalog publication. **0.1.0** is the selected
+first experimental investigator release; tag validation/publication and catalog
+activation are pending. The helper owns the version update. No new native tests
+are implied by publication. See the [readiness audit](audits/2026-12-28-investigator-readiness.md).
+
+The checklist below records the process used for this first publication. A catalog
+entry must not become active before its release assets are available.
 
 ## Sequence
 
@@ -64,5 +70,5 @@ The current helper publishes a normal GitHub Release; it does not request GitHub
 prerelease flag. An early experimental module can use that existing workflow and
 the catalog's `releases/latest` URL. If the owner instead wants a GitHub prerelease,
 plan the publisher/catalog behavior first: do not assume the current latest-release
-and stable release-history path will expose it. No tooling change or version choice
-is made by this checklist.
+and stable release-history path will expose it. The selected 0.1.0 release uses the existing normal-release path; experimental
+status remains in the module manifest.

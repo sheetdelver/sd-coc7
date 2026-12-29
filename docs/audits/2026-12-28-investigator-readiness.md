@@ -8,9 +8,10 @@ The selected investigator scope and Luck recovery follow-up are implemented unde
 [PR #1](https://github.com/sheetdelver/sd-coc7/pull/1), commit `a5ed545`, passed
 [remote CI](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871), including
 49 helper tests, contract/source checks, four browser cases and packaging on Core
-v0.27.1. The final documentation update still needs validation on its pushed head.
+v0.27.1. Final documentation head `868632b` also passed remote CI in run 52549351494.
 
-The repository is private and unreleased. Use the
+PR #1 was squash-merged as `b9a28be`, and the repository is public. First release
+0.1.0 and catalog publication are authorized and being prepared. Use the
 [first-publication checklist](../PUBLICATION.md) for remaining publication steps.
 Native recovery failure/receipt testing and uninterrupted phase propagation
 remain unverified. Separate Foundry 13 verification is not a release requirement,

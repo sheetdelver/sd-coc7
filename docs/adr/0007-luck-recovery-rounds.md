@@ -9,8 +9,9 @@ The owner accepted the final investigator presentation and recipient-scoped Keep
 workflow. Commit `a5ed545` in [PR #1](https://github.com/sheetdelver/sd-coc7/pull/1)
 passed [remote validation](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871):
 49 release-helper tests, contract/type/source checks, four isolated browser cases
-and distributable packaging. The final documentation cleanup needs checks on its
-own pushed head. Repository visibility remains private; no module release exists.
+and distributable packaging. Final documentation head `868632b` passed remote CI in run 52549351494. PR #1
+was squash-merged as `b9a28be`; the repository is public. The owner authorized
+first release 0.1.0 and catalog inclusion; publication is being prepared.
 
 Detailed native recovery failure/receipt tests and uninterrupted native phase
 propagation are not established by those checks. Separate Foundry 13 verification

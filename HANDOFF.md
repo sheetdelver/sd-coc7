@@ -2,17 +2,16 @@
 
 ## Verified repository state
 
-Implementation is on `cursor/coc7-rules-coverage`, pushed at `a5ed545`.
-[PR #1](https://github.com/sheetdelver/sd-coc7/pull/1) is open against `main`.
-[Validate Module](https://github.com/sheetdelver/sd-coc7/actions/runs/52451311871)
-passed on that exact commit: 49 release-helper tests, contract/type/source checks,
-four isolated browser cases and distributable packaging. Documentation cleanup
-follows that checkpoint and is not covered by that earlier run.
+The owner authorized branch cleanup, squash merge, public visibility, first release
+and catalog inclusion. PR #1 was squash-merged as `b9a28be`; both incorporated
+feature branches were removed locally/remotely. Local `main` is current. The
+repository is PUBLIC and anonymous source access was verified. Final PR-head CI
+passed at `868632b` in run 52549351494.
 
-Remote visibility is PRIVATE and no releases exist, verified December 29.
-Module version remains 0.0.1 and experimental. No merge, visibility change,
-catalog update or release has been performed. The owner authorized committing and pushing the documentation cleanup to the
-existing PR. Merge, visibility, catalog and release operations remain separate. Core and sibling modules are unchanged.
+Release preparation selects **0.1.0**, retaining experimental status and existing
+compatibility floors. The release helper will update `info.json`. Tag validation,
+publication and catalog deployment remain pending; follow PUBLICATION.md for progress.
+Core and sibling modules remain unchanged. The catalog has its own repository.
 
 ## Scope and current behavior
 
@@ -62,13 +61,11 @@ Native CoC7 >=9.2. Compared with the pre-structured-roll baseline: Core minimum
 **0.25.0 → 0.27.1**, module API **1.8 → 1.9**, UI **3.8 → 3.10**, authoring SDK
 **3.10 → 3.12**; roll API **1.0 unchanged**. CI/release pin **v0.25.0 → v0.27.1**.
 Core is already published. These documentation changes introduce no further floor,
-module version or contract change. The first module release version is undecided.
+module version or contract change. The selected first module release is 0.1.0.
 
-Follow [PUBLICATION.md](docs/PUBLICATION.md): review/commit/push docs, validate the
-final PR head, approve visibility and squash merge, select release version, publish
-validated assets, then activate the prepared catalog entry. Catalog preparation
-can precede release, but its install link needs published assets. Keep RELEASING
-version-neutral and let the helper update info.json during authorized release work.
+Follow [PUBLICATION.md](docs/PUBLICATION.md) and the version-neutral release helper.
+The catalog entry is prepared in the separate catalog repository and must be
+activated only after the generated release manifest and archive are public.
 
 ## Documentation closeout
 

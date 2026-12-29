@@ -2,15 +2,15 @@
 
 Read this file, then `HANDOFF.md`, then `temp/AGENT-HANDOFF.md` when that local
 file is present. Read [module architecture](docs/architecture.md) for technical
-context. Do not inherit another module's active audit. This module is
-pre-release and experimental.
+context. Do not inherit another module's active audit. This module is experimental. The investigator implementation is merged; use the
+current handoff and release records for publication state.
 
 The scaffold decision is [ADR-0001](docs/adr/0001-coc7-scaffold.md). The active audit is [investigator readiness](docs/audits/2026-12-28-investigator-readiness.md).
 Investigator readiness is owned by [ADR-0006](docs/adr/0006-investigator-readiness.md);
 the selected Luck recovery follow-up is [ADR-0007](docs/adr/0007-luck-recovery-rounds.md). The December 1 native
 audit remains historical reference.
-Before the first implementation merge, `main` holds the repository agreement.
-Implementation stays on the authorized feature branch named in the handoff.
+`main` contains the merged investigator implementation. New feature work belongs
+on an authorized feature branch named in the handoff.
 [PUBLICATION.md](docs/PUBLICATION.md) tracks the first-publication sequence; it does
 not authorize Git writes or publication.
 
@@ -37,8 +37,8 @@ Do not treat those strings as interchangeable.
   unrelated changes, stashes, parked research and native reference checkouts.
 - Feature implementation belongs on a user-authorized module branch, not main.
   A task that explicitly authorizes a branch needs no repeated permission.
-- `main` stays limited to `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`,
-  `CHANGELOG.md`, and `HANDOFF.md` until the owner says otherwise.
+- Release preparation and its documentation closeout may run on `main` with
+  explicit release authority. Application features still require an approved branch.
 - Other Git mutations and remote writes need their own scoped user authority.
   Do not infer commit/push/merge/tag/release permission from implementation work
   or an earlier release. Do not reset, discard or rewrite unrelated history.
@@ -112,8 +112,7 @@ Core checkout is needed to run the helper.
 
 ## System constraints
 
-Keep the pre-release and experimental designations until the owner accepts a
-release. The module's original code is MIT licensed. It is unofficial and not
+Keep the experimental designation until the owner explicitly retires it. The module's original code is MIT licensed. It is unofficial and not
 endorsed by Chaosium or the community Foundry system's authors. Do not copy
 rulebook prose, native system code, compendium documents or artwork. Record
 versioned behavior references for independent implementations; reference inspection
